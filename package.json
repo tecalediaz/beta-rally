@@ -1,0 +1,13 @@
+{
+  "name": "beta-rally",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Juego de rally 3D con modo para dos jugadores en vivo",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
