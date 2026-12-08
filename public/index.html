@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#17151c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -23,6 +23,10 @@
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 ::selection{background:var(--sun);color:#1b1720}
 html{background:var(--bg)}
+/* Sin gestos del navegador: zoom por doble toque o pellizco, lupa, menú al mantener, selección de texto ni arrastre */
+html,body{touch-action:manipulation;overscroll-behavior:none;-webkit-text-size-adjust:100%;text-size-adjust:100%;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+img,svg,canvas{-webkit-user-drag:none}
+#joinCode{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 body{margin:0;min-height:100vh;min-height:100dvh;background:var(--bg);color:var(--ink);font:16px/1.5 var(--fb);overflow-x:clip;display:flex;flex-direction:column;align-items:center;caret-color:var(--sun)}
 button{font:inherit;color:inherit;cursor:pointer;-webkit-user-select:none;user-select:none}
 button:disabled{cursor:default}
@@ -280,7 +284,7 @@ kbd{font:800 13px var(--fb);background:#3a3442;border-radius:6px;padding:1px 7px
           <div class="seg2" id="optMode"><button data-v="solo" class="on" aria-pressed="true">Contra la máquina</button><button data-v="amigo" aria-pressed="false">Con un amigo</button></div>
         </fieldset>
         <div class="mp hide" id="mpBox">
-          <div class="mprow" id="mpStart"><button class="sec" id="bCreate">Crear partida</button><input id="joinCode" maxlength="4" placeholder="CÓDIGO" autocomplete="off" autocapitalize="characters" spellcheck="false" inputmode="text" enterkeyhint="go" aria-label="Código de la partida"><button class="sec" id="bJoin">Unirme</button></div>
+          <div class="mprow" id="mpStart"><button class="sec" id="bCreate">Crear partida</button><input id="joinCode" maxlength="4" placeholder="CÓDIGO" name="beta-code" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" inputmode="text" enterkeyhint="go" aria-label="Código de la partida"><button class="sec" id="bJoin">Unirme</button></div>
           <div class="mproom hide" id="mpRoom"><div><small>Código de la partida</small><b id="mpCode">----</b></div><button class="sec" id="bLeave">Salir</button></div>
           <p class="mpst" id="mpStatus" role="status">Creá una partida y pasale el código a tu amigo, o escribí el código que te pasaron.</p>
         </div>
@@ -1004,7 +1008,13 @@ addEventListener('keydown',e=>{
 });
 addEventListener('keyup',e=>{const k=KEYMAP[e.code];if(k){K[k]=false;if(k==='drift')document.querySelector('[data-k=drift]').classList.remove('on')}});
 addEventListener('blur',()=>{for(const k in K)K[k]=false});
+// Bloquea pellizco (iOS ignora user-scalable=no), menú contextual, selección y arrastre fuera del campo de código
+['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
+document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
+const freeTxt=e=>e.target.closest&&e.target.closest('#joinCode');
+['contextmenu','selectstart','dragstart'].forEach(t=>document.addEventListener(t,e=>{if(!freeTxt(e))e.preventDefault()}));
 document.querySelectorAll('[data-k]').forEach(b=>{
+  b.addEventListener('touchstart',e=>e.preventDefault(),{passive:false});
   const k=b.dataset.k,on=e=>{e.preventDefault();K[k]=true;b.classList.add('on');audioInit()},off=()=>{K[k]=false;b.classList.remove('on')};
   b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);b.addEventListener('pointercancel',off);b.addEventListener('pointerleave',off);b.addEventListener('contextmenu',e=>e.preventDefault());
 });
