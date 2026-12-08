@@ -1,4 +1,4 @@
-// Servidor de Beta Rally: sirve el juego y conecta a dos jugadores por WebSocket.
+// Servidor de Beta Rally: sirve el juego y conecta hasta siete jugadores por WebSocket.
 // No usa dependencias: solo módulos que trae Node.
 const http = require('http');
 const fs = require('fs');
@@ -74,14 +74,17 @@ class Conn {
     if (m.t === 'create') return create(this, m);
     if (m.t === 'join') return join(this, m);
     if (!this.room) return;
-    const other = this.room.p[1 - this.idx];
-    if (other) other.sendRaw(text); // reenvía estados, configuración y largada al otro jugador
+    // reenvía estados, configuración y largada a los demás, con el número de quien lo manda
+    m.f = this.idx;
+    const out = JSON.stringify(m);
+    for (const p of this.room.p) if (p && p !== this) p.sendRaw(out);
   }
 }
 
-/* ---------- salas de dos ---------- */
+/* ---------- salas de hasta siete ---------- */
 const rooms = new Map();
-const CHARS = ['beta', 'plomo'];
+const MAX_P = 7;
+const CHARS = ['beta', 'plomo', 'toby', 'michi', 'rocco', 'sombra', 'luna', 'nala', 'copito', 'rayo', 'bambu', 'coco', 'rosita'];
 function newCode() {
   const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   let c;
@@ -91,32 +94,36 @@ function newCode() {
 function create(c, m) {
   leave(c);
   c.char = CHARS.includes(m.char) ? m.char : 'beta';
-  const code = newCode(), room = { code, p: [c, null] };
+  const code = newCode(), room = { code, p: new Array(MAX_P).fill(null) };
+  room.p[0] = c;
   rooms.set(code, room); c.room = room; c.idx = 0;
-  c.send({ t: 'created', code });
+  c.send({ t: 'created', code, id: 0 });
 }
 function join(c, m) {
   const room = rooms.get(String(m.code || '').toUpperCase());
   if (!room) return c.send({ t: 'error', msg: 'No existe una partida con ese código.' });
-  if (room.p[1] && room.p[1] !== c) return c.send({ t: 'error', msg: 'Esa partida ya tiene dos jugadores.' });
-  if (room.p[0] === c) return c.send({ t: 'error', msg: 'No podés unirte a tu propia partida.' });
+  if (room.p.includes(c)) return c.send({ t: 'error', msg: 'Ya estás en esa partida.' });
+  const idx = room.p.indexOf(null);
+  if (idx < 0) return c.send({ t: 'error', msg: 'Esa partida está llena: entran hasta ' + MAX_P + ' jugadores.' });
   leave(c);
-  c.char = CHARS.includes(m.char) ? m.char : 'beta';
-  room.p[1] = c; c.room = room; c.idx = 1;
-  c.send({ t: 'joined', code: room.code, hostChar: room.p[0].char });
-  room.p[0].send({ t: 'peer', char: c.char });
+  // cada jugador corre con un animal distinto: si el suyo está ocupado, le toca el primero libre
+  const used = new Set(room.p.filter(Boolean).map(p => p.char));
+  let ch = CHARS.includes(m.char) ? m.char : 'beta';
+  if (used.has(ch)) ch = CHARS.find(k => !used.has(k));
+  c.char = ch; room.p[idx] = c; c.room = room; c.idx = idx;
+  c.send({ t: 'joined', code: room.code, id: idx, char: ch, players: room.p.filter(p => p && p !== c).map(p => ({ id: p.idx, char: p.char })) });
+  for (const p of room.p) if (p && p !== c) p.send({ t: 'peer', id: idx, char: ch });
 }
 function leave(c) {
   const room = c.room;
   if (!room) return;
   c.room = null;
-  const other = room.p[1 - c.idx];
   if (c.idx === 0) {
     rooms.delete(room.code);
-    if (other) { other.room = null; other.send({ t: 'left', host: true }); }
+    for (const p of room.p) if (p && p !== c) { p.room = null; p.send({ t: 'left', id: 0, host: true }); }
   } else {
-    room.p[1] = null;
-    if (other) other.send({ t: 'left' });
+    room.p[c.idx] = null;
+    for (const p of room.p) if (p) p.send({ t: 'left', id: c.idx });
   }
 }
 

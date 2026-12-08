@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <title>Beta Rally</title>
-<meta name="claude:search" content="Juego de carreras de rally en 3D para el navegador y el celular: Beta, una perrita salchicha, y Plomo, un gato gris, corren contra perros y gatos o contra un amigo en vivo con un código. Cinco pistas: bosque con charcos, desierto y pinar con rampas, extremo con atajos y saltos sobre el río, y vértigo con un puente, badenes y saltos gigantes. Cinco niveles, cámaras de atrás, arriba y abajo, derrape con turbo, botones táctiles de tamaño regulable y minimapa.">
+<meta name="claude:search" content="Juego de carreras de rally en 3D para el navegador y el celular: Beta, una perrita salchicha, y Plomo, un gato gris, corren contra perros, gatos y más animales, o contra hasta seis amigos en vivo con un código. Cinco pistas: bosque con charcos, desierto y pinar con rampas, extremo con atajos y saltos sobre el río, y vértigo con un puente, badenes y saltos gigantes. Cinco niveles, cámaras de atrás, arriba y abajo, derrape con turbo, botones táctiles de tamaño regulable y minimapa.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
@@ -112,8 +112,9 @@ fieldset.field{border:0;margin:0;padding:0;min-width:0}
 .sbody::-webkit-scrollbar{width:6px}.sbody::-webkit-scrollbar-thumb{background:var(--line);border-radius:3px}
 .sfoot{padding:12px 18px var(--eb) calc(var(--el) + 6px);border-top:1px solid rgba(255,255,255,.07);display:flex;flex-direction:column;gap:8px}
 .sfoot .go{width:100%}
-.pilots{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.pilot{display:flex;align-items:center;gap:10px;text-align:left;padding:10px 12px;border-radius:14px;border:2px solid var(--line);background:var(--bg2);min-height:64px}
+.pilots{display:grid;grid-auto-flow:column;grid-template-rows:repeat(2,auto);grid-auto-columns:minmax(150px,calc(50% - 4px));gap:8px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;padding-bottom:6px;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+.pilots::-webkit-scrollbar{height:6px}.pilots::-webkit-scrollbar-thumb{background:var(--line);border-radius:3px}
+.pilot{scroll-snap-align:start;display:flex;align-items:center;gap:10px;text-align:left;padding:10px 12px;border-radius:14px;border:2px solid var(--line);background:var(--bg2);min-height:64px}
 .pilot i{width:16px;height:16px;border-radius:50%;background:var(--c);flex:none;box-shadow:0 0 0 3px rgba(255,255,255,.1)}
 .pilot b{display:block;font:400 18px/1.1 var(--fd)}
 .pilot small{display:block;color:var(--mut);font-size:13px;line-height:1.25;font-weight:700}
@@ -234,7 +235,7 @@ kbd{font:800 13px var(--fb);background:#3a3442;border-radius:6px;padding:1px 7px
 <body>
 <header class="top">
   <svg viewBox="0 0 40 40" aria-hidden="true"><rect x="2" y="2" width="36" height="36" rx="10" fill="#e5372b"/><g fill="#fff"><rect x="8" y="8" width="6" height="6"/><rect x="20" y="8" width="6" height="6"/><rect x="14" y="14" width="6" height="6"/><rect x="26" y="14" width="6" height="6"/><rect x="8" y="20" width="6" height="6"/><rect x="20" y="20" width="6" height="6"/><rect x="14" y="26" width="6" height="6"/><rect x="26" y="26" width="6" height="6"/></g></svg>
-  <div><h1>Beta Rally</h1><p>Beta y Plomo corren rally en el barro, contra la máquina o contra un amigo.</p></div>
+  <div><h1>Beta Rally</h1><p>Beta, Plomo y sus amigos corren rally en el barro, contra la máquina o entre amigos.</p></div>
 </header>
 <main class="wrap">
 <div class="stage" id="stage">
@@ -278,15 +279,15 @@ kbd{font:800 13px var(--fb);background:#3a3442;border-radius:6px;padding:1px 7px
       </div>
       <div class="sbody">
         <fieldset class="field"><legend>Piloto</legend>
-          <div class="pilots" id="optChar"><button class="pilot on" data-v="beta" aria-pressed="true"><i style="--c:#e5372b"></i><span><b>Beta</b><small>Perrita salchicha</small></span></button><button class="pilot" data-v="plomo" aria-pressed="false"><i style="--c:#14a39a"></i><span><b>Plomo</b><small>Gato gris</small></span></button></div>
+          <div class="pilots" id="optChar"></div>
         </fieldset>
         <fieldset class="field"><legend>Modo</legend>
-          <div class="seg2" id="optMode"><button data-v="solo" class="on" aria-pressed="true">Contra la máquina</button><button data-v="amigo" aria-pressed="false">Con un amigo</button></div>
+          <div class="seg2" id="optMode"><button data-v="solo" class="on" aria-pressed="true">Contra la máquina</button><button data-v="amigo" aria-pressed="false">Con amigos</button></div>
         </fieldset>
         <div class="mp hide" id="mpBox">
           <div class="mprow" id="mpStart"><button class="sec" id="bCreate">Crear partida</button><input id="joinCode" maxlength="4" placeholder="CÓDIGO" name="beta-code" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" inputmode="text" enterkeyhint="go" aria-label="Código de la partida"><button class="sec" id="bJoin">Unirme</button></div>
-          <div class="mproom hide" id="mpRoom"><div><small>Código de la partida</small><b id="mpCode">----</b></div><button class="sec" id="bLeave">Salir</button></div>
-          <p class="mpst" id="mpStatus" role="status">Creá una partida y pasale el código a tu amigo, o escribí el código que te pasaron.</p>
+          <div class="mproom hide" id="mpRoom"><div><small id="mpLbl">Código de la partida</small><b id="mpCode">----</b></div><button class="sec" id="bLeave">Salir</button></div>
+          <p class="mpst" id="mpStatus" role="status">Creá una partida y pasale el código a tus amigos (hasta 7 jugadores), o escribí el código que te pasaron.</p>
         </div>
         <fieldset class="field"><legend>Pista</legend>
           <div class="tracks" id="optTrack"></div>
@@ -341,7 +342,7 @@ kbd{font:800 13px var(--fb);background:#3a3442;border-radius:6px;padding:1px 7px
     <div class="box" role="dialog" aria-modal="true" aria-labelledby="helpT">
       <div class="bhead"><h2 id="helpT">Cómo se juega</h2><button class="ic" id="bHelpX" aria-label="Cerrar ayuda"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
       <div class="help">
-        <p>Elegí tu piloto y corré contra tres perros y tres gatos, o contra un amigo desde su celular.</p>
+        <p>Elegí tu piloto entre trece animales y corré contra seis rivales, o contra hasta seis amigos desde sus celulares.</p>
         <h3>En el celular</h3>
         <ul><li>Las flechas de la izquierda doblan.</li><li>El botón rojo derrapa: mantenelo en la curva y soltalo para un turbo.</li><li>En Ajustes podés agrandar los botones para doblar y hacer que el auto acelere solo.</li></ul>
         <h3>Con teclado</h3>
@@ -388,10 +389,10 @@ const DIFFS=[
   {name:'Difícil',sp:1.25,corner:.52,far:.98,near:1,back:1.22,acc:19,hit:.85,wet:.98},
   {name:'Muy difícil',sp:1.42,corner:.4,far:1,near:1,back:1.3,acc:24,hit:.95,wet:1}
 ];
-const BETA={name:'Beta',kind:'perra',breed:'salchicha',color:0xe5372b,stripe:0xffffff,fur:0x8b4a20,ear:0x5e2f12,snout:1.9,num:1,beta:true,desc:'Perrita salchicha, pilota de rally'};
+const BETA={short:'Perrita salchicha',name:'Beta',kind:'perra',breed:'salchicha',color:0xe5372b,stripe:0xffffff,fur:0x8b4a20,ear:0x5e2f12,snout:1.9,num:1,beta:true,desc:'Perrita salchicha, pilota de rally'};
 const PLOMO={name:'Plomo',kind:'gato',breed:'gris',color:0x14a39a,stripe:0xffffff,fur:0x8d939c,muzzle:0xd9dde2,num:9,desc:'Gato gris, piloto de rally'};
-const CHARS={beta:BETA,plomo:PLOMO};
-const fem=d=>d.kind==='perra'||d.kind==='gata';
+const FEM=['perra','gata','chancha','coneja','osa','zorra'],fem=d=>FEM.includes(d.kind);
+const spOf=d=>d.sp||(d.kind.startsWith('gat')?'cat':'dog'),cap=t=>t[0].toUpperCase()+t.slice(1);
 const RIVALS=[
   {name:'Toby',kind:'perro',breed:'labrador',color:0x2f7de1,stripe:0xffffff,fur:0xe2b86d,ear:0xc4954c,snout:1.25,num:2,vmax:35.5},
   {name:'Michi',kind:'gato',breed:'naranja',color:0xff8a1f,stripe:0x2b2b2b,fur:0xf0953a,muzzle:0xfff1dc,num:5,vmax:34.6},
@@ -400,8 +401,20 @@ const RIVALS=[
   {name:'Luna',kind:'perra',breed:'caniche',color:0xef5fa7,stripe:0xffffff,fur:0xf3ece3,ear:0xf3ece3,snout:1.1,poodle:true,num:4,vmax:33.2},
   {name:'Nala',kind:'gata',breed:'siamesa',color:0xf2c230,stripe:0x1f1f1f,fur:0xf1e4cf,muzzle:0x5b3d2b,mask:0x5b3d2b,num:7,vmax:35}
 ];
+// más animales para elegir (y para reemplazar a un rival si elegís uno de ellos)
+const EXTRA=[
+  {name:'Copito',kind:'conejo',breed:'blanco',sp:'rabbit',color:0x3fb6e8,stripe:0xffffff,fur:0xf4f1ec,muzzle:0xffffff,inner:0xffb3c6,num:8,vmax:34.6},
+  {name:'Rayo',kind:'zorro',breed:'colorado',sp:'fox',color:0x2e3a8c,stripe:0xff8a1f,fur:0xe0702a,muzzle:0xfff4e6,tip:0x2a1d16,num:10,vmax:35},
+  {name:'Bambú',kind:'panda',breed:'gigante',sp:'bear',panda:true,color:0x2b2b33,stripe:0x8fd14f,fur:0xf5f5f2,ear:0x1d1d1f,arm:0x1d1d1f,muzzle:0xffffff,num:11,vmax:34},
+  {name:'Coco',kind:'oso',breed:'pardo',sp:'bear',color:0x8e2f3c,stripe:0xffd23f,fur:0x8a5a34,ear:0x6e4526,muzzle:0xd9b48a,num:12,vmax:35.5},
+  {name:'Rosita',kind:'chancha',breed:'rosada',sp:'pig',color:0xa4d65e,stripe:0xffffff,fur:0xf4a6b6,ear:0xe57f96,nose:0xe07c95,num:13,vmax:33.2}
+];
+const CHARS={};
+[BETA,PLOMO,...RIVALS,...EXTRA].forEach(d=>{d.id=d.name.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();if(!d.short)d.short=cap(d.kind)+' '+d.breed;if(!d.desc)d.desc=d.short+', '+(fem(d)?'pilota':'piloto')+' de rally';CHARS[d.id]=d});
+
 const hex=c=>'#'+c.toString(16).padStart(6,'0');
 $('optTrack').innerHTML=Object.keys(TRACKS).map(k=>`<button class="trk" data-v="${k}" aria-pressed="false"><canvas width="150" height="100" aria-hidden="true"></canvas>${TRACKS[k].name}</button>`).join('');
+$('optChar').innerHTML=Object.values(CHARS).map(d=>`<button class="pilot" data-v="${d.id}" aria-pressed="false"><i style="--c:${hex(d.color)}"></i><span><b>${d.name}</b><small>${d.short}</small></span></button>`).join('');
 $('rivList').innerHTML=RIVALS.map(r=>`<li><i style="background:${hex(r.color)}"></i><span><b>${r.name}</b><small>${r.kind} ${r.breed}</small></span></li>`).join('');
 
 function rng(seed){return()=>{seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
@@ -434,7 +447,7 @@ function noise(g,w,h,c2,n,a){const r=rng(n);g.fillStyle=c2;for(let i=0;i<n;i++){
 
 /* ---------- personajes ---------- */
 function makeHead(d){
-  const h=new THREE.Group(),cat=d.kind.startsWith('gat');
+  const h=new THREE.Group(),sp=spOf(d),cat=sp==='cat';
   h.add(ball(.42,d.fur,0,0,0));
   for(const s of[-1,1]){
     if(cat){
@@ -442,10 +455,18 @@ function makeHead(d){
       h.add(ball(.08,0x8fd14f,s*.16,.08,.35));
       h.add(bx(.03,.11,.03,0x111111,s*.16,.08,.43));
       for(const k of[-1,1]){const w=bx(.42,.014,.014,0xffffff,s*.33,-.1+k*.035,.36);w.rotation.z=s*k*.12;w.rotation.y=-s*.25;h.add(w)}
-    }else{
+    }else if(sp==='dog'){
       const ear=ball(d.poodle?.26:.22,d.ear,s*.41,-.12,-.02,d.poodle?.7:.42,1.15,.75);ear.rotation.z=s*.28;h.add(ear);
       h.add(ball(.085,0xffffff,s*.16,.1,.36));
       h.add(ball(.05,0x111111,s*.16,.1,.43));
+    }else{
+      if(sp==='rabbit'){const e=ball(.12,d.fur,s*.15,.68,-.06,1,3.4,.6);e.rotation.z=-s*.18;h.add(e);const ie=ball(.07,d.inner,s*.158,.7,-.005,1,4.6,.3);ie.rotation.z=-s*.18;h.add(ie)}
+      if(sp==='fox'){const e=mesh(CONE,M(d.fur),.22,.46,.18,s*.26,.44,-.04);e.rotation.z=-s*.32;h.add(e);const tp=mesh(CONE,M(d.tip),.1,.16,.09,s*.335,.63,-.04);tp.rotation.z=-s*.32;h.add(tp)}
+      if(sp==='bear')h.add(ball(.15,d.ear,s*.3,.33,-.04,1,1,.6));
+      if(sp==='pig'){const e=mesh(CONE,M(d.ear),.24,.4,.12,s*.31,.44,.02);e.rotation.set(.35,0,-s*.55);h.add(e)}
+      if(d.panda){const pt=ball(.12,0x1d1d1f,s*.16,.07,.36,1,1.35,.55);pt.rotation.z=s*.5;h.add(pt)}
+      h.add(ball(.075,0xffffff,s*.16,.1,.38));
+      h.add(ball(.045,0x111111,s*.16,.1,.44));
     }
     h.add(mesh(CYL,BASIC(0xa8e3ff),.1,.06,.1,s*.15,.25,.35)).rotation.x=PI/2;
   }
@@ -453,6 +474,17 @@ function makeHead(d){
     if(d.mask)h.add(ball(.25,d.mask,0,-.05,.22,1.1,.9,.6));
     h.add(ball(.17,d.muzzle,0,-.11,.33,1.25,.8,.8));
     h.add(ball(.05,0xff8fa3,0,-.04,.47));
+  }else if(sp==='rabbit'){
+    h.add(ball(.16,d.muzzle,0,-.12,.33,1.25,.8,.8));h.add(ball(.05,0xff8fa3,0,-.04,.46));h.add(bx(.1,.08,.03,0xffffff,0,-.25,.4));
+    for(const s of[-1,1])for(const k of[-1,1]){const w=bx(.36,.012,.012,0x333333,s*.3,-.1+k*.03,.36);w.rotation.z=s*k*.1;w.rotation.y=-s*.25;h.add(w)}
+  }else if(sp==='fox'){
+    h.add(ball(.2,d.muzzle,0,-.14,.32,.85,.65,1.5));h.add(ball(.06,0x141414,0,-.1,.62));
+    for(const s of[-1,1])h.add(ball(.14,d.muzzle,s*.2,-.16,.22,1,.8,.8));
+  }else if(sp==='bear'){
+    h.add(ball(.18,d.muzzle,0,-.13,.33,1.1,.8,.85));h.add(ball(.065,0x141414,0,-.05,.47,1.3,.8,1));
+  }else if(sp==='pig'){
+    const sn=mesh(CYL,M(d.nose),.17,.14,.17,0,-.08,.42);sn.rotation.x=PI/2;h.add(sn);
+    for(const s of[-1,1])h.add(ball(.035,0x6a2a3a,s*.06,-.08,.5));
   }else{
     const sn=d.snout||1.2,zc=.3+.1*sn;
     h.add(ball(.22,d.fur,0,-.1,zc,1,.82,sn));
@@ -469,7 +501,7 @@ function makeWheel(){const w=new THREE.Group();const t=mesh(CYL,M(0x1d1c20),.58,
 function limb(a,b,r,col){const d=new THREE.Vector3().subVectors(b,a),L=d.length(),m=mesh(CYL,M(col),r,L,r,(a.x+b.x)/2,(a.y+b.y)/2,(a.z+b.z)/2);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());return m}
 function makeCar(d){
   const g=new THREE.Group(),body=new THREE.Group();g.add(body);g.rotation.order='YXZ';
-  const c=d.color,st=d.stripe,dk=0x2a2730,V=(x,y,z)=>new THREE.Vector3(x,y,z),cat=d.kind.startsWith('gat');
+  const c=d.color,st=d.stripe,dk=0x2a2730,V=(x,y,z)=>new THREE.Vector3(x,y,z),sp=spOf(d),cat=sp==='cat';
   body.add(bx(2.3,.7,4.4,c,0,.78,0,1),bx(2.2,.35,1.5,c,0,1.15,1.35,1),bx(2.2,.35,1.2,c,0,1.15,-1.6,1));
   body.add(bx(.5,.37,1.52,st,0,1.15,1.35),bx(.5,.37,1.22,st,0,1.15,-1.6),bx(2.32,.16,4.42,st,0,.62,0));
   body.add(bx(2.34,.3,.35,dk,0,.5,2.2),bx(2.34,.3,.35,dk,0,.5,-2.2));
@@ -489,8 +521,12 @@ function makeCar(d){
   const swg=new THREE.Group();swg.position.set(0,1.78,1.14);swg.rotation.x=-1.05;drv.add(swg);
   const sw=new THREE.Group();swg.add(sw);sw.add(mesh(TOR,M(dk),.34,.34,1.6,0,0,0),bx(.6,.07,.06,dk,0,0,0));
   drv.add(limb(V(0,1.55,1.4),V(0,1.78,1.14),.05,dk));
-  for(const s of[-1,1]){const sh=V(s*.48,1.92,.18),hd=V(s*.3,1.84,1.06);drv.add(limb(sh,hd,.13,d.fur),ball(.15,d.muzzle||d.fur,hd.x,hd.y,hd.z))}
+  for(const s of[-1,1]){const sh=V(s*.48,1.92,.18),hd=V(s*.3,1.84,1.06);drv.add(limb(sh,hd,.13,d.arm||d.fur),ball(.15,d.arm||d.muzzle||d.fur,hd.x,hd.y,hd.z))}
   if(cat){let p=V(0,1.3,-.7);for(let k=0;k<7;k++){const q=V(0,1.3+k*.17,-.78-Math.sin(k*.45)*.32);drv.add(ball(.11-k*.006,k>4&&d.mask?d.mask:d.fur,q.x,q.y,q.z));p=q}}
+  else if(sp==='rabbit')drv.add(ball(.2,d.muzzle||d.fur,0,1.42,-.82));
+  else if(sp==='fox'){const t=ball(.26,d.fur,0,1.6,-1.05,1,1,2.2);t.rotation.x=.6;drv.add(t,ball(.19,d.muzzle,0,1.93,-1.53))}
+  else if(sp==='bear')drv.add(ball(.13,d.ear||d.fur,0,1.32,-.8));
+  else if(sp==='pig'){const t=mesh(TOR,M(d.fur),.13,.13,.13,0,1.45,-.84);t.rotation.y=PI/2;drv.add(t)}
   else drv.add(limb(V(0,1.25,-.72),V(0,1.75,-1.05),.08,d.fur),ball(.1,d.fur,0,1.78,-1.07));
   const head=makeHead(d);head.position.set(0,2.62,.02);head.scale.setScalar(1.55);drv.add(head);
   const wheels=[],fronts=[];
@@ -740,8 +776,9 @@ function nearest(x,z,from,win){let b=1e9,bi=from;for(let k=-win;k<=win;k++){cons
 const P={d:BETA,g:makeCar(BETA),x:0,z:0,a:0,vx:0,vz:0,vf:0,vr:0,steer:0,charge:0,boost:0,prog:0,dist:0,done:false,time:0,drift:false,was:false,off:false,y:0,vy:0,pitch:0,pt:0,air:false,wet:null};
 scene.add(P.g);
 const AI=RIVALS.map((d,i)=>{const g=makeCar(d);scene.add(g);return{d,g,s:0,o:0,lane:0,v:0,vmax:d.vmax,ph:i*1.7,hit:0,done:false,time:0,a:0,yaw:0,dustT:0,x:0,z:0,y:0,vy:0,pitch:0,pt:0,air:false,wet:null,wob:0}});
-let O=null,mp=false;
-const racers=()=>mp?(O?[P,O]:[P]):[P,...AI];
+let mp=false;const OPP=new Map();
+const oppList=()=>[...OPP.values()];
+const racers=()=>mp?[P,...oppList().filter(o=>o.inRace)]:[P,...AI];
 
 const PG=new THREE.IcosahedronGeometry(1,0),parts=[];let pi=0;
 for(let i=0;i<140;i++){const m=new THREE.Mesh(PG,new THREE.MeshLambertMaterial({color:0xffffff,transparent:true,opacity:0,depthWrite:false}));m.visible=false;scene.add(m);parts.push({m,life:0,max:1,vx:0,vy:0,vz:0,s:1})}
@@ -759,9 +796,9 @@ function placeGrid(){
   const last=diff===4,slots=last?[0,1,2,3,4,5]:[0,1,2,4,5,6];
   const put=(k,fn)=>{const row=k>>1,col=k&1,s=-(6+row*9)/seg,o=col?-3.6:3.6;fn(s,o)};
   AI.forEach((c,i)=>put(slots[i],(s,o)=>{c.s=s;c.o=c.lane=o;c.v=0;c.hit=0;c.done=false;c.time=0;const p=at(s);c.a=Math.atan2(p.tx,p.tz);c.yaw=0;c.y=c.vy=c.pitch=c.wob=0;c.wet=null;poseAI(c,0)}));
-  const mine=mp?(isHost?0:1):last?6:3;
+  const mine=mp?myId:last?6:3;
   put(mine,(s,o)=>{const p=at(s);P.x=p.x-p.tz*o;P.z=p.z+p.tx*o;P.a=Math.atan2(p.tx,p.tz);P.prog=Math.round(s);});
-  if(mp&&O)put(isHost?1:0,(s,o)=>{const p=at(s);Object.assign(O,{x:p.x-p.tz*o,z:p.z+p.tx*o,y:0,a:Math.atan2(p.tx,p.tz),pitch:0,prog:Math.round(s),done:false,time:0,snap:null,v:0,st:0});poseO(0)});
+  if(mp)OPP.forEach((O,id)=>put(id,(s,o)=>{const p=at(s);Object.assign(O,{x:p.x-p.tz*o,z:p.z+p.tx*o,y:0,a:Math.atan2(p.tx,p.tz),pitch:0,rl:0,prog:Math.round(s),done:false,time:0,snap:null,v:0,st:0});poseO(O,0)}));
   Object.assign(P,{vx:0,vz:0,vf:0,vr:0,steer:0,charge:0,boost:0,done:false,time:0,was:false,y:0,vy:0,pitch:0,air:false,wet:null,riv:false,onSC:false});
   poseP(0);
   marks.forEach(m=>m.visible=false);parts.forEach(p=>{p.life=0;p.m.visible=false});
@@ -805,7 +842,7 @@ const fmt=t=>{const m=Math.floor(t/60),s=t-m*60;return m+':'+(s<10?'0':'')+s.toF
 let msgTO=0;
 function msg(t,dur=1200){const e=$('msg');e.textContent=t;e.classList.add('show');clearTimeout(msgTO);msgTO=setTimeout(()=>e.classList.remove('show'),dur)}
 function ranking(){
-  const list=racers().map(c=>({c,name:c.d.name,color:c.d.color,me:c===P,done:c.done,time:c.time,prog:c===P||c===O?c.prog:c.s}));
+  const list=racers().map(c=>({c,name:c.d.name,color:c.d.color,me:c===P,done:c.done,time:c.time,prog:'s' in c?c.s:c.prog}));
   list.sort((a,b)=>a.done&&b.done?a.time-b.time:a.done?-1:b.done?1:b.prog-a.prog);
   return list;
 }
@@ -875,7 +912,7 @@ function stepPlayer(dt){
     if(H[j]>1.5&&P.y>H[j]-1.2&&al>W/2+2.3)hit(-ox,-oz,al-(W/2+2.3));
     else if(H[j]>1.5&&P.y<H[j]-1.5&&al<W/2+3.6)hit(ox,oz,W/2+3.6-al)}
   for(const o of OBST){if(P.y-(o.y||0)>=1.4)continue;const dx=P.x-o.x,dz=P.z-o.z,dd=Math.hypot(dx,dz),r=o.r+1.4;if(dd<r&&dd>0){hit(dx/dd,dz/dd,r-dd);P.vx*=.9;P.vz*=.9}}
-  if(mp&&O&&O.snap){const dx=P.x-O.x,dz=P.z-O.z,dd=Math.hypot(dx,dz);if(dd<2.9&&dd>0&&Math.abs(P.y-O.y)<1.3)hit(dx/dd,dz/dd,2.9-dd)}
+  if(mp)for(const O of OPP.values()){if(!O.snap||!O.inRace)continue;const dx=P.x-O.x,dz=P.z-O.z,dd=Math.hypot(dx,dz);if(dd<2.9&&dd>0&&Math.abs(P.y-O.y)<1.3)hit(dx/dd,dz/dd,2.9-dd)}
   if(!mp)for(const c of AI){const dx=P.x-c.g.position.x,dz=P.z-c.g.position.z,dd=Math.hypot(dx,dz);if(dd<2.9&&dd>0&&Math.abs(P.y-c.y)<1.3){hit(dx/dd,dz/dd,2.9-dd);c.hit=.5;const fdot=(-dx/dd)*fx+(-dz/dd)*fz;if(fdot<-.3)P.vf*=.95}}
   // al revés / lejos
   if(ctl){
@@ -955,9 +992,9 @@ function setCam(m){
 /* ---------- flujo ---------- */
 function show(id,on){$(id).classList.toggle('hide',!on)}
 const rivalsVis=v=>AI.forEach(c=>c.g.visible=v);
-function toMenu(){closeSheets();state='menu';rivalsVis(false);if(O)O.g.visible=false;updateGo();show('menu',1);show('hud',0);show('pause',0);show('results',0);placeGrid();$('bGo').focus()}
+function toMenu(){closeSheets();state='menu';rivalsVis(false);OPP.forEach(o=>o.g.visible=false);updateGo();show('menu',1);show('hud',0);show('pause',0);show('results',0);placeGrid();$('bGo').focus()}
 function startRace(){
-  audioInit();rivalsVis(!mp);if(O)O.g.visible=true;placeGrid();raceT=0;T=0;maxLap=1;wrongT=0;farT=0;endT=0;state='count';cd=3.6;cdShown=0;
+  audioInit();rivalsVis(!mp);OPP.forEach(o=>{o.inRace=true;o.g.visible=true});placeGrid();raceT=0;T=0;maxLap=1;wrongT=0;farT=0;endT=0;state='count';cd=3.6;cdShown=0;
   show('menu',0);show('pause',0);show('results',0);show('hud',1);$('warn').classList.add('hide');updateCam(0,true);
 }
 function pause(on){
@@ -969,15 +1006,15 @@ function pause(on){
 }
 function results(){
   state='done';const rk=ranking();
-  let prevT=0;const rows=rk.map((r,i)=>{let t=r.time,txt;if(!r.done&&r.c===O)txt='corriendo…';else{if(!r.done){const c=r.c;t=Math.max(prevT+.4,raceT+(laps*N-c.s)*seg/(c.vmax*.8))}prevT=t;txt=fmt(t)}return`<tr class="${r.me?'me':''}"><td>${i+1}º</td><td><i style="background:${hex(r.color)}"></i>${r.name}</td><td>${txt}</td></tr>`});
+  let prevT=0;const rows=rk.map((r,i)=>{let t=r.time,txt;if(!r.done&&mp&&r.c!==P)txt='corriendo…';else{if(!r.done){const c=r.c;t=Math.max(prevT+.4,raceT+(laps*N-c.s)*seg/(c.vmax*.8))}prevT=t;txt=fmt(t)}return`<tr class="${r.me?'me':''}"><td>${i+1}º</td><td><i style="background:${hex(r.color)}"></i>${r.name}</td><td>${txt}</td></tr>`});
   const pos=rk.findIndex(r=>r.me)+1,me=P.d,f=fem(me);
   if(mp){
-    const other=O?O.d.name:'Tu amigo';
-    $('rTitle').textContent=pos===1?'¡Ganaste!':'¡Ganó '+other+'!';
-    let t=pos===1?me.name+' llegó '+(f?'primera':'primero')+'.':other+' llegó antes. ¡Pedí la revancha!';
-    if(O&&!O.done)t=other+' todavía está corriendo…';
-    t+=isHost?(peer?'':' Tu amigo salió de la partida.'):' Esperá que '+other+' arranque otra carrera.';
-    $('rSub').textContent=t;show('bAgain',isHost&&!!peer);
+    const run=rk.filter(r=>!r.done&&r.c!==P);
+    $('rTitle').textContent=pos===1?'¡Ganaste!':'¡Ganó '+rk[0].name+'!';
+    let t=pos===1?me.name+' llegó '+(f?'primera':'primero')+'.':me.name+' llegó '+pos+'º. ¡Pedí la revancha!';
+    if(run.length)t+=' '+(run.length===1?run[0].name+' todavía está corriendo…':'Todavía corren '+run.length+'.');
+    t+=isHost?(OPP.size?'':' Los demás salieron de la partida.'):' Esperá que el anfitrión arranque otra carrera.';
+    $('rSub').textContent=t;show('bAgain',isHost&&OPP.size>0);
   }else{
     $('rTitle').textContent=pos===1?'¡Ganaste!':pos<=3?'¡Al podio!':'¡Llegaste '+pos+'º!';
     $('rSub').textContent=(pos===1?me.name+' cruzó '+(f?'primera':'primero')+', con barro hasta las orejas.':me.name+' terminó en el puesto '+pos+'. Probá derrapar en las curvas para cargar el turbo.')+' Nivel: '+DIFFS[diff].name+'.';
@@ -1084,95 +1121,122 @@ addEventListener('blur',()=>{for(const k in K)K[k]=false;document.querySelectorA
 /* ---------- piloto ---------- */
 let charKey='beta';
 function setChar(k){
-  if(!CHARS[k])return;charKey=k;scene.remove(P.g);P.d=CHARS[k];P.g=makeCar(P.d);scene.add(P.g);poseP(0);
+  if(!CHARS[k])return;charKey=k;scene.remove(P.g);P.d=CHARS[k];P.g=makeCar(P.d);scene.add(P.g);poseP(0);setRivals();
   $('tagName').textContent=P.d.name+' · N.º '+P.d.num;$('tagDesc').textContent=P.d.desc;
-  markOn('optChar',k);
+  markOn('optChar',k);{const b=$('optChar').querySelector('.on');if(b)$('optChar').scrollLeft=Math.max(0,b.offsetLeft-$('optChar').offsetLeft-8)}
   try{localStorage.setItem('betaRallyChar',k)}catch(e){}
 }
 chips('optChar',v=>setChar(v));
+// si elegís a un rival, otro animal corre en su lugar (con la misma velocidad de ese puesto)
+function setRivals(){
+  const used=new Set([P.d]),pool=[BETA,PLOMO,...EXTRA];
+  AI.forEach((c,i)=>{let d=RIVALS[i];if(used.has(d))d=pool.find(x=>!used.has(x));used.add(d);
+    if(c.d!==d){const v=c.g.visible;scene.remove(c.g);c.d=d;c.g=makeCar(d);c.g.visible=v;scene.add(c.g);poseAI(c,0)}});
+  $('rivList').innerHTML=AI.map(c=>`<li><i style="background:${hex(c.d.color)}"></i><span><b>${c.d.name}</b><small>${c.d.kind} ${c.d.breed}</small></span></li>`).join('');
+}
 
 /* ---------- multijugador ---------- */
-let ws=null,room=null,isHost=false,peer=null,sendT=0;
+let ws=null,room=null,isHost=false,myId=0,sendT=0;
+const MAXP=7;
 const canMP=/^https?:$/.test(location.protocol);
 const mpStatus=t=>{$('mpStatus').textContent=t};
+const nPl=()=>OPP.size+1;
 function setMode(m){
   mp=m==='amigo';
   markOn('optMode',m);
   show('mpBox',mp);show('rowDiff',!mp);show('rivBox',!mp);
   if(!mp&&room)leaveRoom();
-  if(mp&&!canMP)mpStatus('El modo con un amigo funciona en la página online del juego.');
+  if(mp&&!canMP)mpStatus('El modo con amigos funciona en la página online del juego.');
   placeGrid();updateGo();
 }
 chips('optMode',setMode);
 function updateGo(){
   const b=$('bGo');let t='¡A correr!',dis=false;
-  if(mp){if(!room){t='Creá o unite';dis=true}else if(!isHost){t='Espera al anfitrión';dis=true}else if(!peer){t='Esperando amigo';dis=true}}
+  if(mp){if(!room){t='Creá o unite';dis=true}else if(!isHost){t='Espera al anfitrión';dis=true}else if(!OPP.size){t='Esperando jugadores';dis=true}}
   b.textContent=t;b.disabled=dis;
-  show('mpStart',!room);show('mpRoom',!!room);if(room)$('mpCode').textContent=room;
+  show('mpStart',!room);show('mpRoom',!!room);if(room){$('mpCode').textContent=room;$('mpLbl').textContent='Código · '+nPl()+' de '+MAXP+' jugadores'}
   $('optChar').classList.toggle('lock',!!room);
   $('optTrack').classList.toggle('lock',!!room&&!isHost);$('optLaps').classList.toggle('lock',!!room&&!isHost);
 }
 function send(o){if(ws&&ws.readyState===1)ws.send(JSON.stringify(o))}
 function connect(first){
-  if(!canMP){mpStatus('El modo con un amigo funciona en la página online del juego.');return}
+  if(!canMP){mpStatus('El modo con amigos funciona en la página online del juego.');return}
   if(ws)leaveRoom();
   let w;try{w=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/ws')}catch(e){mpStatus('No se pudo conectar con el servidor.');return}
   ws=w;mpStatus('Conectando…');
   w.onopen=()=>w.send(JSON.stringify(first));
   w.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(_){return}onNet(m)};
   w.onerror=()=>{if(ws===w)mpStatus('No se pudo conectar con el servidor. Probá de nuevo en unos segundos.')};
-  w.onclose=()=>{if(ws!==w)return;ws=null;const had=!!room;room=null;isHost=false;peer=null;removeOpp();updateGo();if(had){mpStatus('Se cortó la conexión con la partida.');if(state!=='menu')msg('Se cortó la conexión',2000)}};
+  w.onclose=()=>{if(ws!==w)return;ws=null;const had=!!room;room=null;isHost=false;clearOpps();updateGo();if(had){mpStatus('Se cortó la conexión con la partida.');if(state!=='menu')msg('Se cortó la conexión',2000)}};
 }
-function leaveRoom(){const w=ws;ws=null;room=null;isHost=false;peer=null;removeOpp();if(w){w.onclose=null;try{w.close()}catch(_){}}updateGo()}
-function makeOpp(){
-  removeOpp();if(!peer)return;
-  const d=CHARS[peer.char]||PLOMO;O={d,g:makeCar(d),x:0,z:0,y:0,a:0,pitch:0,prog:-99,done:false,time:0,snap:null,v:0,st:0};
-  scene.add(O.g);O.g.visible=state!=='menu';placeGrid();
+function leaveRoom(){const w=ws;ws=null;room=null;isHost=false;clearOpps();if(w){w.onclose=null;try{w.close()}catch(_){}}updateGo()}
+function addOpp(id,ch){
+  removeOpp(id);
+  const d=CHARS[ch]||PLOMO,O={id,d,g:makeCar(d),x:0,z:0,y:0,a:0,pitch:0,rl:0,prog:-99,done:false,time:0,snap:null,v:0,st:0,inRace:false};
+  O.g.visible=false;scene.add(O.g);OPP.set(id,O);if(state==='menu')placeGrid();
 }
-function removeOpp(){if(O){scene.remove(O.g);O=null}}
-function poseO(dt){if(!O)return;O.g.position.set(O.x,O.y,O.z);O.g.rotation.y=O.a;O.g.rotation.x=O.pitch;O.g.rotation.z=O.rl||0;const u=O.g.userData;u.wheels.forEach(w=>w.rotation.x+=O.v*dt/.58);u.fronts.forEach(f=>f.rotation.y=O.st*.45);u.sw.rotation.z=O.st*1.4}
-function sendCfg(){if(mp&&isHost&&peer)send({t:'cfg',track,laps})}
+function removeOpp(id){const O=OPP.get(id);if(O){scene.remove(O.g);OPP.delete(id)}}
+function clearOpps(){OPP.forEach(O=>scene.remove(O.g));OPP.clear()}
+function poseO(O,dt){O.g.position.set(O.x,O.y,O.z);O.g.rotation.y=O.a;O.g.rotation.x=O.pitch;O.g.rotation.z=O.rl||0;const u=O.g.userData;u.wheels.forEach(w=>w.rotation.x+=O.v*dt/.58);u.fronts.forEach(f=>f.rotation.y=O.st*.45);u.sw.rotation.z=O.st*1.4}
+function sendCfg(){if(mp&&isHost&&OPP.size)send({t:'cfg',track,laps})}
 function applyCfg(m){
+  if(state!=='menu')return; // no mover a nadie en plena carrera
   if(TRACKS[m.track]&&m.track!==track){track=m.track;buildTrack(track);setNote();markOn('optTrack',track)}
   if([2,3,5].includes(m.laps)){laps=m.laps;markOn('optLaps',laps)}
   placeGrid();
 }
 let goWait=null;
-function goMP(){if(!(isHost&&peer)||goWait)return;const t0=performance.now();send({t:'go',track,laps});$('bGo').disabled=$('bAgain').disabled=true;goWait={t0,to:setTimeout(()=>{goWait=null;$('bAgain').disabled=false;startRace()},1500)}}
+function goMP(){if(!(isHost&&OPP.size)||goWait)return;send({t:'go',track,laps});$('bGo').disabled=$('bAgain').disabled=true;goWait={t0:performance.now(),acks:new Set(),to:setTimeout(()=>{goWait=null;$('bAgain').disabled=false;startRace()},1500)}}
+function goCheck(){if(!goWait||![...OPP.keys()].every(id=>goWait.acks.has(id)))return;clearTimeout(goWait.to);const rtt=performance.now()-goWait.t0;goWait=null;$('bAgain').disabled=false;startRace();cd-=Math.min(.5,rtt/2000)}
 function onNet(m){
-  if(m.t==='created'){room=m.code;isHost=true;peer=null;mpStatus('Pasale este código a tu amigo. Cuando entre, elegí pista y vueltas y tocá ¡A correr!')}
+  const fromHost=m.f===0;
+  if(m.t==='created'){room=m.code;isHost=true;myId=0;clearOpps();mpStatus('Pasale este código a tus amigos (hasta '+MAXP+' jugadores). Cuando entren, elegí pista y vueltas y tocá ¡A correr!')}
   else if(m.t==='joined'){
-    room=m.code;isHost=false;
-    if(m.hostChar===charKey){setChar(charKey==='beta'?'plomo':'beta');}
-    send({t:'char',char:charKey});peer={char:m.hostChar};makeOpp();
-    mpStatus('¡Entraste! Corrés con '+P.d.name+'. '+CHARS[m.hostChar].name+' elige la pista y arranca la carrera.');
+    room=m.code;isHost=false;myId=m.id|0;clearOpps();
+    if(CHARS[m.char]&&m.char!==charKey)setChar(m.char);
+    (m.players||[]).forEach(p=>addOpp(p.id,p.char));
+    mpStatus('¡Entraste! Corrés con '+P.d.name+'. Son '+nPl()+' jugadores. El anfitrión elige la pista y arranca la carrera.');
   }
-  else if(m.t==='peer'||m.t==='char'){if(!isHost)return;peer={char:m.char};makeOpp();sendCfg();mpStatus(CHARS[m.char].name+' está en la partida. Elegí pista y vueltas y tocá ¡A correr!')}
-  else if(m.t==='cfg'){if(!isHost)applyCfg(m)}
-  else if(m.t==='go'){if(!isHost){send({t:'gok'});applyCfg(m);startRace()}}
-  else if(m.t==='gok'){if(isHost&&goWait){clearTimeout(goWait.to);const rtt=performance.now()-goWait.t0;goWait=null;$('bAgain').disabled=false;startRace();cd-=Math.min(.5,rtt/2000)}}
-  else if(m.t==='s'){if(O)netState(m)}
+  else if(m.t==='peer'){
+    addOpp(m.id,m.char);const nm=OPP.get(m.id).d.name;
+    if(isHost){sendCfg();mpStatus(nm+' entró. Son '+nPl()+' jugadores. Elegí pista y vueltas y tocá ¡A correr!')}
+    else mpStatus(nm+' entró. Son '+nPl()+' jugadores. El anfitrión arranca la carrera.');
+    if(state!=='menu')msg(nm+' se suma en la próxima carrera',1600);
+  }
+  else if(m.t==='cfg'){if(!isHost&&fromHost)applyCfg(m)}
+  else if(m.t==='go'){if(!isHost&&fromHost){send({t:'gok'});state='menu';applyCfg(m);startRace()}}
+  else if(m.t==='gok'){if(isHost&&goWait){goWait.acks.add(m.f);goCheck()}}
+  else if(m.t==='s'){const O=OPP.get(m.f);if(O)netState(O,m)}
   else if(m.t==='left'){
     if(m.host){leaveRoom();if(state!=='menu')toMenu();mpStatus('El anfitrión salió de la partida.')}
-    else{peer=null;removeOpp();mpStatus('Tu amigo salió. Puede volver a entrar con el mismo código.');if(state!=='menu'&&state!=='done')msg('Tu amigo salió',1800);if(state==='done')results()}
+    else{
+      const O=OPP.get(m.id),nm=O?O.d.name:'Un jugador';removeOpp(m.id);
+      mpStatus(nm+' salió. Son '+nPl()+' jugadores.'+(isHost&&!OPP.size?' Esperá que entre alguien más.':''));
+      if(state==='race'||state==='count')msg(nm+' salió',1800);if(state==='done')results();
+      if(isHost)goCheck();
+    }
   }
   else if(m.t==='error'){mpStatus(m.msg||'No se pudo entrar.');const w=ws;ws=null;room=null;if(w){w.onclose=null;try{w.close()}catch(_){}}}
   updateGo();
 }
-function netState(m){
+function netState(O,m){
   const was=O.done;
   O.snap={x:+m.x||0,z:+m.z||0,y:+m.y||0,a:+m.a||0,p:+m.p||0,r:+m.r||0,v:+m.v||0,st:+m.st||0,rt:performance.now()};
   O.prog=m.g|0;O.done=!!m.d;O.time=+m.tm||0;
-  if(!was&&O.done&&state==='done')results();
+  if(!was&&O.done&&O.inRace&&state==='done')results();
 }
 function netTick(dt){
   if(!room)return;
   sendT-=dt;if(sendT<=0&&state!=='menu'){sendT=.05;send({t:'s',x:+P.x.toFixed(2),z:+P.z.toFixed(2),y:+P.y.toFixed(2),a:+P.a.toFixed(3),p:+P.pitch.toFixed(2),r:+(P.rl||0).toFixed(2),v:+P.vf.toFixed(1),st:+P.steer.toFixed(2),g:P.prog,d:P.done?1:0,tm:+P.time.toFixed(2)})}
-  if(!O||!O.snap)return;
-  const s=O.snap,age=Math.min(.25,(performance.now()-s.rt)/1000),tx=s.x+Math.sin(s.a)*s.v*age,tz=s.z+Math.cos(s.a)*s.v*age;
-  if(Math.hypot(tx-O.x,tz-O.z)>15){O.x=tx;O.z=tz;O.a=s.a}
-  const k=Math.min(1,dt*12);O.x+=(tx-O.x)*k;O.z+=(tz-O.z)*k;O.y+=(s.y-O.y)*k;O.a=lerpA(O.a,s.a,k);O.pitch+=(s.p-O.pitch)*k;O.rl=(O.rl||0)+(s.r-(O.rl||0))*k;O.v=s.v;O.st=s.st;
-  poseO(dt);
+  const k=Math.min(1,dt*12);
+  for(const O of OPP.values()){
+    O.g.visible=O.inRace&&state!=='menu';
+    if(!O.snap||!O.inRace)continue;
+    const s=O.snap,age=Math.min(.25,(performance.now()-s.rt)/1000),tx=s.x+Math.sin(s.a)*s.v*age,tz=s.z+Math.cos(s.a)*s.v*age;
+    if(Math.hypot(tx-O.x,tz-O.z)>15){O.x=tx;O.z=tz;O.a=s.a}
+    O.x+=(tx-O.x)*k;O.z+=(tz-O.z)*k;O.y+=(s.y-O.y)*k;O.a=lerpA(O.a,s.a,k);O.pitch+=(s.p-O.pitch)*k;O.rl+=(s.r-O.rl)*k;O.v=s.v;O.st=s.st;
+    poseO(O,dt);
+  }
 }
 $('bCreate').addEventListener('click',()=>{audioInit();connect({t:'create',char:charKey})});
 const join=()=>{const c=$('joinCode').value.trim().toUpperCase();if(!/^[A-Z0-9]{4}$/.test(c)){mpStatus('El código tiene 4 letras o números.');$('joinCode').focus();return}audioInit();connect({t:'join',code:c,char:charKey})};
