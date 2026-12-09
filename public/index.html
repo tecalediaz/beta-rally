@@ -357,11 +357,11 @@ kbd{font:800 13px var(--fb);background:#3a3442;border-radius:6px;padding:1px 7px
       <div class="help">
         <p>Elegí tu piloto entre trece animales y corré contra seis rivales, o contra hasta seis amigos desde sus celulares.</p>
         <h3>En el celular</h3>
-        <ul><li>Las flechas de la izquierda doblan.</li><li>El botón rojo derrapa: mantenelo en la curva y soltalo para un turbo.</li><li>El botón marrón le tira barro al que va adelante tuyo y lo frena unos segundos. Tenés 3 por carrera y, después de cada uno, hay que esperar a que se cargue.</li><li>En Ajustes podés agrandar los botones para doblar y hacer que el auto acelere solo.</li></ul>
+        <ul><li>Las flechas de la izquierda doblan.</li><li>El botón rojo derrapa: mantenelo en la curva y soltalo para un turbo.</li><li>El botón marrón le tira barro al que va adelante tuyo y lo frena unos segundos. Tenés 3 por carrera y, después de cada uno, hay que esperar a que se cargue.</li><li>En las pistas de Navidad hay regalos en el camino: agarralos y te toca una sorpresa (turbo, barro o salto de trineo). Cada 90 segundos aparecen otros.</li><li>En Ajustes podés agrandar los botones para doblar y hacer que el auto acelere solo.</li></ul>
         <h3>Con teclado</h3>
         <ul><li><kbd>←</kbd> <kbd>→</kbd> o <kbd>A</kbd> <kbd>D</kbd> doblan; <kbd>↑</kbd> o <kbd>W</kbd> acelera; <kbd>↓</kbd> o <kbd>S</kbd> frena.</li><li><kbd>Espacio</kbd> derrapa, <kbd>E</kbd> le tira barro al de adelante (3 por carrera, con recarga), <kbd>C</kbd> cambia la cámara, <kbd>R</kbd> te devuelve a la pista, <kbd>P</kbd> pausa.</li></ul>
         <h3>Pistas</h3>
-        <ul><li>Hay pistas de bosque, desierto, ciudad, nieve y volcán. Las cinco últimas son las más largas y difíciles.</li><li>Las hondonadas bajan el camino bajo tierra y algunas pasan por debajo de un puente.</li><li>En los caminos dobles elegís por dónde ir: los dos se vuelven a juntar más adelante.</li><li>Los atajos tienen un cartel amarillo, pero en las pistas difíciles hay atajos y desvíos escondidos que no salen en el mapa.</li><li>En las pistas difíciles hay acantilados sin baranda, lava y curvas con el peralte al revés: frená antes de entrar.</li><li>En las curvas muy peraltadas el auto agarra más: aprovechá el borde de afuera.</li></ul>
+        <ul><li>Hay pistas de bosque, desierto, ciudad, nieve, volcán y Navidad. De Serpiente a Montaña rusa están las más largas y difíciles.</li><li>Las hondonadas bajan el camino bajo tierra y algunas pasan por debajo de un puente.</li><li>En los caminos dobles elegís por dónde ir: los dos se vuelven a juntar más adelante.</li><li>Los atajos tienen un cartel amarillo, pero en las pistas difíciles hay atajos y desvíos escondidos que no salen en el mapa.</li><li>En las pistas difíciles hay acantilados sin baranda, lava y curvas con el peralte al revés: frená antes de entrar.</li><li>En las curvas muy peraltadas el auto agarra más: aprovechá el borde de afuera.</li></ul>
         <div id="rivBox"><h3>Rivales</h3><ul class="riv" id="rivList"></ul></div>
       </div>
     </div>
@@ -384,6 +384,7 @@ const BOS={sky:0x9fd4f2,fog:0xc4e4f2,g1:'#5f9e3f',g2:'#4c8731',r1:'#a0703f',r2:'
 const DES={sky:0x8fcbea,fog:0xf0d9b0,g1:'#e0b36e',g2:'#cf9a55',r1:'#b9773f',r2:'#97602f',sh1:'#c99052',sh2:'#b57d43',dust:0xe6c08a,mount:0xc27a48,bale:0xd8b24e,deco:'cactus',grip:.95};
 const CIU={sky:0xa9cde6,fog:0xcbd8e2,g1:'#8c8f88',g2:'#7b7e78',r1:'#4b4c52',r2:'#3d3e44',sh1:'#b5b2aa',sh2:'#9f9c95',dust:0xa29f98,mount:0x8796a8,bale:0x2a2a2e,deco:'ciudad',grip:1.05,asphalt:1,kerb:1};
 const NIE={sky:0xb9d6ee,fog:0xdde9f2,g1:'#eef3f7',g2:'#d8e3eb',r1:'#76808e',r2:'#636d7b',sh1:'#aebbc7',sh2:'#97a6b3',dust:0xf4f8fb,mount:0xe1eaf1,bale:0xd23b2f,deco:'nieve',grip:.84,ice:1};
+const NAV={...NIE,sky:0xc4cff0,fog:0xe2e6f4,bale:0x2f8a4a,xmas:1};
 const VOL={sky:0x8a6f73,fog:0xa3837a,g1:'#3e3634',g2:'#2f2927',r1:'#6e5c53',r2:'#574840',sh1:'#4d413b',sh2:'#3e3430',dust:0x7d6a60,mount:0x4b3b37,bale:0xd8b24e,deco:'volcan',grip:.97,lava:1};
 const TRACKS={
   raices:{...BOS,name:'Raíces',seed:51,puddles:7,bank:1.8,ramps:[.33,.8],bumps:2,shortcuts:1,note:'Hondonada bajo un puente, horquillas, charcos y camino doble',
@@ -439,7 +440,11 @@ const TRACKS={
   laberinto:{...CIU,name:'Laberinto',seed:129,bank:1.2,ramps:[.22,.62],bumps:1,shortcuts:0,note:'Un laberinto de esquinas, lomas de ciudad y callejones escondidos',whoops:[{p:33,o:10,n:3,per:24,A:3.2},{p:36,o:20,n:2,per:22,A:3}],bankAt:[[35,-2]],overpass:[{p:37,o:10},{p:1,o:0}],forks:[{a:1,ao:36,b:5,bo:28,via:[[58,-118],[58,-106]],kind:'cut',w:8.5,hide:1},{a:9,ao:99,b:13,bo:27,via:[[92,-50],[92,-14]],kind:'cut',w:8.5,hide:1},{a:1,ao:60,b:5,bo:12,via:[[100,-128],[112,-118],[112,-104],[100,-96]],hide:1,w:12}],
     pts:[[-70,-128],[0,-128],[70,-128],[80,-118],[80,-105],[71,-96],[-38,-96],[-48,-86],[-48,-74],[-38,-64],[103,-64],[112,-55],[112,-10],[102,0],[56,0],[48,-8],[48,-22],[38,-32],[-71,-32],[-80,-23],[-80,22],[-70,32],[6,32],[16,42],[16,88],[24,96],[70,96],[80,86],[80,57],[89,48],[118,48],[128,58],[128,120],[120,128],[0,128],[-120,128],[-128,120],[-128,0],[-128,-116],[-116,-128]]},
   rusa:{...BOS,name:'Montaña rusa',seed:135,bank:2.6,rampH:3,ramps:[{at:[40,-160],h:4,L:13,w:15,river:1},{at:[60,-18],h:4,L:13,w:15,river:1},.5],bumps:0,shortcuts:0,note:'Subidas y bajadas, un puente con caídas, saltos sobre el río y curvas muy peraltadas',whoops:[{p:10,o:4,n:1,per:20,A:3.2},{p:21,o:-24,n:1,per:20,A:3}],bankAt:[[3,1.6],[16,1.6],[22,-1.6]],elev:[[18,10,0],[19,-28,10],[19,18,10],[19,38,3],[19,56,8],[20,-14,0]],forks:[{a:11,ao:4,b:13,bo:-4,via:[[-10,192]],hide:1,w:12,ramp:.35,river:1},{a:2,ao:2,b:4,bo:2,via:[[128,-112]],kind:'cut',w:9,hide:1}],
-    pts:[[-20,-160],[60,-160],[120,-150],[160,-110],[140,-80],[170,-50],[140,-20],[90,-35],[5,38],[-80,110],[-95,150],[-50,175],[-10,150],[30,175],[90,170],[150,176],[176,135],[142,106],[110,80],[5,10],[-100,-60],[-150,-80],[-165,-125],[-120,-165],[-60,-168]]}
+    pts:[[-20,-160],[60,-160],[120,-150],[160,-110],[140,-80],[170,-50],[140,-20],[90,-35],[5,38],[-80,110],[-95,150],[-50,175],[-10,150],[30,175],[90,170],[150,176],[176,135],[142,106],[110,80],[5,10],[-100,-60],[-150,-80],[-165,-125],[-120,-165],[-60,-168]]},
+  arbolito:{...NAV,name:'Arbolito',seed:141,bank:1.8,puddles:8,rampH:3,bumps:0,shortcuts:0,note:'Un árbol de Navidad gigante: curvas cerradas en cada rama, hielo, saltos sobre el río y una estrella en la punta',ramps:[{at:[157,-151],h:3.6,L:12,w:15},{at:[-157,-151],h:3.6,L:12,w:15},{at:[126,-59],h:3.4,L:12,w:15},{at:[-73,73],h:4,L:13,w:15,river:1}],whoops:[{p:9,o:0,n:1,per:20,A:3.3},{p:57,o:0,n:1,per:20,A:3.2},{p:25,o:0,n:2,per:20,A:2.6}],bankAt:[[19,-1.7],[59,1.6],[45,-1.6]],star:[0,179],
+    pts:[[0,-259],[23,-259],[32,-255],[36,-246],[36,-209],[40,-200],[49,-196],[94,-196],[139,-196],[184,-196],[195,-191],[198,-179],[191,-169],[154,-148],[117,-128],[111,-119],[114,-109],[123,-105],[153,-105],[163,-101],[166,-90],[160,-81],[125,-57],[89,-33],[84,-25],[87,-15],[96,-11],[120,-11],[131,-4],[129,9],[100,42],[71,74],[42,107],[13,139],[5,144],[-5,144],[-13,139],[-42,107],[-71,74],[-100,42],[-129,9],[-131,-4],[-120,-11],[-96,-11],[-87,-15],[-84,-25],[-89,-33],[-125,-57],[-160,-81],[-166,-90],[-163,-101],[-153,-105],[-123,-105],[-114,-109],[-111,-119],[-117,-128],[-154,-148],[-191,-169],[-198,-179],[-195,-191],[-184,-196],[-139,-196],[-94,-196],[-49,-196],[-40,-200],[-36,-209],[-36,-246],[-32,-255],[-23,-259]]},
+  estrella:{...NAV,name:'Estrella',seed:147,bank:1.8,puddles:8,rampH:3,bumps:0,shortcuts:0,note:'Una estrella de cinco puntas: curvas muy cerradas en cada punta, hielo, saltos sobre el río y un atajo escondido',sky:0xb9c4ea,ramps:[{at:[129,79],h:4,L:13,w:15,river:1},{at:[115,-98],h:3.6,L:12,w:15},{at:[-58,-140],h:4,L:13,w:15,river:1},{at:[-151,12],h:3.6,L:12,w:15}],whoops:[{p:2,o:0,n:1,per:20,A:3.3},{p:7,o:0,n:1,per:20,A:3.1},{p:31,o:0,n:1,per:20,A:3.1},{p:55,o:0,n:1,per:20,A:3.1},{p:26,o:0,n:2,per:18,A:2.4}],bankAt:[[15,-1.7],[39,-1.7],[3,1.6],[28,1.6],[52,1.6]],forks:[{a:21,ao:10,b:33,bo:-10,via:[[50,-68]],kind:'cut',w:10,hide:1,ramp:.35}],
+    pts:[[-30,160],[-21,182],[-12,205],[-5,212],[5,212],[12,205],[26,170],[40,135],[54,100],[60,92],[68,85],[78,83],[116,80],[154,78],[191,75],[200,71],[203,61],[199,52],[170,28],[141,4],[112,-21],[106,-29],[103,-39],[103,-49],[112,-86],[121,-122],[130,-159],[129,-169],[121,-175],[111,-173],[79,-153],[47,-133],[15,-113],[5,-109],[-5,-109],[-15,-113],[-47,-133],[-79,-153],[-111,-173],[-121,-175],[-129,-169],[-130,-159],[-121,-122],[-112,-86],[-103,-49],[-103,-39],[-106,-29],[-112,-21],[-141,4],[-170,28],[-199,52],[-203,61],[-200,71],[-191,75],[-153,78],[-116,80],[-78,83],[-68,85],[-60,91],[-54,100],[-42,130]]}
 };
 const DIFFS=[
   {name:'Muy fácil',sp:.86,corner:.95,far:.76,near:.88,back:1.02,acc:10,hit:.6,wet:.9},
@@ -599,6 +604,7 @@ function makeCar(d){
 }
 
 /* ---------- pista ---------- */
+let XM={lights:[],stars:[],snow:null},GIFTS=[],giftC=-1;
 let world=null,cur,N=0,seg=1,PX,PZ,TX,TZ,TURN,H=new Float32Array(1),SPAN=new Uint8Array(1),HAS_H=false,BK=new Float32Array(1),WALL=new Uint8Array(1),busy=new Uint8Array(1),OBST=[],RAMPS=[],PUD=[],RIV=[],SCUT=[],miniBase=null,mapT={},NORAIL=new Uint8Array(1),CAMB=new Uint8Array(1),LAKE=[];
 const EB=W/2+3,BR=4.5,BMAX=.09;
 // peralte: el borde exterior de la curva sube, el interior queda a ras del suelo
@@ -615,6 +621,11 @@ function inst(geo,mat,list,cast=true){
   if(!list.length)return;const im=new THREE.InstancedMesh(geo,mat,list.length),o=new THREE.Object3D();
   list.forEach((p,i)=>{o.position.set(p.x,p.y||0,p.z);o.rotation.set(0,p.r||0,p.rz||0);o.scale.set(p.sx||p.s||1,p.sy||p.s||1,p.sz||p.s||1);o.updateMatrix();im.setMatrixAt(i,o.matrix)});
   im.castShadow=cast;world.add(im);
+}
+function instC(geo,mat,list,cast=true){
+  if(!list.length)return;const im=new THREE.InstancedMesh(geo,mat,list.length),o=new THREE.Object3D(),c=new THREE.Color();
+  list.forEach((p,i)=>{o.position.set(p.x,p.y||0,p.z);o.rotation.set(0,p.r||0,p.rz||0);o.scale.set(p.sx||p.s||1,p.sy||p.s||1,p.sz||p.s||1);o.updateMatrix();im.setMatrixAt(i,o.matrix);im.setColorAt(i,c.setHex(p.c))});
+  im.instanceColor.needsUpdate=true;im.castShadow=cast;world.add(im);
 }
 function buildTrack(key){
   if(world){scene.remove(world);world.traverse(o=>{if(o.geometry&&o.geometry!==PLN&&o.geometry!==BOX)o.geometry.dispose();if(o.material&&o.material.map)o.material.map.dispose()})}
@@ -690,7 +701,7 @@ function buildTrack(key){
   line.rotation.set(-PI/2,0,a0);line.position.set(PX[0],.09,PZ[0]);line.receiveShadow=true;world.add(line);
   const arch=new THREE.Group();arch.position.set(PX[0],0,PZ[0]);arch.rotation.y=a0;world.add(arch);
   for(const s of[-1,1])arch.add(bx(.7,7.5,.7,0x2a2730,s*(W/2+1.5),3.75,0));
-  const bt=canvasTex(512,96,(g,w,h)=>{g.fillStyle='#e5372b';g.fillRect(0,0,w,h);g.fillStyle='#ffd23f';g.font='400 62px Bungee, Impact, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('BETA RALLY',w/2,h/2+4)});bt.wrapS=bt.wrapT=THREE.ClampToEdgeWrapping;
+  const bt=canvasTex(512,96,(g,w,h)=>{g.fillStyle=cur.xmas?'#1f7a3f':'#e5372b';g.fillRect(0,0,w,h);g.fillStyle='#ffd23f';g.font=(cur.xmas?'400 50px':'400 62px')+' Bungee, Impact, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(cur.xmas?'¡FELIZ NAVIDAD!':'BETA RALLY',w/2,h/2+4)});bt.wrapS=bt.wrapT=THREE.ClampToEdgeWrapping;
   const ban=new THREE.Mesh(new THREE.BoxGeometry(W+4,2.4,.4),new THREE.MeshLambertMaterial({map:bt}));ban.position.y=7.2;ban.castShadow=true;arch.add(ban);
   // atajos
   if(cur.shortcuts){
@@ -716,7 +727,9 @@ function buildTrack(key){
    for(let i=0;i<N;i+=city?12:9)for(const s of[-1,1]){if(WALL[i]||Math.abs(H[i])>.3||SPAN[i])continue;const o=W/2+3.6,x=PX[i]-TZ[i]*s*o,z=PZ[i]+TX[i]*s*o,y0=surfY(i,s*o);if(onSCpath(x,z,2))continue;
      if(city){posts.push({x,z,y:3.2+y0,sx:.24,sy:6.4,sz:.24});tops.push({x:x+TZ[i]*s*.9,z:z-TX[i]*s*.9,y:6.4+y0,sx:.7,sy:.22,sz:.7})}else{posts.push({x,z,y:.55+y0,sx:.3,sy:1.1,sz:.3});tops.push({x,z,y:1.2+y0,sx:.32,sy:.22,sz:.32})}}
    for(const o of SCUT){if(o.kind!=='fork')continue;for(let d=10;d<o.len-10;d+=18)for(const s of[-1,1]){const p=pathAt(o,d),x=p.x-p.tz*s*(o.w/2+3),z=p.z+p.tx*s*(o.w/2+3);if(minDist(x,z)<W/2+5||SCUT.some(q=>q!==o&&pathNear(q,x,z)[0]<q.w/2+2))continue;posts.push({x,z,y:.55,sx:.3,sy:1.1,sz:.3});tops.push({x,z,y:1.2,sx:.32,sy:.22,sz:.32})}}
-   inst(BOX,M(city?0x3a3d44:0xf4f1ea),posts);inst(BOX,city?BASIC(0xfff2b3):M(0xe5372b),tops,false)}
+   if(cur.xmas){const segs=[],hooks=[];posts.forEach((p,k)=>{const y0=p.y-.55,ry=(p.x*7.3+p.z*3.1)%6.28;for(let q=0;q<5;q++)segs.push({x:p.x,z:p.z,y:y0+.2+q*.4,c:q%2?0xffffff:0xe5372b});hooks.push({x:p.x-.3*Math.cos(ry),z:p.z+.3*Math.sin(ry),y:y0+2,r:ry})});
+     instC(new THREE.CylinderGeometry(.12,.12,.4,8),new THREE.MeshLambertMaterial({color:0xffffff}),segs);inst(new THREE.TorusGeometry(.3,.11,6,10,PI),M(0xe5372b),hooks)}
+   else{inst(BOX,M(city?0x3a3d44:0xf4f1ea),posts);inst(BOX,city?BASIC(0xfff2b3):M(0xe5372b),tops,false)}}
   // fardos en las curvas
   OBST=[];const bales=[];
   for(let i=0;i<N;i+=4){if(Math.abs(TURN[i])<.42||Math.abs(H[i])>.3||SPAN[i])continue;const a=(i+10)%N,b=(i-10+N)%N,ddx=PX[a]+PX[b]-2*PX[i],ddz=PZ[a]+PZ[b]-2*PZ[i];const s=-Math.sign(ddx*-TZ[i]+ddz*TX[i])||1;const x=PX[i]-TZ[i]*s*(W/2+4.2),z=PZ[i]+TX[i]*s*(W/2+4.2);if(minDist(x,z)<W/2+3)continue;if(onSCpath(x,z,3))continue;const y0=surfY(i,s*(W/2+4.2));bales.push({x,z,y:.6+y0,sx:1.15,sy:1.2,sz:1.15});OBST.push({x,z,r:1.3,y:y0})}
@@ -758,6 +771,60 @@ function buildTrack(key){
     inst(new THREE.ConeGeometry(2.5,6.5,8).translate(0,5.6,0),M(snow?0x2e5b45:0x2f6e35),cones);
     if(snow)inst(new THREE.ConeGeometry(1.15,3,8).translate(0,7.35,0),M(0xffffff),caps);
     inst(new THREE.DodecahedronGeometry(1,0),M(snow?0x8a96a3:0x8b8378),rocks);
+  }
+  // Navidad: adornos, muñecos de nieve, luces, árbol gigante y nieve que cae
+  XM={lights:[],stars:[],snow:null};GIFTS=[];giftC=-1;
+  if(cur.xmas){
+    const xr=rng(cur.seed+21),OC=[0xe5372b,0xffd23f,0x3a7bd5,0xeef2f7,0xc23bd2,0x2fb56a],LC=[0xff3b30,0x34d058,0xffd23f,0x4aa3ff],LA=[],LB=[];let ln=0;
+    const bulbAt=(x,z,y,s)=>{(ln%2?LB:LA).push({x,z,y,s,c:LC[(ln>>1)%4]});ln++};
+    // adornos y estrellas en los pinos
+    const orn=[],tst=[];
+    deco.forEach(p=>{if(p.t>=.85)return;const n=3+Math.floor(xr()*3);for(let k=0;k<n;k++){const h=.06+xr()*.46,rad=(2.5*(1-h)+.12)*p.s,a=xr()*6.28;orn.push({x:p.x+Math.sin(a)*rad,z:p.z+Math.cos(a)*rad,y:(2.35+6.5*h)*p.s,s:.3*p.s,c:OC[Math.floor(xr()*OC.length)]})}if(p.t<.3)tst.push({x:p.x,z:p.z,y:9.2*p.s,s:.55*p.s,r:p.r})});
+    instC(new THREE.SphereGeometry(1,8,6),new THREE.MeshPhongMaterial({color:0xffffff,shininess:90,specular:0xffffff}),orn,false);
+    inst(new THREE.OctahedronGeometry(1,0),BASIC(0xffd23f),tst,false);
+    function bigStar(x,y,z,s){const sh=new THREE.Shape();for(let k=0;k<10;k++){const a=k/10*PI*2,rr=k%2?1.15:2.7;sh[k?'lineTo':'moveTo'](Math.sin(a)*rr,Math.cos(a)*rr)}
+      const st=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:.7,bevelEnabled:false}).translate(0,0,-.35),BASIC(0xffe14a));st.position.set(x,y,z);st.scale.setScalar(s);world.add(st);XM.stars.push(st)}
+    // estrella gigante sobre la punta de la pista (Arbolito)
+    if(cur.star){const x=cur.star[0]*SC,z=cur.star[1]*SC;bigStar(x,17,z,2.6);inst(new THREE.CylinderGeometry(.35,.35,1,8).translate(0,.5,0),M(0xc9a227,1),[{x,z,sy:10.5}]);for(let k=0;k<40;k++){const a=k/40*PI*2;bulbAt(x+Math.sin(a)*8.4,z+Math.cos(a)*8.4,17+Math.cos(a*5)*.6,.3)}}
+    // muñecos de nieve mirando la pista
+    const sm=[];let tr=0;
+    while(sm.length<16&&tr<800){tr++;const i=Math.floor(xr()*N),sd=xr()<.5?-1:1,off=W/2+10+xr()*34,x=PX[i]-TZ[i]*sd*off,z=PZ[i]+TX[i]*sd*off;if(minDist(x,z)<W/2+9||onSCpath(x,z,4)||sm.some(q=>Math.hypot(q.x-x,q.z-z)<14)||deco.some(q=>Math.hypot(q.x-x,q.z-z)<4))continue;const j=nearest(x,z,i,4)[0];sm.push({x,z,r:Math.atan2(PX[j]-x,PZ[j]-z)})}
+    const bod=[],nos=[],hat=[],brim=[],scarf=[],dots=[];
+    sm.forEach(q=>{const fx=Math.sin(q.r),fz=Math.cos(q.r),rx=Math.cos(q.r),rz=-Math.sin(q.r);
+      bod.push({x:q.x,z:q.z,y:1.25,s:1.35},{x:q.x,z:q.z,y:3.05,s:.98},{x:q.x,z:q.z,y:4.35,s:.68});
+      nos.push({x:q.x+fx*.6,z:q.z+fz*.6,y:4.35,r:q.r});hat.push({x:q.x,z:q.z,y:5.3,r:q.r});brim.push({x:q.x,z:q.z,y:4.93,r:q.r});scarf.push({x:q.x,z:q.z,y:3.78,r:q.r});
+      for(const sd of[-1,1])dots.push({x:q.x+fx*.56+rx*sd*.24,z:q.z+fz*.56+rz*sd*.24,y:4.52,s:.09});
+      for(let k=0;k<3;k++){const y=2.75+k*.32,rr=Math.sqrt(.98*.98-(y-3.05)**2)+.02;dots.push({x:q.x+fx*rr,z:q.z+fz*rr,y,s:.1})}
+      OBST.push({x:q.x,z:q.z,r:1.6})});
+    inst(new THREE.SphereGeometry(1,12,10),M(0xffffff),bod);
+    inst(new THREE.ConeGeometry(.13,.75,6).rotateX(PI/2).translate(0,0,.37),M(0xff8a1f),nos,false);
+    inst(new THREE.CylinderGeometry(.42,.42,.75,10),M(0x1d1b22),hat);inst(new THREE.CylinderGeometry(.7,.7,.08,12),M(0x1d1b22),brim,false);
+    inst(new THREE.TorusGeometry(.6,.17,6,12).rotateX(PI/2),M(0xe5372b),scarf,false);inst(new THREE.SphereGeometry(1,6,5),M(0x1d1b22),dots,false);
+    // árbol de Navidad gigante en el lugar más despejado cerca del centro
+    let gx=cx,gz=cz,gd=minDist(gx,gz);
+    for(let t=0;t<80&&gd<46;t++){const a=xr()*6.28,d=xr()*140,x=cx+Math.sin(a)*d,z=cz+Math.cos(a)*d,m=minDist(x,z);if(m>gd&&!onSCpath(x,z,24)){gd=m;gx=x;gz=z}}
+    if(gd>=34&&!onSCpath(gx,gz,22)){
+      const T0=[{y:3,s:15,h:12},{y:10,s:12,h:11},{y:16.5,s:9,h:10},{y:22.5,s:5.8,h:9}],env=y=>{let m=0;for(const t of T0)if(y>=t.y&&y<=t.y+t.h)m=Math.max(m,t.s*(1-(y-t.y)/t.h));return m};
+      inst(new THREE.CylinderGeometry(1.6,2,4,10).translate(0,2,0),M(0x6b4a2b),[{x:gx,z:gz}]);
+      inst(new THREE.ConeGeometry(1,1,12).translate(0,.5,0),M(0x2e6b48),T0.map(t=>({x:gx,z:gz,y:t.y,sx:t.s,sy:t.h,sz:t.s})));
+      const big=[];T0.forEach((t,ti)=>{for(let k=0;k<12-ti*2;k++){const h=.08+xr()*.4,a=xr()*6.28,rad=t.s*(1-h)+.45;big.push({x:gx+Math.sin(a)*rad,z:gz+Math.cos(a)*rad,y:t.y+t.h*h,s:.95,c:OC[Math.floor(xr()*OC.length)]})}});
+      instC(new THREE.SphereGeometry(1,10,8),new THREE.MeshPhongMaterial({color:0xffffff,shininess:90,specular:0xffffff}),big,false);
+      for(let k=0;k<260;k++){const f=k/260,y=3.6+f*26.5,a=f*6.28*7.5,rad=env(y)+.4;bulbAt(gx+Math.sin(a)*rad,gz+Math.cos(a)*rad,y,.34)}
+      bigStar(gx,34.2,gz,1);
+      const gp=[],rb=[];for(let k=0;k<9;k++){const a=k/9*6.28+xr()*.3,d=16.5+xr()*2.5,sz=1.3+xr()*1.3,x=gx+Math.sin(a)*d,z=gz+Math.cos(a)*d,ry=xr()*3;gp.push({x,z,y:sz/2,s:sz,r:ry,c:OC[k%OC.length]});rb.push({x,z,y:sz/2,sx:sz*1.03,sy:sz*1.03,sz:sz*.2,r:ry},{x,z,y:sz/2,sx:sz*.2,sy:sz*1.03,sz:sz*1.03,r:ry});OBST.push({x,z,r:sz*.75})}
+      instC(BOX,new THREE.MeshLambertMaterial({color:0xffffff}),gp);inst(BOX,M(0xffd23f,1),rb,false);OBST.push({x:gx,z:gz,r:15.5})}
+    // guirnaldas de luces a los dos lados del camino
+    for(let i=0;i<N;i+=2)for(const sd of[-1,1]){if(WALL[i]||Math.abs(H[i])>.3||SPAN[i])continue;const o=W/2+1.3,x=PX[i]-TZ[i]*sd*o,z=PZ[i]+TX[i]*sd*o;if(onSCpath(x,z,1))continue;bulbAt(x,z,surfY(i,sd*o)+.3,.2)}
+    const bulb=new THREE.SphereGeometry(1,6,5),ma=new THREE.MeshBasicMaterial({color:0xffffff}),mb=new THREE.MeshBasicMaterial({color:0xffffff});instC(bulb,ma,LA,false);instC(bulb,mb,LB,false);XM.lights=[ma,mb];
+    // nieve que cae alrededor de la cámara
+    {const n=1500,pos=new Float32Array(n*3);for(let k=0;k<n;k++){pos[k*3]=cam.position.x+(xr()-.5)*140;pos[k*3+1]=xr()*55;pos[k*3+2]=cam.position.z+(xr()-.5)*140}
+     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));const fl=canvasTex(32,32,(c,w,h)=>{const gr=c.createRadialGradient(16,16,0,16,16,16);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.55,'rgba(255,255,255,.85)');gr.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=gr;c.fillRect(0,0,w,h)});
+     const pts=new THREE.Points(g,new THREE.PointsMaterial({color:0xffffff,map:fl,size:.42,transparent:true,opacity:.95,depthWrite:false}));pts.frustumCulled=false;world.add(pts);XM.snow=pts}
+    // regalos (se ubican al empezar cada tanda de 90 s)
+    const gbx=new THREE.BoxGeometry(1,1,1),bow=new THREE.TorusGeometry(.34,.12,6,10),GC=[0xe5372b,0x2f8a4a,0x3a7bd5,0xc23bd2];
+    for(let k=0;k<GIFT_N;k++){const g=new THREE.Group();g.add(mesh(gbx,M(GC[k]),1.6,1.6,1.6,0,0,0),mesh(gbx,M(0xffd23f,1),1.66,1.66,.34,0,0,0),mesh(gbx,M(0xffd23f,1),.34,1.66,1.66,0,0,0));
+      for(const sd of[-1,1]){const b=new THREE.Mesh(bow,M(0xffd23f,1));b.position.set(sd*.3,1.02,0);b.rotation.set(0,0,sd*.7);g.add(b)}
+      g.visible=false;world.add(g);GIFTS.push({g,x:0,z:0,y:0,on:false})}
   }
   const mts=[],mr=rng(cur.seed+5);
   let rM=0;for(let i=0;i<N;i+=4)rM=Math.max(rM,Math.hypot(PX[i]-cx,PZ[i]-cz));
@@ -903,7 +970,7 @@ const markG=new THREE.PlaneGeometry(.5,1.1).rotateX(-PI/2),marks=[];let mi=0,las
 for(let i=0;i<360;i++){const m=new THREE.Mesh(markG,markMat);m.visible=false;scene.add(m);marks.push(m)}
 
 /* ---------- estado ---------- */
-const MUDT=4.5,MUDN=3,MUDCD=15,SUPT=5,SUPCD=20,FREEMAX=100;
+const MUDT=4.5,MUDN=3,MUDCD=15,SUPT=5,SUPCD=20,FREEMAX=100,GIFT_N=4,GIFT_T=90;
 let powLeft=MUDN,powCh=0,fallT=0,powShown='';
 let diff=2,state='menu',track='raices',laps=3,mode='atras',muted=false,raceT=0,T=0,cd=0,cdShown=0,maxLap=1,wrongT=0,farT=0,shake=0,menuT=0,endT=0,boardT=0,camA=0,prevState='race';
 const camPos=new THREE.Vector3(),tmpV=new THREE.Vector3();
@@ -987,6 +1054,7 @@ function hud(dt){
   $('hTurbo').style.width=(P.boost>0?100:Math.min(100,P.charge/.5*100))+'%';{const rd=P.boost>0||P.charge>.5;$('hTurbo').classList.toggle('full',rd);$('bDrift').classList.toggle('ready',P.charge>.5&&P.drift)}
   boardT-=dt;if(boardT<=0){boardT=.3;$('board').innerHTML=rk.map((r,i)=>`<li class="${r.me?'me':''}">${i+1}. <i style="background:${hex(r.color)}"></i>${r.name}</li>`).join('')}
   mini.clearRect(0,0,300,300);if(miniBase)mini.drawImage(miniBase,0,0);
+  for(const G of GIFTS)if(G.on){const gx=mapT.mx(G.x),gz=mapT.mz(G.z);mini.fillStyle='#e5372b';mini.fillRect(gx-6,gz-6,12,12);mini.fillStyle='#ffd23f';mini.fillRect(gx-1.5,gz-6,3,12);mini.fillRect(gx-6,gz-1.5,12,3)}
   for(const c of racers().reverse()){const x=c.g.position.x,z=c.g.position.z;mini.fillStyle=hex(c.d.color);mini.strokeStyle='#fff';mini.lineWidth=c===P?4:2;mini.beginPath();mini.arc(mapT.mx(x),mapT.mz(z),c===P?10:7,0,7);mini.fill();mini.stroke()}
 }
 
@@ -1050,7 +1118,7 @@ function stepPlayer(dt){
   // choques
   const hit=(nx,nz,pen)=>{P.x+=nx*pen;P.z+=nz*pen;const vn=P.vx*nx+P.vz*nz;if(vn<0){P.vx-=nx*vn*1.4;P.vz-=nz*vn*1.4;if(vn<-8){shake=Math.min(1,-vn/30);beep(90,.15,.12,'triangle')}}};
   if(HAS_H){const j=nearest(P.x,P.z,((P.prog%N)+N)%N,6)[0],la=(P.x-PX[j])*-TZ[j]+(P.z-PZ[j])*TX[j],sg=la<0?-1:1,ox=-TZ[j]*sg,oz=TX[j]*sg,al=Math.abs(la);
-    if((H[j]>1.5||SPAN[j])&&!NORAIL[j]&&P.y>H[j]-1.2&&al>W/2+2.3&&!(cur.free&&al>W/2+8))hit(-ox,-oz,al-(W/2+2.3));
+    if((H[j]>1.5||SPAN[j])&&!NORAIL[j]&&P.y>H[j]-1.2&&al>W/2+2.3&&!P.onSC&&!(cur.free&&al>W/2+8))hit(-ox,-oz,al-(W/2+2.3));
     else if(H[j]>1.5&&P.y<H[j]-1.5&&al<W/2+3.6)hit(ox,oz,W/2+3.6-al);
     // acantilado: si te caés por el borde, volvés al camino un poco más atrás
     if(ctl&&NORAIL[j]&&P.y<H[j]-2.2&&al>EB-1){fallT+=dt;if(fallT>.45){beep(160,.3,.08,'triangle');respawn(14,'¡Al vacío!');return}}else fallT=0}
@@ -1084,6 +1152,7 @@ function stepAI(dt){
     if(!c.done){if(gap>70)tv*=D.far;else if(gap>30)tv*=D.near;else if(gap<-70)tv*=D.back}
     if(c.hit>0){c.hit-=dt;tv*=D.hit}
     if(c.slow>0){c.slow-=dt;tv*=.45;mudFX(c,c.y)}
+    if(c.gift>0){c.gift-=dt;tv*=1.3}
     if(c.wet)tv*=D.wet;
     if(c.done)tv*=.55;
     c.v+=Math.max(-18*dt,Math.min(D.acc*dt,tv-c.v));
@@ -1116,6 +1185,36 @@ function driftTap(){
   P.sup=SUPT;msg('¡Súper turbo de '+P.d.name+'!',1400);beep(220,.35,.1,'sawtooth');beep(880,.3,.07);beep(1320,.4,.05);
 }
 function fireFX(o,fx,fz,y){for(let k=0;k<3;k++){const r=Math.random();emit(o.x-fx*(2.5+Math.random()*.8)+(Math.random()-.5)*.7,y+.7+Math.random()*.35,o.z-fz*(2.5+Math.random()*.8)+(Math.random()-.5)*.7,-fx*(9+Math.random()*7)+(Math.random()-.5)*2,.8+Math.random()*1.6,-fz*(9+Math.random()*7)+(Math.random()-.5)*2,.32+Math.random()*.3,.22+Math.random()*.16,r<.4?0xff3d12:r<.8?0xff9a1f:0xffe14a,1)}}
+// regalos de Navidad: hasta 4 en la pista, vuelven a aparecer cada 90 s en otros lugares (iguales para todos)
+function giftsPlace(c){
+  giftC=c;const r=rng(cur.seed*131+c*977+7);
+  GIFTS.forEach((G,k)=>{let i=0;for(let t=0;t<40;t++){i=Math.floor((k+.12+r()*.76)/GIFT_N*N)%N;if(i>30&&!busy[i]&&!SPAN[i]&&!inRiver(PX[i],PZ[i]))break}
+    const la=(r()-.5)*(W-6);G.x=PX[i]-TZ[i]*la;G.z=PZ[i]+TX[i]*la;G.y=surfY(i,la);G.on=true;G.g.visible=true;G.g.position.set(G.x,G.y+1.1,G.z)});
+}
+function jingle(){beep(1319,.1,.06,'triangle');setTimeout(()=>beep(1568,.1,.06,'triangle'),90);setTimeout(()=>beep(2093,.2,.06,'triangle'),180)}
+function giftFX(G){for(let k=0;k<22;k++){const a=Math.random()*6.28,v=4+Math.random()*6;emit(G.x,G.y+1.2,G.z,Math.sin(a)*v,3+Math.random()*5,Math.cos(a)*v,.22+Math.random()*.2,.7,[0xe5372b,0xffd23f,0x34d058,0x4aa3ff,0xffffff][k%5],1)}}
+function giftTake(k,me){
+  const G=GIFTS[k];G.on=false;G.g.visible=false;giftFX(G);
+  if(!me)return;jingle();if(mp)send({t:'gift',k,c:giftC});
+  let r=Math.random();if(r>=.4&&r<.7&&powLeft>=MUDN&&powCh>=1)r=0;
+  if(r<.4){P.boost=Math.max(P.boost,1.7);msg('¡Regalo: turbo!',1200)}
+  else if(r<.7){powLeft=Math.min(MUDN,powLeft+1);powCh=1;powShown='';msg('¡Regalo: barro listo!',1200)}
+  else{const f=Math.max(P.vf,22)+4;P.vx=Math.sin(P.a)*f;P.vz=Math.cos(P.a)*f;P.vy=15;P.y+=.3;P.air=true;msg('¡Salto de trineo!',1200)}
+}
+function xmasTick(dt){
+  const now=performance.now()/1000,race=state==='race'||state==='done',c=race?Math.floor(raceT/GIFT_T):0;
+  if(GIFTS.length&&c!==giftC){giftsPlace(c);if(c>0&&state==='race'){msg('¡Llegaron regalos nuevos!',1300);jingle()}}
+  GIFTS.forEach((G,k)=>{if(!G.on)return;G.g.rotation.y=now*1.6+k;G.g.position.y=G.y+1.1+Math.sin(now*3+k)*.25;
+    if(state!=='race')return;
+    if(!P.done&&Math.hypot(P.x-G.x,P.z-G.z)<3&&Math.abs(P.y-G.y)<3){giftTake(k,true);return}
+    if(!mp)for(const a of AI)if(Math.hypot(a.x-G.x,a.z-G.z)<3&&Math.abs(a.y-G.y)<3){a.gift=3;giftTake(k,false);return}});
+  const tw=Math.floor(now*1.6)%2;if(XM.lights.length){XM.lights[0].color.setScalar(tw?1:.35);XM.lights[1].color.setScalar(tw?.35:1)}
+  XM.stars.forEach(st=>st.rotation.y=now*.8);
+  if(XM.snow){const a=XM.snow.geometry.attributes.position,p=a.array,cx=cam.position.x,cz=cam.position.z,cy=cam.position.y;
+    for(let k=0;k<p.length;k+=3){p[k+1]-=dt*(3+(k%7)*.35);p[k]+=dt*(Math.sin(now*.7+k)*.6+.5);
+      if(p[k+1]<cy-12)p[k+1]+=55;if(p[k]-cx>70)p[k]-=140;else if(cx-p[k]>70)p[k]+=140;if(p[k+2]-cz>70)p[k+2]-=140;else if(cz-p[k+2]>70)p[k+2]+=140}
+    a.needsUpdate=true}
+}
 function mudFX(o,y){if(Math.random()<.35)emit(o.x+(Math.random()-.5)*2.6,y+1.2+Math.random()*1.4,o.z+(Math.random()-.5)*2.6,(Math.random()-.5)*2,-1-Math.random()*2,(Math.random()-.5)*2,.35+Math.random()*.25,.6,Math.random()<.5?0x4a2e16:0x6b4423)}
 function stepParts(dt){
   for(const p of parts){if(p.life<=0)continue;p.life-=dt;if(p.life<=0){p.m.visible=false;continue}const k=1-p.life/p.max;p.m.position.x+=p.vx*dt;p.m.position.y+=p.vy*dt;p.m.position.z+=p.vz*dt;p.vx*=.95;p.vz*=.95;p.m.scale.setScalar(p.s*(1+k*1.5));p.m.material.opacity=p.op*(1-k)}
@@ -1152,7 +1251,7 @@ function show(id,on){$(id).classList.toggle('hide',!on)}
 const rivalsVis=v=>AI.forEach(c=>c.g.visible=v);
 function toMenu(){closeSheets();state='menu';rivalsVis(false);OPP.forEach(o=>o.g.visible=false);updateGo();show('menu',1);show('hud',0);show('pause',0);show('results',0);placeGrid();$('bGo').focus()}
 function startRace(){
-  audioInit();rivalsVis(!mp);OPP.forEach(o=>{o.inRace=true;o.g.visible=true;o.slow=0});AI.forEach(c=>c.slow=0);P.slow=0;powLeft=MUDN;powCh=0;powShown='';P.sup=0;P.supCd=0;P.taps=[];fallT=0;$('mud').style.opacity=0;placeGrid();raceT=0;T=0;maxLap=1;wrongT=0;farT=0;endT=0;state='count';cd=3.6;cdShown=0;
+  audioInit();rivalsVis(!mp);OPP.forEach(o=>{o.inRace=true;o.g.visible=true;o.slow=0});AI.forEach(c=>{c.slow=0;c.gift=0});P.slow=0;giftC=-1;powLeft=MUDN;powCh=0;powShown='';P.sup=0;P.supCd=0;P.taps=[];fallT=0;$('mud').style.opacity=0;placeGrid();raceT=0;T=0;maxLap=1;wrongT=0;farT=0;endT=0;state='count';cd=3.6;cdShown=0;
   show('menu',0);show('pause',0);show('results',0);show('hud',1);$('warn').classList.add('hide');updateCam(0,true);
 }
 function pause(on){
@@ -1202,7 +1301,7 @@ function loop(now){
       if(state==='race'||state==='done'){raceT+=h;stepPlayer(h);if(!mp)stepAI(h)}
       else if(state==='count')stepPlayer(h);
     }
-    poseP(dt);if(mp)netTick(dt);stepParts(dt);updateCam(dt,false);
+    poseP(dt);if(mp)netTick(dt);stepParts(dt);if(cur.xmas)xmasTick(dt);updateCam(dt,false);
     sun.position.set(P.x+60,100,P.z+40);sun.target.position.set(P.x,0,P.z);
     P.g.userData.head.rotation.y+=((P.steer*.4)-P.g.userData.head.rotation.y)*Math.min(1,dt*6);
     if(state!=='done')hud(dt);
@@ -1367,6 +1466,7 @@ function onNet(m){
   else if(m.t==='go'){if(!isHost&&fromHost){send({t:'gok'});state='menu';applyCfg(m);startRace()}}
   else if(m.t==='gok'){if(isHost&&goWait){goWait.acks.add(m.f);goCheck()}}
   else if(m.t==='s'){const O=OPP.get(m.f);if(O)netState(O,m)}
+  else if(m.t==='gift'){if(state!=='race'&&state!=='done')return;const G=GIFTS[m.k];if(G&&G.on&&m.c===giftC){giftTake(m.k,false);const from=OPP.get(m.f);msg('¡'+(from?from.d.name:'Alguien')+' abrió un regalo!',1000)}}
   else if(m.t==='mud'){if(state!=='race'&&state!=='done')return;const from=OPP.get(m.f),nm=from?from.d.name:'Alguien';
     if(m.to===myId){if(!P.done){P.slow=MUDT;msg('¡'+nm+' te tiró barro!',1300);beep(120,.3,.1,'sawtooth')}}
     else{const O=OPP.get(m.to);if(O)O.slow=MUDT}}
@@ -1426,6 +1526,7 @@ for(const b of $('optTrack').children){const t=TRACKS[b.dataset.v],cv=b.querySel
 setCam(['atras','arriba','abajo'].includes(mode)?mode:'atras');
 buildTrack(track);setChar(charKey);placeGrid();rivalsVis(false);setNote();updateGo();
 requestAnimationFrame(loop);
+
 }
 }
 
