@@ -14,52 +14,55 @@
 <style>
 /* VOICE: arcade de rally para chicos, enérgico y juguetón.
    IDEA: la caja de un auto de juguete de rally: barro, números de carrera y banderas a cuadros.
-   PICTURE: la carrera en 3D ocupa toda la pantalla; la interfaz son piezas de tablero sobre el escenario.
+   PICTURE: la carrera en 3D ocupa toda la ventana; la interfaz son piezas de tablero sobre el escenario.
    COLOUR and TYPE: carbón, rojo Beta de dominante, amarillo sol de acento; Bungee + Nunito.
-   LAYOUT: en celular el juego va a pantalla completa con controles al alcance del pulgar;
-   el menú es una hoja abajo en vertical y una columna a la izquierda en horizontal. */
-:root{color-scheme:dark;--bg:#17151c;--bg2:#24202b;--bg3:#302a38;--line:#3d3646;--ink:#fff7ec;--mut:#cfc6d8;--red:#e5372b;--red2:#a3231a;--redb:#c8281d;--sun:#ffd23f;--sunbg:#3b3320;--fd:'Bungee',Impact,'Arial Black',sans-serif;--fb:'Nunito',ui-rounded,system-ui,sans-serif;--steer:1;--el:max(12px,env(safe-area-inset-left));--er:max(12px,env(safe-area-inset-right));--et:max(12px,env(safe-area-inset-top));--eb:max(12px,env(safe-area-inset-bottom))}
+   LAYOUT: el escenario SIEMPRE llena la ventana (así la pantalla completa lo agranda de verdad).
+   El menú es una hoja con tres pestañas (Piloto, Pista, Carrera) y un pie fijo con lo elegido y el botón de largada:
+   panel flotante a la izquierda en escritorio, hoja abajo en celular parado y columna de pestañas al costado en
+   celular acostado. Una banda de bandera a cuadros marca la línea de largada. */
+:root{color-scheme:dark;--bg:#17151c;--bg2:#24202b;--bg3:#302a38;--line:#3d3646;--ink:#fff7ec;--mut:#cfc6d8;--red:#e5372b;--red2:#a3231a;--redb:#c8281d;--sun:#ffd23f;--sunbg:#3b3320;--fd:'Bungee',Impact,'Arial Black',sans-serif;--fb:'Nunito',ui-rounded,system-ui,sans-serif;--steer:1;--el:max(12px,env(safe-area-inset-left));--er:max(12px,env(safe-area-inset-right));--et:max(12px,env(safe-area-inset-top));--eb:max(12px,env(safe-area-inset-bottom));--gl:max(16px,env(safe-area-inset-left));--gr:max(16px,env(safe-area-inset-right));--gt:max(16px,env(safe-area-inset-top));--gb:max(16px,env(safe-area-inset-bottom));--out:cubic-bezier(.16,1,.3,1)}
 :root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 ::selection{background:var(--sun);color:#1b1720}
 html{background:var(--bg)}
 /* Sin gestos del navegador: zoom por doble toque o pellizco, lupa, menú al mantener, selección de texto ni arrastre */
-html,body{touch-action:manipulation;overscroll-behavior:none;-webkit-text-size-adjust:100%;text-size-adjust:100%;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html,body{height:100%;overflow:hidden;touch-action:manipulation;overscroll-behavior:none;-webkit-text-size-adjust:100%;text-size-adjust:100%;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 img,svg,canvas{-webkit-user-drag:none}
 #joinCode{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
-body{margin:0;min-height:100vh;min-height:100dvh;background:var(--bg);color:var(--ink);font:16px/1.5 var(--fb);overflow-x:clip;display:flex;flex-direction:column;align-items:center;caret-color:var(--sun)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--fb);caret-color:var(--sun)}
 button{font:inherit;color:inherit;cursor:pointer;-webkit-user-select:none;user-select:none}
 button:disabled{cursor:default}
 button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 svg{display:block}
-.top{width:min(1240px,100%);display:flex;align-items:center;gap:12px;padding:12px 16px 10px}
-.top svg{width:40px;height:40px;flex:none}
-.top h1{font:400 26px/1.05 var(--fd);margin:0}
-.top p{margin:0;color:var(--mut);font-size:14px}
-.wrap{width:min(1240px,100%);padding:0 16px 16px}
-.stage{position:relative;width:100%;aspect-ratio:16/9;max-height:calc(100vh - 120px);max-height:calc(100dvh - 120px);min-height:460px;background:#0e0d12;border-radius:18px;overflow:hidden;box-shadow:0 0 0 3px var(--line),0 24px 60px rgba(0,0,0,.5);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.wrap{position:fixed;inset:0}
+.stage{position:absolute;inset:0;background:#0e0d12;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 #game{position:absolute;inset:0;width:100%;height:100%;display:block}
 .hide{display:none!important}
-.legend{color:var(--mut);font-size:14px;margin:10px 2px 0}
 .touch{display:none!important}
-@media(pointer:coarse){.touch{display:flex!important}.fine{display:none!important}.legend{display:none}}
+@media(pointer:coarse){.touch{display:flex!important}.fine{display:none!important}}
+@media(pointer:fine){.tonly{display:none!important}}
 
 /* ---------- piezas comunes ---------- */
 .card{background:rgba(20,18,25,.84);border:1px solid rgba(255,255,255,.1);border-radius:14px;box-shadow:0 6px 18px rgba(0,0,0,.28)}
-.ic{width:46px;height:46px;flex:none;border-radius:50%;border:1px solid rgba(255,255,255,.12);background:rgba(20,18,25,.84);display:grid;place-items:center;padding:0;color:var(--ink);box-shadow:0 4px 12px rgba(0,0,0,.25)}
+.ic{width:48px;height:48px;flex:none;border-radius:50%;border:1px solid rgba(255,255,255,.14);background:rgba(20,18,25,.86);display:grid;place-items:center;padding:0;color:var(--ink);box-shadow:0 4px 12px rgba(0,0,0,.25)}
 .ic svg{width:22px;height:22px}
 .ic:active{background:var(--bg3)}
-.go{border:0;background:var(--redb);color:#fff;font:400 22px/1 var(--fd);padding:16px 22px;border-radius:16px;min-height:58px;box-shadow:inset 0 -5px 0 rgba(0,0,0,.22),0 10px 22px rgba(0,0,0,.35);transition:transform .08s,box-shadow .08s}
+@media(hover:hover){.ic:hover{background:var(--bg3)}}
+.go{border:0;background:var(--redb);color:#fff;font:400 22px/1.05 var(--fd);padding:14px 22px;border-radius:16px;min-height:58px;box-shadow:inset 0 -5px 0 rgba(0,0,0,.22),0 10px 22px rgba(0,0,0,.35);transition:transform .08s,box-shadow .08s,background .15s}
+@media(hover:hover){.go:hover:not(:disabled){background:#d82f23}}
 .go:active:not(:disabled){transform:translateY(3px);box-shadow:inset 0 -2px 0 rgba(0,0,0,.22),0 4px 10px rgba(0,0,0,.3)}
-.go:disabled{background:#5b2a27;color:#e9c9c5;box-shadow:none}
-.sec{border:1px solid var(--line);background:var(--bg3);border-radius:14px;padding:10px 16px;font-weight:800;min-height:52px}
+.go:disabled{background:#4a2a2a;color:#e9c9c5;box-shadow:none}
+.sec{border:1px solid var(--line);background:var(--bg3);border-radius:14px;padding:10px 16px;font-weight:800;min-height:52px;line-height:1.2}
 .sec:active{background:#3a3344}
+@media(hover:hover){.sec:hover{background:#383141}}
 .seg2{display:flex;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:4px;gap:4px}
 .seg2 button{flex:1;border:0;background:none;border-radius:10px;min-height:44px;padding:6px 10px;font-weight:800;font-size:15px;color:var(--mut);line-height:1.15}
 .seg2 button.on{background:var(--sun);color:#1b1720}
 .lock{pointer-events:none;opacity:.5}
-.flab,fieldset.field>legend{padding:0;font-weight:900;font-size:14px;color:var(--mut);margin:0 0 8px}
+.flab,fieldset.field>legend{padding:0;font-weight:900;font-size:15px;color:var(--ink);margin:0 0 8px}
 fieldset.field{border:0;margin:0;padding:0;min-width:0}
+/* marca de elegido: borde + tilde, no solo color */
+.pilot.on::after,.trk.on::after,.mode.on::after{content:'';position:absolute;top:6px;right:6px;width:20px;height:20px;border-radius:50%;background:var(--sun) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231b1720' stroke-width='3.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/12px no-repeat;pointer-events:none}
 
 /* ---------- HUD ---------- */
 .hud{position:absolute;inset:0;pointer-events:none}
@@ -110,42 +113,62 @@ fieldset.field{border:0;margin:0;padding:0;min-width:0}
 .pow:disabled{opacity:.4;box-shadow:inset 0 -4px 0 rgba(0,0,0,.25),0 8px 18px rgba(0,0,0,.3)}
 .mud{position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(circle at 18% 30%,rgba(74,46,22,.92) 0 9%,transparent 10%),radial-gradient(circle at 70% 22%,rgba(90,58,30,.9) 0 7%,transparent 8%),radial-gradient(circle at 82% 70%,rgba(74,46,22,.9) 0 11%,transparent 12%),radial-gradient(circle at 34% 78%,rgba(96,62,32,.88) 0 8%,transparent 9%),radial-gradient(circle at 52% 46%,rgba(80,50,24,.5) 0 5%,transparent 6%)}
 
-/* ---------- menú ---------- */
+
+/* ---------- menú: hoja con pestañas ---------- */
 .menu{position:absolute;inset:0;display:flex;pointer-events:none}
-.sheet{pointer-events:auto;position:relative;width:min(410px,100%);height:100%;display:flex;flex-direction:column;background:rgba(15,13,19,.94);border-right:1px solid rgba(255,255,255,.07);box-shadow:12px 0 40px rgba(0,0,0,.35)}
-.shead{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:calc(var(--et) + 2px) 18px 6px calc(var(--el) + 6px)}
-.logo{font:400 30px/1 var(--fd);color:var(--sun);text-shadow:0 3px 0 var(--red);margin:0}
-.sact{display:flex;gap:8px}
-.sbody{flex:1;overflow-y:auto;padding:8px 18px 16px calc(var(--el) + 6px);display:flex;flex-direction:column;gap:16px;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+.sheet{pointer-events:auto;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto;grid-template-areas:"head" "tabs" "body" "foot";width:clamp(380px,42vw,560px);margin:var(--gt) 0 var(--gb) var(--gl);border-radius:26px;background:rgba(20,17,26,.95);border:1px solid rgba(255,255,255,.08);box-shadow:0 24px 60px rgba(0,0,0,.5);overflow:hidden;animation:sheetIn .55s var(--out) both}
+.shead{grid-area:head;display:flex;align-items:center;gap:10px;padding:18px 20px 12px}
+.shead svg{width:34px;height:34px;flex:none}
+.logo{font:400 28px/1 var(--fd);color:var(--sun);text-shadow:0 3px 0 var(--red);margin:0}
+.sact{position:absolute;top:var(--gt);right:var(--gr);display:flex;gap:8px}
+.tabs{grid-area:tabs;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:0 16px;padding:4px;background:var(--bg);border:1px solid var(--line);border-radius:16px}
+.tab{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:6px 8px;border:0;border-radius:12px;background:none;color:var(--mut);font:900 15px/1.1 var(--fb)}
+.tab svg{width:20px;height:20px;flex:none}
+@media(hover:hover){.tab:hover{color:var(--ink);background:var(--bg2)}}
+.tab[aria-selected=true]{background:var(--sun);color:#1b1720}
+.sbody{grid-area:body;overflow-y:auto;overscroll-behavior:contain;padding:16px 16px 28px;scrollbar-width:thin;scrollbar-color:var(--line) transparent;-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 22px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 22px),transparent)}
 .sbody::-webkit-scrollbar{width:6px}.sbody::-webkit-scrollbar-thumb{background:var(--line);border-radius:3px}
-.sfoot{padding:12px 18px var(--eb) calc(var(--el) + 6px);border-top:1px solid rgba(255,255,255,.07);display:flex;flex-direction:column;gap:8px}
+.tp{display:flex;flex-direction:column;gap:16px}
+.tp[hidden]{display:none}
+.sfoot{grid-area:foot;position:relative;padding:24px 16px max(16px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px}
+.sfoot::before{content:'';position:absolute;left:0;right:0;top:0;height:12px;background:conic-gradient(#fff7ec 25%,#2d2835 0 50%,#fff7ec 0 75%,#2d2835 0) 0 0/12px 12px}
 .sfoot .go{width:100%}
-.pilots{display:grid;grid-auto-flow:column;grid-template-rows:repeat(2,auto);grid-auto-columns:minmax(150px,calc(50% - 4px));gap:8px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;padding-bottom:6px;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
-.pilots::-webkit-scrollbar{height:6px}.pilots::-webkit-scrollbar-thumb{background:var(--line);border-radius:3px}
-.pilot{scroll-snap-align:start;display:flex;align-items:center;gap:10px;text-align:left;padding:10px 12px;border-radius:14px;border:2px solid var(--line);background:var(--bg2);min-height:64px}
-.pilot i{width:16px;height:16px;border-radius:50%;background:var(--c);flex:none;box-shadow:0 0 0 3px rgba(255,255,255,.1)}
-.pilot b{display:block;font:400 18px/1.1 var(--fd)}
+.sum{margin:0;display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.sum span{padding:3px 11px;border-radius:999px;background:var(--bg2);border:1px solid var(--line);font-size:13px;line-height:1.4;font-weight:800;color:var(--ink);white-space:nowrap}
+
+.pilots{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:8px}
+.pilot{position:relative;display:flex;align-items:center;gap:10px;text-align:left;padding:10px 12px;border-radius:16px;border:2px solid var(--line);background:var(--bg2);min-height:64px}
+.pilot i{display:grid;place-items:center;width:40px;height:40px;flex:none;border-radius:50%;border:4px solid var(--c);background:#fff7ec;color:#1b1720;font:400 15px/1 var(--fd);font-style:normal}
+.pilot b{display:block;font:400 17px/1.1 var(--fd)}
 .pilot small{display:block;color:var(--mut);font-size:13px;line-height:1.25;font-weight:700}
 .pilot.on{border-color:var(--sun);background:var(--sunbg)}
-.tracks{display:grid;grid-auto-flow:column;grid-template-rows:repeat(2,auto);grid-auto-columns:calc((100% - 16px)/3);gap:8px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;padding-bottom:6px;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
-.tracks::-webkit-scrollbar{height:6px}.tracks::-webkit-scrollbar-thumb{background:var(--line);border-radius:3px}
-.trk{scroll-snap-align:start}
-.trk{border:2px solid var(--line);background:var(--bg2);border-radius:14px;padding:5px 5px 7px;display:flex;flex-direction:column;align-items:stretch;gap:5px;font-weight:900;font-size:14px;line-height:1.1;text-align:center}
-.trk canvas{width:100%;height:auto;aspect-ratio:3/2;border-radius:9px;display:block}
+@media (min-height:700px) and (min-width:701px){.pilot{min-height:80px;padding:12px 14px}.pilot i{width:46px;height:46px;font-size:17px}.pilot b{font-size:18px}.pilot small{font-size:14px}}
+@media(hover:hover){.pilot:not(.on):hover,.trk:not(.on):hover,.mode:not(.on):hover{border-color:#5b5166}}
+.tracks{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}
+.trk{position:relative;border:2px solid var(--line);background:var(--bg2);border-radius:16px;padding:5px 5px 8px;display:flex;flex-direction:column;align-items:stretch;gap:6px;font-weight:900;font-size:14px;line-height:1.1;text-align:center}
+.trk canvas{width:100%;height:auto;aspect-ratio:3/2;border-radius:10px;display:block}
 .trk.on{border-color:var(--sun);background:var(--sunbg);color:var(--sun)}
-.note{margin:8px 0 0;font-size:14px;color:var(--sun);font-weight:800;line-height:1.35}
+.note{margin:0;min-height:2.7em;font-size:14px;color:var(--sun);font-weight:800;line-height:1.35}
+/* modos: una columna de tarjetas que admite sumar "Torneo" sin tocar el diseño */
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:8px}
+.mode{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:12px;align-items:center;text-align:left;padding:12px 14px;border:2px solid var(--line);background:var(--bg2);border-radius:16px;min-height:72px}
+.mode svg{grid-row:1/3;width:28px;height:28px;color:var(--mut)}
+.mode b{font:900 17px/1.15 var(--fb);padding-right:24px}
+.mode small{font-size:13px;line-height:1.3;color:var(--mut);font-weight:700}
+.mode.on{border-color:var(--sun);background:var(--sunbg)}
+.mode.on svg{color:var(--sun)}
 .pair{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.3fr);gap:12px}
 .stepper{display:flex;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:4px;gap:4px}
 .stepper button{width:44px;height:44px;flex:none;border:0;border-radius:10px;background:var(--bg3);display:grid;place-items:center;padding:0}
 .stepper button svg{width:18px;height:18px}
 .stepper button:disabled{opacity:.3}
-.stepper output{flex:1;text-align:center;font-weight:900;font-size:15px;line-height:1.1}
-.mp{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:10px}
+.stepper output{flex:1;text-align:center;font-weight:900;font-size:15px;line-height:1.1;overflow-wrap:anywhere}
+.mp{background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:10px}
 .mprow{display:grid;grid-template-columns:1fr auto;gap:8px}
 .mprow .sec{min-height:48px;background:var(--bg3)}
 #bCreate{grid-column:1/-1}
 .mp input{font:400 22px/1 var(--fd);letter-spacing:4px;text-transform:uppercase;width:100%;min-height:48px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:0 12px}
-.mp input::placeholder{color:#857c90;letter-spacing:2px}
+.mp input::placeholder{color:#9a91a6;letter-spacing:2px}
 .mproom{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .mproom small{color:var(--mut);font-weight:800;font-size:14px}
 .mproom b{display:block;font:400 36px/1.05 var(--fd);color:var(--sun);letter-spacing:6px}
@@ -153,26 +176,36 @@ fieldset.field{border:0;margin:0;padding:0;min-width:0}
 .tag{position:absolute;right:calc(var(--er) + 6px);bottom:calc(var(--eb) + 4px);text-align:right;pointer-events:none;text-shadow:0 2px 10px rgba(0,0,0,.6)}
 .tag b{font:400 26px/1.1 var(--fd);display:block;color:#fff}
 .tag span{font-weight:800;font-size:15px}
+.tag .khint{display:block;margin-top:6px;font-size:13px;font-weight:700;color:var(--mut)}
 
 /* ---------- hojas: pausa, resultados, ajustes, ayuda ---------- */
-.center{position:absolute;inset:0;display:grid;place-items:center;background:rgba(12,10,16,.62);padding:var(--et) var(--er) var(--eb) var(--el);z-index:5}
+.center{position:absolute;inset:0;display:grid;place-items:center;background:rgba(12,10,16,.7);padding:var(--et) var(--er) var(--eb) var(--el);z-index:5}
 .center.top2{z-index:7}
-.box{width:min(460px,100%);max-height:100%;overflow:auto;padding:20px;border-radius:22px;background:var(--bg2);border:1px solid var(--line);display:flex;flex-direction:column;gap:14px;box-shadow:0 24px 60px rgba(0,0,0,.5);overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+.box{width:min(480px,100%);max-height:100%;overflow:auto;padding:22px;border-radius:26px;background:var(--bg2);border:1px solid var(--line);display:flex;flex-direction:column;gap:16px;box-shadow:0 24px 60px rgba(0,0,0,.5);overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--line) transparent;animation:pop .3s var(--out) both}
+#results .box{width:min(560px,100%)}
 .bhead{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .box h2{margin:0;font:400 32px/1.05 var(--fd);color:var(--sun);text-shadow:0 3px 0 var(--red)}
 .box p{margin:0;color:var(--mut)}
 .acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .acts .go{grid-column:1/-1;font-size:20px}
-table{width:100%;border-collapse:collapse;font-size:15px}
-td{padding:7px 4px;border-bottom:1px solid var(--line)}
-td:first-child{font:400 16px var(--fd);width:44px;color:var(--mut)}
-td:last-child{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-tr.me td{color:var(--sun);font-weight:900}
-td i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+.acts .wide{grid-column:1/-1}
+.khint{font-size:13px;line-height:1.45;font-weight:700;color:var(--mut);text-wrap:pretty}
+/* tabla de posiciones: sirve para una carrera suelta y, más adelante, para puntos por etapa */
+table{width:100%;border-collapse:separate;border-spacing:0 4px;font-size:16px}
+th{padding:0 6px 2px;font-size:13px;font-weight:800;color:var(--mut);text-align:left}
+td{padding:9px 6px;background:var(--bg);font-weight:700}
+td:first-child{width:54px;text-align:center;border-radius:12px 0 0 12px;font:400 18px/1 var(--fd);color:var(--mut)}
+td:last-child{border-radius:0 12px 12px 0;padding-right:14px}
+td:nth-child(n+3){text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:800}
+tr:nth-child(1) td:first-child{color:var(--sun)}
+tr:nth-child(2) td:first-child{color:#e4e8ee}
+tr:nth-child(3) td:first-child{color:#e9a56a}
+tr.me td{background:var(--sunbg);color:var(--sun);font-weight:900}
+td i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px}
 .set{display:flex;flex-direction:column;gap:8px}
 .rangeRow{display:flex;align-items:center;gap:12px}
 .rangeRow output{font-weight:900;width:52px;text-align:right;font-variant-numeric:tabular-nums}
-input[type=range]{-webkit-appearance:none;appearance:none;flex:1;height:32px;background:none;margin:0}
+input[type=range]{-webkit-appearance:none;appearance:none;flex:1;height:44px;background:none;margin:0}
 input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:linear-gradient(90deg,var(--sun) var(--p,40%),var(--line) var(--p,40%))}
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;border-radius:50%;background:#fff;margin-top:-11px;border:4px solid var(--sun);box-shadow:0 2px 8px rgba(0,0,0,.4)}
 input[type=range]::-moz-range-track{height:8px;border-radius:4px;background:var(--line)}
@@ -180,55 +213,92 @@ input[type=range]::-moz-range-progress{height:8px;border-radius:4px;background:v
 input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#fff;border:4px solid var(--sun)}
 .preview{display:flex;gap:12px;justify-content:center;align-items:center;padding:14px;background:var(--bg);border-radius:14px;min-height:148px}
 .preview .ctl{pointer-events:none}
-.switch{display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 14px;padding:12px 14px;background:var(--bg);border:1px solid var(--line);border-radius:14px;cursor:pointer}
+.switch{display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 14px;padding:12px 14px;background:var(--bg);border:1px solid var(--line);border-radius:14px;cursor:pointer;min-height:64px}
 .switch span{font-weight:800}
 .switch small{grid-column:1;color:var(--mut);font-size:13px;line-height:1.35}
 .switch input{grid-column:2;grid-row:1/3;-webkit-appearance:none;appearance:none;width:54px;height:32px;border-radius:999px;background:var(--line);position:relative;transition:background .15s;margin:0;cursor:pointer;flex:none}
 .switch input::after{content:'';position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .18s cubic-bezier(.2,.8,.3,1)}
 .switch input:checked{background:var(--sun)}
 .switch input:checked::after{transform:translateX(22px);background:#1b1720}
-.help{display:flex;flex-direction:column;gap:12px;font-size:15px}
-.help h3{margin:4px 0 0;font:400 16px/1.2 var(--fd);color:var(--ink)}
-.help p{margin:0}
-.help ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px}
-kbd{font:800 13px var(--fb);background:#3a3442;border-radius:6px;padding:1px 7px}
+.switch:focus-within{outline:3px solid var(--sun);outline-offset:2px}
+.switch input:focus-visible{outline:0}
+.help{display:flex;flex-direction:column;gap:18px;font-size:15px}
+.help p{margin:0;color:var(--ink)}
+.hs{display:flex;flex-direction:column;gap:8px}
+.hs h3{margin:0;font:400 16px/1.2 var(--fd);color:var(--sun)}
+.hs ul,.hs ol{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+#hsKeys{order:1}#hsTouch{order:2}#hsTracks{order:3}#rivBox{order:4}
+@media(pointer:coarse){#hsTouch{order:1}#hsKeys{order:2}}
+kbd{display:inline-block;min-width:26px;text-align:center;font:800 13px/1.5 var(--fb);background:#3a3442;border:1px solid #4a4254;border-radius:7px;padding:0 7px}
+dl.keys{margin:0;display:flex;flex-direction:column}
+dl.keys>div{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:12px;align-items:baseline;padding:8px 0;border-bottom:1px solid var(--line)}
+dl.keys>div:last-child{border-bottom:0}
+dl.keys dt{font-weight:900}
+dl.keys dd{margin:0;color:var(--mut)}
+dl.keys kbd{margin-right:2px}
 .riv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:0;padding:0;list-style:none}
 .riv li{display:flex;gap:8px;align-items:center;background:var(--bg);border-radius:12px;padding:7px 10px;font-size:14px}
 .riv i{width:12px;height:12px;border-radius:50%;flex:none}
 .riv b{display:block;line-height:1.15}
 .riv small{color:var(--mut);font-size:13px}
 .help .riv{display:grid;padding:0;gap:6px}
+.steps{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:8px;color:var(--ink)}
 
-/* ---------- celular y ventanas chicas: pantalla completa ---------- */
+/* ---------- animaciones: una entrada del menú y una de las hojas ---------- */
+@keyframes sheetIn{from{opacity:0;margin-left:-36px}}
+@keyframes sheetUp{from{opacity:0;margin-bottom:-48px}}
+@keyframes pop{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}
+
+/* ---------- ventanas bajas: HUD y botones más compactos ---------- */
 @media (max-width:900px),(max-height:620px){
-  html,body{height:100%;overflow:hidden}
-  .top,.legend{display:none}
-  .wrap{padding:0}
-  .stage{position:fixed;inset:0;width:auto;aspect-ratio:auto;max-height:none;min-height:0;border-radius:0;box-shadow:none}
   .board{display:none}
 }
 /* horizontal bajo (celular acostado) */
+@media (max-height:500px),(max-width:900px){
+  .tag .khint{display:none}
+}
 @media (max-height:500px){
+  .box{padding:16px 18px;gap:12px}.box h2{font-size:26px}
+  .preview{min-height:0;padding:8px}
   .pos{font-size:32px}
   .stat{padding:6px 14px 6px 12px;gap:12px}
   #mini{width:96px;height:96px}
   .ic{width:44px;height:44px}
   .speed{min-width:124px;padding:5px 14px 7px}.speed b{font-size:26px}
   .gas{height:96px}
-  .shead{padding-top:calc(var(--et) - 2px)}
-  .logo{font-size:26px}
-  .sbody{gap:12px}
   .tag b{font-size:22px}
 }
-/* vertical angosto (celular parado) */
-@media (max-width:700px) and (orientation:portrait){
-  .menu{flex-direction:column;justify-content:flex-end}
-  .sheet{position:static;width:100%;height:auto;max-height:66%;border-right:0;border-top:1px solid rgba(255,255,255,.09);border-radius:24px 24px 0 0;box-shadow:0 -12px 40px rgba(0,0,0,.4)}
-  .shead{position:absolute;left:0;right:0;top:0;padding:var(--et) var(--er) 0 var(--el)}
-  .logo{font-size:28px}
-  .sbody{padding:16px 16px 12px}
-  .sfoot{padding:12px 16px var(--eb)}
+/* celular acostado: la hoja pasa a ser una columna de pestañas + contenido, con el pie a todo el ancho */
+@media (orientation:landscape) and (max-height:500px){
+  .sheet{width:min(56%,560px);margin:0;border-radius:0 24px 24px 0;border-left:0;grid-template-columns:150px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"head body" "tabs body" "foot foot";padding-left:env(safe-area-inset-left);animation-name:sheetIn}
+  .shead{padding:max(10px,env(safe-area-inset-top)) 8px 8px 14px;gap:8px}
+  .shead svg{width:28px;height:28px}
+  .logo{font-size:19px;line-height:1.05}
+  .tabs{grid-template-columns:1fr;margin:0 8px 0 12px;align-self:start}
+  .tab{justify-content:flex-start;padding:6px 12px;min-height:44px}
+  .sbody{padding:max(10px,env(safe-area-inset-top)) 14px 24px 8px}
+  .sfoot{flex-direction:row;align-items:center;gap:12px;padding:16px 14px max(10px,env(safe-area-inset-bottom)) 14px}
+  .sfoot .go{width:auto;flex:none;min-width:190px;min-height:52px;font-size:19px;padding:10px 16px}
+  .sum{flex:1;justify-content:flex-start}
+  .pilots{grid-template-columns:repeat(auto-fill,minmax(116px,1fr))}
+  .pilot{padding:8px 10px;gap:8px;min-height:56px}
+  .pilot i{width:34px;height:34px;font-size:13px}
+  .pilot b{font-size:15px}
+  .modes{grid-template-columns:1fr}
+  .tp{gap:12px}
+}
+/* celular o tablet parado: la hoja sube desde abajo y el logo flota sobre el escenario */
+@media (orientation:portrait){
+  .menu{flex-direction:column;justify-content:flex-end;align-items:center}
+  .sheet{width:min(100%,720px);height:min(68%,660px);margin:0;border-radius:26px 26px 0 0;border-bottom:0;animation-name:sheetUp}
+  .shead{position:absolute;left:var(--gl);top:var(--gt);padding:7px 14px 7px 9px;border-radius:16px;background:rgba(20,18,25,.84);border:1px solid rgba(255,255,255,.1);box-shadow:0 6px 18px rgba(0,0,0,.28)}
+  .tabs{margin:14px 14px 0}
+  .sbody{padding:14px 14px 26px}
+  .sfoot{padding:18px 14px max(14px,env(safe-area-inset-bottom))}
   .tag{display:none}
+}
+/* celular parado: HUD y botones compactos, hojas desde abajo */
+@media (max-width:700px) and (orientation:portrait){
   .speed{left:var(--el);top:calc(var(--et) + 60px);bottom:auto;transform:none;min-width:0;padding:5px 12px 7px;text-align:left}.speed b{font-size:22px}.speed span{font-size:12px}.speed .turbo{margin-top:5px}
   .stat{gap:10px;padding:6px 12px}.pos{font-size:30px}.meta{font-size:13px}
   .tr{gap:8px}#mini{width:88px;height:88px}
@@ -238,16 +308,21 @@ kbd{font:800 13px var(--fb);background:#3a3442;border-radius:6px;padding:1px 7px
   .pow{width:62px;height:62px;top:4px}
   .brake{width:66px;height:66px}.gas{width:76px;height:96px}
   .center{place-items:end stretch;padding:0}
-  .box{width:100%;max-height:92%;border-radius:24px 24px 0 0;padding:20px 18px calc(18px + env(safe-area-inset-bottom))}
+  .box,#results .box{width:100%;max-height:92%;border-radius:26px 26px 0 0;padding:20px 18px calc(18px + env(safe-area-inset-bottom));animation-name:sheetUp}
 }
-@media(prefers-reduced-motion:reduce){.msg,.go,.ctl,.drift,.switch input::after{transition:none}}
+@media (orientation:portrait) and (max-width:420px){
+  .mode{grid-template-columns:minmax(0,1fr)}.mode svg{display:none}
+  .logo{font-size:19px}.shead{gap:7px;padding:6px 12px 6px 8px}.shead svg{width:26px;height:26px}
+  .sact{gap:6px}.sact .ic{width:44px;height:44px}
+  .pilots{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .tab{gap:6px;font-size:14px}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
 </style>
 </head>
 <body>
-<header class="top">
-  <svg viewBox="0 0 40 40" aria-hidden="true"><rect x="2" y="2" width="36" height="36" rx="10" fill="#e5372b"/><g fill="#fff"><rect x="8" y="8" width="6" height="6"/><rect x="20" y="8" width="6" height="6"/><rect x="14" y="14" width="6" height="6"/><rect x="26" y="14" width="6" height="6"/><rect x="8" y="20" width="6" height="6"/><rect x="20" y="20" width="6" height="6"/><rect x="14" y="26" width="6" height="6"/><rect x="26" y="26" width="6" height="6"/></g></svg>
-  <div><h1>Beta Rally</h1><p>Beta, Plomo y sus amigos corren rally en el barro, contra la máquina o entre amigos.</p></div>
-</header>
 <main class="wrap">
 <div class="stage" id="stage">
   <canvas id="game"></canvas>
@@ -282,48 +357,60 @@ kbd{font:800 13px var(--fb);background:#3a3442;border-radius:6px;padding:1px 7px
 
   <div class="menu" id="menu">
     <section class="sheet" aria-label="Preparar la carrera">
-      <div class="shead">
-        <h2 class="logo">Beta Rally</h2>
-        <div class="sact">
-          <button class="ic" id="bHelp" aria-label="Cómo se juega"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg></button>
-          <button class="ic" id="bSet" aria-label="Ajustes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
-          <button class="ic hide" id="bFull" aria-label="Pantalla completa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg></button>
-        </div>
+      <header class="shead">
+        <svg viewBox="0 0 40 40" aria-hidden="true"><rect x="2" y="2" width="36" height="36" rx="10" fill="#e5372b"/><g fill="#fff"><rect x="8" y="8" width="6" height="6"/><rect x="20" y="8" width="6" height="6"/><rect x="14" y="14" width="6" height="6"/><rect x="26" y="14" width="6" height="6"/><rect x="8" y="20" width="6" height="6"/><rect x="20" y="20" width="6" height="6"/><rect x="14" y="26" width="6" height="6"/><rect x="26" y="26" width="6" height="6"/></g></svg>
+        <h1 class="logo">Beta Rally</h1>
+      </header>
+      <div class="sact">
+        <button class="ic" id="bHelp" aria-label="Cómo se juega"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg></button>
+        <button class="ic" id="bSet" aria-label="Ajustes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
+        <button class="ic hide" id="bFull" aria-label="Pantalla completa" aria-pressed="false"><svg class="fs-in" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg><svg class="fs-out hide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/></svg></button>
       </div>
-      <div class="sbody">
-        <fieldset class="field"><legend>Piloto</legend>
-          <div class="pilots" id="optChar"></div>
-        </fieldset>
-        <fieldset class="field"><legend>Modo</legend>
-          <div class="seg2" id="optMode"><button data-v="solo" class="on" aria-pressed="true">Contra la máquina</button><button data-v="amigo" aria-pressed="false">Con amigos</button></div>
-        </fieldset>
-        <div class="mp hide" id="mpBox">
-          <div class="mprow" id="mpStart"><button class="sec" id="bCreate">Crear partida</button><input id="joinCode" maxlength="4" placeholder="CÓDIGO" name="beta-code" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" inputmode="text" enterkeyhint="go" aria-label="Código de la partida"><button class="sec" id="bJoin">Unirme</button></div>
-          <div class="mproom hide" id="mpRoom"><div><small id="mpLbl">Código de la partida</small><b id="mpCode">----</b></div><button class="sec" id="bLeave">Salir</button></div>
-          <p class="mpst" id="mpStatus" role="status">Creá una partida y pasale el código a tus amigos (hasta 7 jugadores), o escribí el código que te pasaron.</p>
+      <div class="tabs" role="tablist" aria-label="Qué querés elegir">
+        <button class="tab" role="tab" id="tabP" aria-selected="true" aria-controls="tpP"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21c-3 0-5.5-1.8-5.5-4.2 0-2.2 2.6-5.3 5.5-5.3s5.5 3.1 5.5 5.3C17.5 19.2 15 21 12 21z"/><circle cx="5.5" cy="10" r="1.7"/><circle cx="9.3" cy="5.7" r="1.7"/><circle cx="14.7" cy="5.7" r="1.7"/><circle cx="18.5" cy="10" r="1.7"/></svg>Piloto</button>
+        <button class="tab" role="tab" id="tabT" aria-selected="false" aria-controls="tpT" tabindex="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4"/><path d="M5 4h13l-3 4.5 3 4.5H5"/></svg>Pista</button>
+        <button class="tab" role="tab" id="tabC" aria-selected="false" aria-controls="tpC" tabindex="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.5 1.5M9.5 2.5h5"/></svg>Carrera</button>
+      </div>
+      <div class="sbody" id="sbody">
+        <div class="tp" id="tpP" role="tabpanel" aria-labelledby="tabP">
+          <div class="pilots" id="optChar" role="group" aria-label="Piloto"></div>
         </div>
-        <fieldset class="field"><legend>Pista</legend>
-          <div class="tracks" id="optTrack"></div>
+        <div class="tp" id="tpT" role="tabpanel" aria-labelledby="tabT" hidden>
           <p class="note" id="trackNote"></p>
-        </fieldset>
-        <div class="pair">
-          <fieldset class="field"><legend>Vueltas</legend>
-            <div class="seg2" id="optLaps"><button data-v="2" aria-pressed="false">2</button><button data-v="3" class="on" aria-pressed="true">3</button><button data-v="5" aria-pressed="false">5</button></div>
+          <div class="tracks" id="optTrack" role="group" aria-label="Pista"></div>
+        </div>
+        <div class="tp" id="tpC" role="tabpanel" aria-labelledby="tabC" hidden>
+          <fieldset class="field"><legend>Modo</legend>
+            <div class="modes" id="optMode"><button class="mode on" data-v="solo" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-3.9 3.1-7 7-7s7 3.1 7 7"/></svg><b>Contra la máquina</b><small>Corrés contra seis animales</small></button><button class="mode" data-v="amigo" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8.5" r="3"/><path d="M3 19c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9.5" r="2.5"/><path d="M17 14c2.8 0 5 2.2 5 5"/></svg><b>Con amigos</b><small>Hasta 7 jugadores, con un código</small></button></div>
           </fieldset>
-          <fieldset class="field" id="rowDiff"><legend>Nivel</legend>
-            <div class="stepper"><button id="diffDn" aria-label="Más fácil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 12h14"/></svg></button><output id="diffLbl" aria-live="polite">Intermedio</output><button id="diffUp" aria-label="Más difícil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button></div>
-          </fieldset>
+          <div class="mp hide" id="mpBox">
+            <div class="mprow" id="mpStart"><button class="sec" id="bCreate">Crear partida</button><input id="joinCode" maxlength="4" placeholder="CÓDIGO" name="beta-code" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" inputmode="text" enterkeyhint="go" aria-label="Código de la partida"><button class="sec" id="bJoin">Unirme</button></div>
+            <div class="mproom hide" id="mpRoom"><div><small id="mpLbl">Código de la partida</small><b id="mpCode">----</b></div><button class="sec" id="bLeave">Salir</button></div>
+            <p class="mpst" id="mpStatus" role="status">Creá una partida y pasale el código a tus amigos (hasta 7 jugadores), o escribí el código que te pasaron.</p>
+          </div>
+          <div class="pair">
+            <fieldset class="field"><legend>Vueltas</legend>
+              <div class="seg2" id="optLaps"><button data-v="2" aria-pressed="false">2</button><button data-v="3" class="on" aria-pressed="true">3</button><button data-v="5" aria-pressed="false">5</button></div>
+            </fieldset>
+            <fieldset class="field" id="rowDiff"><legend>Nivel</legend>
+              <div class="stepper"><button id="diffDn" aria-label="Más fácil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 12h14"/></svg></button><output id="diffLbl" aria-live="polite">Intermedio</output><button id="diffUp" aria-label="Más difícil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button></div>
+            </fieldset>
+          </div>
         </div>
       </div>
-      <div class="sfoot"><button class="go" id="bGo">¡A correr!</button></div>
+      <div class="sfoot">
+        <p class="sum" id="sum" role="group" aria-label="Lo que elegiste"></p>
+        <button class="go" id="bGo">¡A correr!</button>
+      </div>
     </section>
-    <div class="tag"><b id="tagName">Beta · N.º 1</b><span id="tagDesc">Perrita salchicha, pilota de rally</span></div>
+    <div class="tag"><b id="tagName">Beta · N.º 1</b><span id="tagDesc">Perrita salchicha, pilota de rally</span><small class="khint fine">Flechas o WASD para manejar · Espacio para derrapar · P para pausar</small></div>
   </div>
 
   <div class="center hide" id="pause">
     <div class="box" role="dialog" aria-modal="true" aria-labelledby="pauseT">
       <h2 id="pauseT">Pausa</h2>
-      <div class="acts"><button class="go" id="bResume">Seguir</button><button class="sec" id="bReset">Volver a la pista</button><button class="sec" id="bRestart">Reiniciar</button><button class="sec" id="bSet2">Ajustes</button><button class="sec" id="bMenu1">Menú</button></div>
+      <div class="acts"><button class="go" id="bResume">Seguir</button><button class="sec" id="bReset">Volver a la pista</button><button class="sec" id="bRestart">Reiniciar</button><button class="sec" id="bSet2">Ajustes</button><button class="sec hide" id="bFull2">Pantalla completa</button><button class="sec wide" id="bMenu1">Menú</button></div>
+      <p class="khint fine">Flechas o WASD para manejar · Espacio derrapa (soltalo para el turbo) · E tira barro al de adelante · C cambia la cámara · R vuelve a la pista · P pausa</p>
     </div>
   </div>
 
@@ -332,19 +419,19 @@ kbd{font:800 13px var(--fb);background:#3a3442;border-radius:6px;padding:1px 7px
       <h2 id="rTitle">¡Ganaste!</h2>
       <p id="rSub"></p>
       <table><tbody id="rTable"></tbody></table>
-      <div class="acts"><button class="go" id="bAgain">Otra carrera</button><button class="sec" id="bMenu2" style="grid-column:1/-1">Menú</button></div>
+      <div class="acts"><button class="go" id="bAgain">Otra carrera</button><button class="sec wide" id="bMenu2">Menú</button></div>
     </div>
   </div>
 
   <div class="center top2 hide" id="settings">
     <div class="box" role="dialog" aria-modal="true" aria-labelledby="setT">
       <div class="bhead"><h2 id="setT">Ajustes</h2><button class="ic" id="bSetX" aria-label="Cerrar ajustes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
-      <div class="set">
+      <div class="set tonly">
         <label class="flab" for="rngSteer">Tamaño de los botones para doblar</label>
         <div class="rangeRow"><input type="range" id="rngSteer" min="70" max="150" step="5" value="100"><output id="steerVal" for="rngSteer">100%</output></div>
         <div class="preview" aria-hidden="true"><span class="ctl steer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></span><span class="ctl steer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></span></div>
       </div>
-      <div class="set"><span class="flab">Cámara</span><div class="seg2" id="optCam"><button data-v="atras" class="on" aria-pressed="true">Atrás</button><button data-v="arriba" aria-pressed="false">Arriba</button><button data-v="abajo" aria-pressed="false">Abajo</button></div></div>
+      <div class="set"><span class="flab" id="camL">Cámara</span><div class="seg2" id="optCam" role="group" aria-labelledby="camL"><button data-v="atras" class="on" aria-pressed="true">Atrás</button><button data-v="arriba" aria-pressed="false">Arriba</button><button data-v="abajo" aria-pressed="false">Abajo</button></div></div>
       <label class="switch"><span>Acelerar solo</span><small>El auto acelera mientras no frenes. Así manejás con un pulgar y derrapás con el otro.</small><input type="checkbox" id="chkGas"></label>
       <label class="switch"><span>Sonido</span><small>Motor, derrapes y largada.</small><input type="checkbox" id="chkSound" checked></label>
       <button class="go" id="bSetOk">Listo</button>
@@ -356,20 +443,43 @@ kbd{font:800 13px var(--fb);background:#3a3442;border-radius:6px;padding:1px 7px
       <div class="bhead"><h2 id="helpT">Cómo se juega</h2><button class="ic" id="bHelpX" aria-label="Cerrar ayuda"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
       <div class="help">
         <p>Elegí tu piloto entre trece animales y corré contra seis rivales, o contra hasta seis amigos desde sus celulares.</p>
-        <h3>En el celular</h3>
-        <ul><li>Las flechas de la izquierda doblan.</li><li>El botón rojo derrapa: mantenelo en la curva y soltalo para un turbo.</li><li>El botón marrón le tira barro al que va adelante tuyo y lo frena unos segundos. Tenés 3 por carrera y, después de cada uno, hay que esperar a que se cargue.</li><li>En las pistas de Navidad hay regalos en el camino: agarralos y te toca una sorpresa (turbo, barro o salto de trineo). Cada 90 segundos aparecen otros.</li><li>En Ajustes podés agrandar los botones para doblar y hacer que el auto acelere solo.</li></ul>
-        <h3>Con teclado</h3>
-        <ul><li><kbd>←</kbd> <kbd>→</kbd> o <kbd>A</kbd> <kbd>D</kbd> doblan; <kbd>↑</kbd> o <kbd>W</kbd> acelera; <kbd>↓</kbd> o <kbd>S</kbd> frena.</li><li><kbd>Espacio</kbd> derrapa, <kbd>E</kbd> le tira barro al de adelante (3 por carrera, con recarga), <kbd>C</kbd> cambia la cámara, <kbd>R</kbd> te devuelve a la pista, <kbd>P</kbd> pausa.</li></ul>
-        <h3>Pistas</h3>
-        <ul><li>Hay pistas de bosque, desierto, ciudad, nieve, volcán y Navidad. De Serpiente a Montaña rusa están las más largas y difíciles.</li><li>Las hondonadas bajan el camino bajo tierra y algunas pasan por debajo de un puente.</li><li>En los caminos dobles elegís por dónde ir: los dos se vuelven a juntar más adelante.</li><li>Los atajos tienen un cartel amarillo, pero en las pistas difíciles hay atajos y desvíos escondidos que no salen en el mapa.</li><li>En las pistas difíciles hay acantilados sin baranda, lava y curvas con el peralte al revés: frená antes de entrar.</li><li>En las curvas muy peraltadas el auto agarra más: aprovechá el borde de afuera.</li></ul>
-        <div id="rivBox"><h3>Rivales</h3><ul class="riv" id="rivList"></ul></div>
+        <section class="hs" id="hsTouch">
+          <h3>En el celular</h3>
+          <ul><li>Las flechas de la izquierda doblan.</li><li>El botón rojo derrapa: mantenelo en la curva y soltalo para un turbo.</li><li>El botón marrón le tira barro al que va adelante tuyo y lo frena unos segundos. Tenés 3 por carrera y, después de cada uno, hay que esperar a que se cargue.</li><li>En las pistas de Navidad hay regalos en el camino: agarralos y te toca una sorpresa (turbo, barro o salto de trineo). Cada 90 segundos aparecen otros.</li><li>En Ajustes podés agrandar los botones para doblar y hacer que el auto acelere solo.</li></ul>
+        </section>
+        <section class="hs" id="hsKeys">
+          <h3>Con teclado</h3>
+          <dl class="keys">
+            <div><dt>Doblar</dt><dd><kbd>←</kbd><kbd>→</kbd> o <kbd>A</kbd><kbd>D</kbd></dd></div>
+            <div><dt>Acelerar</dt><dd><kbd>↑</kbd> o <kbd>W</kbd></dd></div>
+            <div><dt>Frenar</dt><dd><kbd>↓</kbd> o <kbd>S</kbd></dd></div>
+            <div><dt>Derrapar</dt><dd><kbd>Espacio</kbd> y soltalo para el turbo</dd></div>
+            <div><dt>Barro</dt><dd><kbd>E</kbd> le tira barro al de adelante (3 por carrera, con recarga)</dd></div>
+            <div><dt>Cámara</dt><dd><kbd>C</kbd></dd></div>
+            <div><dt>Volver a la pista</dt><dd><kbd>R</kbd></dd></div>
+            <div><dt>Pausa</dt><dd><kbd>P</kbd></dd></div>
+          </dl>
+        </section>
+        <section class="hs" id="hsTracks">
+          <h3>Pistas</h3>
+          <ul><li>Hay pistas de bosque, desierto, ciudad, nieve, volcán y Navidad. De Serpiente a Montaña rusa están las más largas y difíciles.</li><li>Las hondonadas bajan el camino bajo tierra y algunas pasan por debajo de un puente.</li><li>En los caminos dobles elegís por dónde ir: los dos se vuelven a juntar más adelante.</li><li>Los atajos tienen un cartel amarillo, pero en las pistas difíciles hay atajos y desvíos escondidos que no salen en el mapa.</li><li>En las pistas difíciles hay acantilados sin baranda, lava y curvas con el peralte al revés: frená antes de entrar.</li><li>En las curvas muy peraltadas el auto agarra más: aprovechá el borde de afuera.</li></ul>
+        </section>
+        <div class="hs" id="rivBox"><h3>Rivales</h3><ul class="riv" id="rivList"></ul></div>
       </div>
+    </div>
+  </div>
+
+  <div class="center top2 hide" id="fsHelp">
+    <div class="box" role="dialog" aria-modal="true" aria-labelledby="fsT">
+      <div class="bhead"><h2 id="fsT">Pantalla completa</h2><button class="ic" id="bFsX" aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+      <p id="fsTxt"></p>
+      <ol class="steps" id="fsSteps"></ol>
+      <button class="go" id="bFsOk">Entendido</button>
     </div>
   </div>
 
   <div class="center hide" id="err"><div class="box"><h2>Ups</h2><p>No se pudo cargar el motor 3D. Revisá la conexión a internet y recargá la página.</p></div></div>
 </div>
-<p class="legend">Flechas o WASD para manejar · Espacio derrapa (soltalo para el turbo) · E tira barro al de adelante · C cambia la cámara · R vuelve a la pista · P pausa</p>
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -423,7 +533,7 @@ const TRACKS={
   centro:{...CIU,name:'Centro',seed:105,bank:1.2,ramps:[.3,.75],bumps:1,shortcuts:2,note:'Esquinas de noventa grados, saltos y una calle doble',
     forks:[{a:5,ao:12,b:6,bo:-12,via:[[240,0],[240,72]]}],
     pts:[[0,0],[72,0],[72,48],[132,48],[132,-24],[192,-24],[192,96],[108,96],[108,144],[24,144],[24,84],[-48,84],[-48,24]]},
-  extremo:{name:'Extremo',sky:0xf3c08c,fog:0xf0c9a2,g1:'#7f9a48',g2:'#6c873b',r1:'#9b5f3a',r2:'#7a4528',sh1:'#7f6040',sh2:'#6b5034',dust:0xc08a5a,mount:0x8a5a48,bale:0xd8b24e,deco:'pino',grip:1,seed:31,bank:1.8,rampH:2.7,shortcuts:2,bumps:1,free:1,note:'Curvas cerradas, saltos sobre el río y campo abierto: cortá por donde quieras',
+  extremo:{name:'Extremo',sky:0xf3c08c,fog:0xf0c9a2,g1:'#7f9a48',g2:'#6c873b',r1:'#9b5f3a',r2:'#7a4528',sh1:'#7f6040',sh2:'#6b5034',dust:0xc08a5a,mount:0x8a5a48,bale:0xd8b24e,deco:'pino',grip:1,seed:31,bank:1.8,rampH:2.7,shortcuts:2,bumps:1,note:'Curvas cerradas y saltos sobre el río: quedate en el camino',
     ramps:[{at:[40,0],h:4.2,L:13,w:15,river:1},{at:[88,95],h:4.2,L:13,w:15,river:1},{at:[48,185],h:4.6,L:14,w:15,river:1},.3,.75],
     pts:[[0,0],[110,0],[135,12],[135,35],[105,45],[60,45],[40,60],[45,85],[75,95],[150,95],[175,115],[165,145],[120,150],[100,175],[60,185],[-40,185],[-70,165],[-60,140],[-20,130],[-15,105],[-50,90],[-95,95],[-115,70],[-100,40],[-60,25],[-40,5]]},
   vertigo:{name:'Vértigo',sky:0x9ccff0,fog:0xc8e2ee,g1:'#6d9b4c',g2:'#5b8740',r1:'#a2683d',r2:'#80502c',sh1:'#776444',sh2:'#635337',dust:0xb98d60,mount:0x6b7a8f,bale:0xd8b24e,deco:'pino',grip:1,seed:41,bank:1.6,rampH:2.7,ramps:[.15,.6],bumps:1,shortcuts:1,note:'Horquillas, badenes, un puente, saltos gigantes y un atajo',
@@ -431,15 +541,15 @@ const TRACKS={
     whoops:[{p:37,o:-8,n:3,per:9,A:1.4}],
     overpass:[{p:13,o:4}],
     pts:[[-70,-70],[-35,-35],[0,0],[35,35],[62,62],[88,82],[110,86],[123,80],[124,66],[110,60],[88,58],[76,44],[84,30],[104,26],[128,20],[142,10],[142,-6],[128,-12],[104,-14],[90,-28],[100,-44],[112,-58],[104,-76],[82,-80],[60,-60],[30,-30],[0,0],[-30,30],[-62,62],[-88,82],[-110,86],[-124,78],[-124,62],[-110,56],[-96,46],[-110,32],[-132,22],[-134,0],[-134,-20],[-134,-40],[-134,-70],[-128,-90],[-112,-98],[-96,-92],[-84,-80]]},
-  serpiente:{...DES,name:'Serpiente',seed:111,bank:1.6,rampH:3,ramps:[.04,.5,.86],bumps:0,shortcuts:0,note:'Horquillas cerradas en zigzag, cornisas sin baranda y caminos escondidos',whoops:[{p:13,o:6,n:1,per:20,A:3.3},{p:36,o:-2,n:1,per:20,A:3.4}],bankAt:[[28,-1.8]],elev:[[38,0,0],[40,-4,7],[44,2,7],[45,4,0],[46,8,0],[47,0,6],[49,4,6],[50,6,0]],cliff:[[40,-2,44,0],[47,2,49,2]],forks:[{a:23,ao:31,b:30,bo:-2,via:[[135,-50],[132,-10]],kind:'cut',w:9,hide:1,ramp:.45},{a:19,ao:-12,b:23,bo:12,via:[[52,-112],[24,-106],[10,-88],[24,-70],[52,-64]],hide:1,w:12}],
+  serpiente:{...DES,name:'Serpiente',seed:111,bank:1.6,rampH:3,ramps:[.04,.5,.86],bumps:0,shortcuts:0,note:'Horquillas cerradas en zigzag, cornisas sin baranda y caminos escondidos',whoops:[{p:13,o:6,n:1,per:20,A:3.3},{p:36,o:-2,n:1,per:20,A:3.4}],bankAt:[[28,-1.8]],elev:[[38,0,0],[40,-4,7],[44,2,7],[45,4,0],[46,8,0],[47,0,6],[49,4,6],[50,6,0]],cliff:[[40,-2,44,0],[47,2,49,2]],forks:[{a:23,ao:20,b:30,bo:4,via:[[128,-35]],kind:'cut',w:9,hide:1,ramp:.45},{a:19,ao:-12,b:23,bo:12,via:[[52,-112],[24,-106],[10,-88],[24,-70],[52,-64]],hide:1,w:12}],
     pts:[[-60,-165],[0,-165],[60,-165],[110,-165],[140,-165],[156,-162],[163,-154],[156,-146],[140,-143],[75,-143],[59,-140],[52,-132],[59,-124],[75,-121],[140,-121],[156,-118],[163,-110],[156,-102],[140,-99],[75,-99],[59,-96],[52,-88],[59,-80],[75,-77],[130,-77],[155,-68],[168,-45],[170,-15],[160,15],[140,35],[118,42],[95,50],[85,70],[95,92],[80,112],[50,118],[10,115],[-20,130],[-40,155],[-80,165],[-120,160],[-150,140],[-162,110],[-145,85],[-115,80],[-100,60],[-118,38],[-150,30],[-165,5],[-155,-25],[-125,-35],[-105,-55],[-120,-80],[-150,-95],[-160,-125],[-140,-155],[-105,-165]]},
-  volcan:{...VOL,name:'Volcán',seed:117,bank:1.8,rampH:2.8,bumps:0,shortcuts:0,note:'Saltos sobre ríos de lava, cornisas, un lago de lava y caminos escondidos',lakes:[[0,0,42]],ramps:[{at:[-97,-87],h:4.2,L:13,w:15,river:1},{at:[65,-59],h:4.2,L:13,w:15,river:1},{at:[18,86],h:4.2,L:13,w:15,river:1}],elev:[[9,-6,0],[10,-4,7],[12,4,7],[13,6,0]],cliff:[[10,-2,12,2]],whoops:[{p:25,o:-4,n:1,per:20,A:3.5},{p:41,o:-6,n:1,per:20,A:3.2}],bankAt:[[27,-1.8]],forks:[{a:33,ao:-4,b:37,bo:4,via:[[0,150]],hide:1,w:12},{a:41,ao:-4,b:45,bo:4,via:[[-120,69]],kind:'cut',w:8.5,hide:1}],
-    pts:[[-76,-25],[-120,-39],[-153,-53],[-154,-89],[-122,-106],[-94,-84],[-59,-54],[-33,-57],[-14,-79],[-22,-124],[-22,-138],[0,-156],[22,-138],[22,-124],[14,-79],[33,-57],[59,-54],[94,-84],[125,-109],[158,-91],[157,-54],[120,-39],[76,-25],[66,0],[75,27],[118,43],[134,52],[139,80],[112,91],[97,81],[61,51],[33,57],[17,78],[26,123],[31,161],[0,180],[-31,161],[-26,123],[-17,78],[-33,57],[-61,51],[-97,81],[-107,87],[-133,77],[-129,49],[-118,43],[-75,27],[-66,0]]},
-  glaciar:{...NIE,name:'Glaciar',seed:123,bank:2,puddles:10,rampH:2.8,ramps:[.3,.72],bumps:0,shortcuts:0,note:'Hielo, lomas que esconden la curva, peralte al revés, cornisas y un puente alto',whoops:[{p:0,o:30,n:2,per:22,A:2.6},{p:1,o:72,n:1,per:20,A:3.4},{p:6,o:6,n:1,per:18,A:3}],bankAt:[[11,-1.7],[28,-1.6]],elev:[[17,-100,0],[17,-48,9],[17,48,9],[17,100,0],[21,0,0],[22,-6,6],[25,8,6],[26,-4,0]],cliff:[[22,-4,25,8]],forks:[{a:12,ao:-2,b:16,bo:10,via:[[140,-72],[118,-90]],hide:1,w:12},{a:29,ao:8,b:32,bo:0,via:[[-158,-100],[-140,-118]],kind:'cut',w:9,hide:1}],
+  volcan:{...VOL,name:'Volcán',seed:117,bank:1.8,rampH:2.8,bumps:0,shortcuts:0,note:'Saltos sobre ríos de lava, cornisas, un lago de lava y caminos escondidos',lakes:[[0,0,42]],ramps:[{at:[-97,-87],h:3.6,L:12,w:15,river:1},{at:[65,-59],h:3.6,L:12,w:15,river:1}],elev:[[9,-6,0],[10,-4,7],[12,4,7],[13,6,0]],cliff:[[10,-2,12,2]],whoops:[{p:25,o:-4,n:1,per:20,A:3.5},{p:41,o:-6,n:1,per:20,A:3.2}],bankAt:[[27,-1.8]],forks:[{a:33,ao:-4,b:37,bo:4,via:[[0,150]],hide:1,w:12}],
+    pts:[[-76,-25],[-120,-39],[-153,-53],[-154,-89],[-125,-108],[-94,-84],[-53,-49],[-33,-57],[-14,-79],[-22,-124],[-22,-138],[0,-156],[22,-138],[22,-124],[14,-79],[33,-57],[59,-54],[94,-84],[128,-112],[158,-91],[157,-54],[120,-39],[76,-25],[66,0],[75,27],[118,43],[134,52],[139,80],[112,91],[97,81],[61,51],[33,57],[17,78],[26,123],[31,161],[0,180],[-31,161],[-26,123],[-17,78],[-33,57],[-61,51],[-97,81],[-107,87],[-133,77],[-129,49],[-118,43],[-75,27],[-66,0]]},
+  glaciar:{...NIE,name:'Glaciar',seed:123,bank:2,puddles:10,rampH:2.8,ramps:[.3,.72],bumps:0,shortcuts:0,note:'Hielo, lomas que esconden la curva, peralte al revés, cornisas y un puente alto',whoops:[{p:0,o:30,n:2,per:22,A:2.6},{p:1,o:72,n:1,per:20,A:3.4},{p:6,o:6,n:1,per:18,A:3}],bankAt:[[11,-1.7],[28,-1.6]],elev:[[17,-100,0],[17,-48,9],[17,48,9],[17,100,0],[21,0,0],[22,-6,6],[25,8,6],[26,-4,0]],cliff:[[22,-4,25,8]],forks:[{a:12,ao:-2,b:16,bo:10,via:[[140,-72],[118,-90]],hide:1,w:12}],
     pts:[[-90,-90],[0,0],[90,90],[120,125],[160,118],[175,85],[160,55],[110,48],[92,28],[108,10],[160,5],[176,-25],[160,-55],[165,-95],[140,-128],[110,-118],[90,-90],[0,0],[-90,90],[-125,130],[-165,120],[-175,80],[-150,60],[-160,30],[-175,0],[-160,-25],[-110,-30],[-95,-50],[-110,-70],[-160,-75],[-175,-105],[-150,-132],[-112,-122]]},
-  laberinto:{...CIU,name:'Laberinto',seed:129,bank:1.2,ramps:[.22,.62],bumps:1,shortcuts:0,note:'Un laberinto de esquinas, lomas de ciudad y callejones escondidos',whoops:[{p:33,o:10,n:3,per:24,A:3.2},{p:36,o:20,n:2,per:22,A:3}],bankAt:[[35,-2]],overpass:[{p:37,o:10},{p:1,o:0}],forks:[{a:1,ao:36,b:5,bo:28,via:[[58,-118],[58,-106]],kind:'cut',w:8.5,hide:1},{a:9,ao:99,b:13,bo:27,via:[[92,-50],[92,-14]],kind:'cut',w:8.5,hide:1},{a:1,ao:60,b:5,bo:12,via:[[100,-128],[112,-118],[112,-104],[100,-96]],hide:1,w:12}],
+  laberinto:{...CIU,name:'Laberinto',seed:129,bank:1.2,ramps:[.22,.62],bumps:1,shortcuts:0,note:'Un laberinto de esquinas, lomas de ciudad y callejones escondidos',whoops:[{p:33,o:10,n:3,per:24,A:3.2},{p:36,o:20,n:2,per:22,A:3}],bankAt:[[35,-2]],overpass:[{p:37,o:10},{p:1,o:0}],forks:[{a:1,ao:20,b:5,bo:44,via:[[40,-118],[40,-106]],kind:'cut',w:8.5,hide:1},{a:9,ao:88,b:13,bo:38,via:[[70,-50],[70,-14]],kind:'cut',w:8.5,hide:1},{a:1,ao:60,b:5,bo:12,via:[[100,-128],[112,-118],[112,-104],[100,-96]],hide:1,w:12}],
     pts:[[-70,-128],[0,-128],[70,-128],[80,-118],[80,-105],[71,-96],[-38,-96],[-48,-86],[-48,-74],[-38,-64],[103,-64],[112,-55],[112,-10],[102,0],[56,0],[48,-8],[48,-22],[38,-32],[-71,-32],[-80,-23],[-80,22],[-70,32],[6,32],[16,42],[16,88],[24,96],[70,96],[80,86],[80,57],[89,48],[118,48],[128,58],[128,120],[120,128],[0,128],[-120,128],[-128,120],[-128,0],[-128,-116],[-116,-128]]},
-  rusa:{...BOS,name:'Montaña rusa',seed:135,bank:2.6,rampH:3,ramps:[{at:[40,-160],h:4,L:13,w:15,river:1},{at:[60,-18],h:4,L:13,w:15,river:1},.5],bumps:0,shortcuts:0,note:'Subidas y bajadas, un puente con caídas, saltos sobre el río y curvas muy peraltadas',whoops:[{p:10,o:4,n:1,per:20,A:3.2},{p:21,o:-24,n:1,per:20,A:3}],bankAt:[[3,1.6],[16,1.6],[22,-1.6]],elev:[[18,10,0],[19,-28,10],[19,18,10],[19,38,3],[19,56,8],[20,-14,0]],forks:[{a:11,ao:4,b:13,bo:-4,via:[[-10,192]],hide:1,w:12,ramp:.35,river:1},{a:2,ao:2,b:4,bo:2,via:[[128,-112]],kind:'cut',w:9,hide:1}],
+  rusa:{...BOS,name:'Montaña rusa',seed:135,bank:2.6,rampH:3,ramps:[{at:[40,-160],h:4,L:13,w:15,river:1},{at:[60,-18],h:4,L:13,w:15,river:1},.5],bumps:0,shortcuts:0,note:'Subidas y bajadas, un puente con caídas, saltos sobre el río y curvas muy peraltadas',whoops:[{p:10,o:4,n:1,per:20,A:3.2},{p:21,o:-24,n:1,per:20,A:3}],bankAt:[[3,1.6],[16,1.6],[22,-1.6]],elev:[[18,10,0],[19,-28,10],[19,18,10],[19,38,3],[19,56,8],[20,-14,0]],forks:[{a:11,ao:4,b:13,bo:-4,via:[[-10,192]],hide:1,w:12,ramp:.35,river:1}],
     pts:[[-20,-160],[60,-160],[120,-150],[160,-110],[140,-80],[170,-50],[140,-20],[90,-35],[5,38],[-80,110],[-95,150],[-50,175],[-10,150],[30,175],[90,170],[150,176],[176,135],[142,106],[110,80],[5,10],[-100,-60],[-150,-80],[-165,-125],[-120,-165],[-60,-168]]},
   arbolito:{...NAV,name:'Arbolito',seed:141,bank:1.8,puddles:8,rampH:3,bumps:0,shortcuts:0,note:'Un árbol de Navidad gigante: curvas cerradas en cada rama, hielo, saltos sobre el río y una estrella en la punta',ramps:[{at:[157,-151],h:3.6,L:12,w:15},{at:[-157,-151],h:3.6,L:12,w:15},{at:[126,-59],h:3.4,L:12,w:15},{at:[-73,73],h:4,L:13,w:15,river:1}],whoops:[{p:9,o:0,n:1,per:20,A:3.3},{p:57,o:0,n:1,per:20,A:3.2},{p:25,o:0,n:2,per:20,A:2.6}],bankAt:[[19,-1.7],[59,1.6],[45,-1.6]],star:[0,179],
     pts:[[0,-259],[23,-259],[32,-255],[36,-246],[36,-209],[40,-200],[49,-196],[94,-196],[139,-196],[184,-196],[195,-191],[198,-179],[191,-169],[154,-148],[117,-128],[111,-119],[114,-109],[123,-105],[153,-105],[163,-101],[166,-90],[160,-81],[125,-57],[89,-33],[84,-25],[87,-15],[96,-11],[120,-11],[131,-4],[129,9],[100,42],[71,74],[42,107],[13,139],[5,144],[-5,144],[-13,139],[-42,107],[-71,74],[-100,42],[-129,9],[-131,-4],[-120,-11],[-96,-11],[-87,-15],[-84,-25],[-89,-33],[-125,-57],[-160,-81],[-166,-90],[-163,-101],[-153,-105],[-123,-105],[-114,-109],[-111,-119],[-117,-128],[-154,-148],[-191,-169],[-198,-179],[-195,-191],[-184,-196],[-139,-196],[-94,-196],[-49,-196],[-40,-200],[-36,-209],[-36,-246],[-32,-255],[-23,-259]]},
@@ -478,7 +588,7 @@ const CHARS={};
 
 const hex=c=>'#'+c.toString(16).padStart(6,'0');
 $('optTrack').innerHTML=Object.keys(TRACKS).map(k=>`<button class="trk" data-v="${k}" aria-pressed="false"><canvas width="150" height="100" aria-hidden="true"></canvas>${TRACKS[k].name}</button>`).join('');
-$('optChar').innerHTML=Object.values(CHARS).map(d=>`<button class="pilot" data-v="${d.id}" aria-pressed="false"><i style="--c:${hex(d.color)}"></i><span><b>${d.name}</b><small>${d.short}</small></span></button>`).join('');
+$('optChar').innerHTML=Object.values(CHARS).map(d=>`<button class="pilot" data-v="${d.id}" aria-pressed="false"><i style="--c:${hex(d.color)}">${d.num}</i><span><b>${d.name}</b><small>${d.short}</small></span></button>`).join('');
 $('rivList').innerHTML=RIVALS.map(r=>`<li><i style="background:${hex(r.color)}"></i><span><b>${r.name}</b><small>${r.kind} ${r.breed}</small></span></li>`).join('');
 
 function rng(seed){return()=>{seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
@@ -490,7 +600,7 @@ R.setPixelRatio(Math.min(window.devicePixelRatio||1,COARSE?1.5:2));
 R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
 const scene=new THREE.Scene();
 const cam=new THREE.PerspectiveCamera(62,16/9,.1,1000);
-function resize(){const r=stage.getBoundingClientRect();if(!r.width)return;R.setSize(r.width,r.height,false);cam.aspect=r.width/r.height;cam.updateProjectionMatrix()}
+function resize(){const r=stage.getBoundingClientRect();if(!r.width)return;R.setPixelRatio(Math.max(1,Math.min(window.devicePixelRatio||1,COARSE?1.5:2,Math.sqrt(3.4e6/(r.width*r.height)))));R.setSize(r.width,r.height,false);cam.aspect=r.width/r.height;cam.updateProjectionMatrix()}
 const ro=new ResizeObserver(resize);ro.observe(stage);resize();
 scene.add(new THREE.HemisphereLight(0xffffff,0x5a6650,.78));
 const sun=new THREE.DirectionalLight(0xfff4e0,.9);
@@ -667,13 +777,23 @@ function buildTrack(key){
     const kd=f.kind||'fork',o=mkPath(a,b,pl,kd,f.w||(kd==='cut'?9:13));o.ramp=f.ramp;o.river=f.river;o.hide=f.hide;SCUT.push(o);mark(a-16,a+16);mark(b-16,b+16)}
   const flatten=(a,b)=>{for(let k=a-10;k<=b+10;k++){const q=(k%N+N)%N,d=k<a?(a-k)/10:k>b?(k-b)/10:0;BK[q]*=d}};
   // busca un tramo recto y libre; aplana el peralte que quede ahí
-  const straight=(f,need,tmax)=>{const i0=Math.floor(f*N);for(const thr of[.14,.22,.3,.42,tmax].filter(v=>v<=tmax))for(let k=0;k<N;k++){const i=(i0+k)%N;if(i<45||i>N-50)continue;let ok=true;for(let j=-8;j<need+8;j++){const q=(i+j+N)%N;if(Math.abs(TURN[q])>thr||busy[q]||Math.abs(H[q])>.05||Math.abs(BK[q])>.06){ok=false;break}}if(ok){flatten(i-8,i+need+8);return i}}return -1};
+  const runOK=(i,need,thr,pre,post=8)=>{if(i<45||i>N-50)return false;for(let j=-pre;j<need+post;j++){const q=(i+j+N)%N;if(Math.abs(TURN[q])>thr||busy[q]||Math.abs(H[q])>.05||(j>=-8&&Math.abs(BK[q])>.06))return false}return true};
+  const straight=(f,need,tmax,pre=8,chk,post=8)=>{const i0=Math.floor(f*N);for(const thr of[.14,.22,.3,.42,tmax].filter(v=>v<=tmax))for(let k=0;k<N;k++){const i=(i0+k)%N;if(runOK(i,need,thr,pre,post)&&(!chk||chk(i))){flatten(i-pre,i+need+8);return i}}return -1};
+  // una rampa que no entra en ninguna recta se achica (x.8, x.65) en vez de borrarse; las de río no, porque tienen que cruzarlo
+  const scaled=(c,k)=>k<1?{...c,h:Math.max(1.6,(c.h||cur.rampH||2.3)*k),L:Math.max(7,Math.round((c.L||cur.rampL||11)*k))}:c;
+  // rampa de lugar fijo: se corre al tramo válido más cercano (recta larga, plano, aterriza sobre el camino); si no hay, no se pone
+  const snapRamp=(i0,c0)=>{for(const k of c0.river?[1]:[1,.8,.65]){const c=scaled(c0,k),need=rampNeed(c);for(const thr of[.14,.22])for(let d=0;d<=N>>1;d++)for(const i of d?[(i0+d)%N,(i0-d+N)%N]:[i0])if(runOK(i,need,thr,22,2)&&landOK(i,c))return{i,c}}return null};
+  // el salto a 30 y a 38 m/s tiene que aterrizar a menos de 3,5 m del eje del camino
+  const landOK=(i,c)=>{const L=c.L||cur.rampL||11,h=c.h||cur.rampH||2.3;for(const v of[30,38]){const vy=Math.min(20,h/L*v),s=L+v*(vy+Math.sqrt(vy*vy+52*(h+.07)))/26;if(nearest(PX[i]+TX[i]*s,PZ[i]+TZ[i]*s,i,Math.ceil(s/seg)+40)[1]>3.5)return false}return true};
+  // muestras de recta que pide una rampa: el largo, el vuelo a 38 m/s y 15 m más para aterrizar y frenar
+  const rampNeed=c=>{const L=c.L||cur.rampL||11,h=c.h||cur.rampH||2.3,vy=Math.min(20,h/L*38),fl=38*(vy+Math.sqrt(vy*vy+52*(h+.07)))/26;return Math.ceil((L+fl+15)/seg)};
   // rampas (primero las de lugar fijo) y badenes en rectas libres
   const rampIdx=[],ws=(cur.whoops||[]).map(w=>({i:ip[w.p]+(w.o||0),n:w.n,per:w.per,A:w.A}));
   for(const w of ws)mark(w.i-10,w.i+w.n*w.per+12);
-  for(const f of cur.ramps||[])if(f.at){const i=nearest(f.at[0]*SC,f.at[1]*SC,0,N)[0];rampIdx.push({i,c:f});mark(i-12,i+(f.river?62:45));flatten(i-6,i+(f.river?24:10))}
+  for(const f of cur.ramps||[])if(f.at){const sp=snapRamp(nearest(f.at[0]*SC,f.at[1]*SC,0,N)[0],f);if(!sp)continue;const{i,c}=sp;rampIdx.push({i,c});mark(i-12,i+(f.river?62:45));flatten(i-6,i+(f.river?24:10))}
+  for(const f of cur.ramps||[])if(!f.at){const c0=typeof f==='number'?{f}:f;let c=c0,i=-1;for(const k of[1,.8,.65]){c=scaled(c0,k);i=straight(c0.f,rampNeed(c),.22,22,q=>landOK(q,c),2);if(i>=0)break}if(i<0)continue;rampIdx.push({i,c});mark(i-12,i+45)}
+  // los badenes van después: las rampas, que piden rectas largas, eligen primero
   for(let k=0;k<(cur.bumps||0);k++){const i=straight((k+.35)/cur.bumps,27,.55);if(i<0)continue;ws.push({i,n:3,per:9,A:1.25});mark(i-10,i+40)}
-  for(const f of cur.ramps||[])if(!f.at){const c=typeof f==='number'?{f}:f,i=straight(c.f,24,.34);if(i<0)continue;rampIdx.push({i,c});mark(i-12,i+45)}
   for(const w of ws)for(let j=0;j<=w.n*w.per;j++)H[((w.i+j)%N+N)%N]+=w.A*(1-Math.cos(2*PI*j/w.per))/2;
   let mnx=1e9,mxx=-1e9,mnz=1e9,mxz=-1e9;const bnd=(x,z)=>{mnx=Math.min(mnx,x);mxx=Math.max(mxx,x);mnz=Math.min(mnz,z);mxz=Math.max(mxz,z)};for(let i=0;i<N;i++)bnd(PX[i],PZ[i]);for(const o of SCUT)for(let q=0;q<o.n;q++)bnd(o.xs[q],o.zs[q]);
   const cx=(mnx+mxx)/2,cz=(mnz+mxz)/2;
@@ -707,19 +827,28 @@ function buildTrack(key){
   if(cur.shortcuts){
     // segunda pasada más permisiva si la pista no dio ningún atajo
     const nf=SCUT.length;
+    // tiempo estimado por la ruta (más lento en las curvas) para medir cuánto ahorra cada atajo
+    const RT=new Float32Array(N+1);for(let i=0;i<N;i++)RT[i+1]=RT[i]+seg/Math.max(15,38*(1-Math.min(.5,1.26*Math.abs(TURN[i]))));
     for(const[rat,ali,nm,bk]of[[.66,.3,12,.03],[.66,.3,12,.08],[.82,.12,6,.03],[.82,.12,6,.08]]){
     const cand=[],nearRamp=i=>{for(let k=-nm;k<=nm;k++){const q=((i+k)%N+N)%N;if(busy[q]||Math.abs(H[q])>.05||Math.abs(BK[q])>bk)return true}return false};
     for(let a=40;a<N-60;a+=4)for(let b=a+35;b<Math.min(N-30,a+200);b+=3){
       const dx=PX[b]-PX[a],dz=PZ[b]-PZ[a],ch=Math.hypot(dx,dz),al=(b-a)*seg;
-      if(ch<40||ch>al*rat||nearRamp(a)||nearRamp(b))continue;
+      if(ch<40||ch>al*rat||RT[b]-RT[a]-ch/29<1.6||nearRamp(a)||nearRamp(b))continue;
       const al2=(dx*TX[a]+dz*TZ[a])/ch,bl2=(dx*TX[b]+dz*TZ[b])/ch;if(al2<ali||bl2<ali)continue;
-      let ok=true;const st=Math.ceil(ch/4);
-      for(let q=1;q<st&&ok;q++){const t=q/st,x=PX[a]+dx*t,z=PZ[a]+dz*t;for(let i=0;i<N;i+=2){if(Math.abs(i-a)<16||Math.abs(i-b)<16)continue;const ex=PX[i]-x,ez=PZ[i]-z;if(ex*ex+ez*ez<(W/2+8)**2){ok=false;break}}if(ok&&SCUT.some(o=>pathNear(o,x,z)[0]<o.w/2+12))ok=false}
-      if(ok)cand.push({a,b,save:al-ch});
+      // el atajo sale y entra tangente al camino (curva de Bézier con manijas en la dirección de la ruta); la estimación de ahorro
+      // es conservadora: ≥1 s estimado da ≥1,5 s medido con el bot de prueba
+      const hd=Math.min(30,ch/3),bz=t=>{const u=1-t,k0=u*u*u,k1=3*u*u*t,k2=3*u*t*t,k3=t*t*t;return{x:k0*PX[a]+k1*(PX[a]+TX[a]*hd)+k2*(PX[b]-TX[b]*hd)+k3*PX[b],z:k0*PZ[a]+k1*(PZ[a]+TZ[a]*hd)+k2*(PZ[b]-TZ[b]*hd)+k3*PZ[b]}};
+      const st=Math.ceil(ch/4),pl=[];for(let q=0;q<=st;q++)pl.push(bz(q/st));
+      const hdg=q=>{q=Math.max(0,Math.min(st-1,q));return Math.atan2(pl[q+1].x-pl[q].x,pl[q+1].z-pl[q].z)},kq=Math.max(1,Math.round(20/(ch/st)));let tP=0;
+      for(let q=0;q<st;q++){const d=Math.abs(Math.atan2(Math.sin(hdg(q+kq)-hdg(q)),Math.cos(hdg(q+kq)-hdg(q))));tP+=Math.hypot(pl[q+1].x-pl[q].x,pl[q+1].z-pl[q].z)/Math.max(15,30*(1-Math.min(.5,1.26*d)))}
+      const gain=RT[b]-RT[a]-tP;if(gain<1)continue;
+      let ok=true;
+      for(let q=1;q<st&&ok;q++){const{x,z}=pl[q];for(let i=0;i<N;i+=2){if(Math.abs(i-a)<16||Math.abs(i-b)<16)continue;const ex=PX[i]-x,ez=PZ[i]-z;if(ex*ex+ez*ez<(W/2+8)**2){ok=false;break}}if(ok&&SCUT.some(o=>pathNear(o,x,z)[0]<o.w/2+12))ok=false}
+      if(ok)cand.push({a,b,pl,gain});
     }
-    cand.sort((p,q)=>q.save-p.save);
+    cand.sort((p,q)=>q.gain-p.gain);
     for(const c of cand){if(SCUT.length-nf>=cur.shortcuts)break;if(SCUT.some(o=>!(c.b<o.a-25||c.a>o.b+25)))continue;
-      SCUT.push(Object.assign(mkPath(c.a,c.b,[{x:PX[c.a],z:PZ[c.a]},{x:PX[c.b],z:PZ[c.b]}],'cut',9),{pri:1}))}
+      SCUT.push(Object.assign(mkPath(c.a,c.b,c.pl,'cut',9),{pri:1}))}
     if(SCUT.length>nf)break}}
   const onSCpath=(x,z,m)=>SCUT.some(o=>pathNear(o,x,z)[0]<o.w/2+m+(o.kind==='fork'?3:0))||LAKE.some(l=>Math.hypot(x-l.x,z-l.z)<l.r+m+2);
   // postes (en la ciudad, faroles)
@@ -1356,7 +1485,7 @@ function setAutoGas(v){autoGas=v;$('chkGas').checked=v;show('bGas',!v);try{local
 $('chkGas').addEventListener('change',e=>setAutoGas(e.target.checked));
 function setSteer(v){steerS=Math.max(.7,Math.min(1.5,v));stage.style.setProperty('--steer',steerS);const pc=Math.round(steerS*100);$('rngSteer').value=pc;$('steerVal').textContent=pc+'%';$('rngSteer').style.setProperty('--p',((steerS-.7)/.8*100)+'%');try{localStorage.setItem('betaRallySteer',steerS)}catch(e){}}
 $('rngSteer').addEventListener('input',e=>setSteer(+e.target.value/100));
-const SHEETS=['settings','helpBox'];let sheetBack=null;
+const SHEETS=['settings','helpBox','fsHelp'];let sheetBack=null;
 const sheetOpen=()=>SHEETS.some(id=>!$(id).classList.contains('hide'));
 function openSheet(id){sheetBack=document.activeElement;closeSheets(true);show(id,1);const f=$(id).querySelector('.bhead .ic');if(f)f.focus()}
 function closeSheets(silent){const was=sheetOpen();SHEETS.forEach(id=>show(id,0));if(was&&!silent&&sheetBack&&sheetBack.focus)sheetBack.focus()}
@@ -1364,8 +1493,71 @@ $('bSet').addEventListener('click',()=>openSheet('settings'));$('bSet2').addEven
 $('bSetX').addEventListener('click',()=>closeSheets());$('bSetOk').addEventListener('click',()=>closeSheets());
 $('bHelpX').addEventListener('click',()=>closeSheets());
 SHEETS.forEach(id=>$(id).addEventListener('click',e=>{if(e.target===$(id))closeSheets()}));
-const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
-if(document.fullscreenEnabled||document.webkitFullscreenEnabled){show('bFull',1);$('bFull').addEventListener('click',()=>{const d=document,e=d.documentElement;try{if(fsEl())(d.exitFullscreen||d.webkitExitFullscreen).call(d);else{const r=(e.requestFullscreen||e.webkitRequestFullscreen).call(e);if(r&&r.catch)r.catch(()=>{})}}catch(_){}})}
+/* ---------- interfaz: pestañas del menú, resumen de lo elegido y pantalla completa ---------- */
+{
+  // Pestañas Piloto / Pista / Carrera
+  const tabs=[...document.querySelectorAll('.tab')],sbody=$('sbody');
+  function selTab(t,focus){
+    tabs.forEach(x=>{const on=x===t;x.setAttribute('aria-selected',on);x.tabIndex=on?0:-1;$(x.getAttribute('aria-controls')).hidden=!on});
+    sbody.scrollTop=0;if(focus)t.focus();
+  }
+  tabs.forEach((t,i)=>{
+    t.addEventListener('click',()=>selTab(t));
+    t.addEventListener('keydown',e=>{
+      const d={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.key];
+      if(d){e.preventDefault();selTab(tabs[(i+d+tabs.length)%tabs.length],true)}
+      else if(e.key==='Home'||e.key==='End'){e.preventDefault();selTab(tabs[e.key==='Home'?0:tabs.length-1],true)}
+    });
+  });
+
+  // Resumen bajo las pestañas: lo lee del DOM, así sigue solo cualquier cambio (también los que llegan por red)
+  function refreshSum(){
+    const on=id=>$(id).querySelector('.on'),items=[],pl=on('optChar'),tk=on('optTrack'),lp=on('optLaps'),md=on('optMode');
+    if(pl)items.push(pl.querySelector('b').textContent);
+    if(tk)items.push(tk.textContent.trim());
+    if(lp)items.push(lp.textContent.trim()+' vueltas');
+    if(md&&md.dataset.v==='amigo'){
+      if(!$('mpRoom').classList.contains('hide')){
+        const n=/(\d+) de (\d+)/.exec($('mpLbl').textContent);
+        items.push('Sala '+$('mpCode').textContent+(n?' · '+n[1]+' de '+n[2]:''));
+      }else items.push('Con amigos');
+    }else items.push($('diffLbl').textContent);
+    $('sum').replaceChildren(...items.map(t=>{const s=document.createElement('span');s.textContent=t;return s}));
+  }
+  new MutationObserver(refreshSum).observe(sbody,{subtree:true,attributes:true,attributeFilter:['class'],childList:true,characterData:true});
+  refreshSum();
+
+  // Pantalla completa: la API estándar donde existe (escritorio, Android, iPad); en iPhone no existe, así que se explica
+  // cómo instalar el juego en la pantalla de inicio. Si ya corre instalado, el botón sobra.
+  const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
+  const root=document.documentElement,fsReq=root.requestFullscreen||root.webkitRequestFullscreen,fsExit=document.exitFullscreen||document.webkitExitFullscreen;
+  const fsCan=!!(fsReq&&fsExit&&(document.fullscreenEnabled||document.webkitFullscreenEnabled));
+  const iOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  const installed=matchMedia('(display-mode:standalone)').matches||matchMedia('(display-mode:fullscreen)').matches||navigator.standalone===true;
+  function fsSync(){
+    const on=!!fsEl(),b=$('bFull');
+    b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',on?'Salir de pantalla completa':'Pantalla completa');
+    b.querySelector('.fs-in').classList.toggle('hide',on);b.querySelector('.fs-out').classList.toggle('hide',!on);
+    $('bFull2').textContent=on?'Salir de pantalla completa':'Pantalla completa';
+  }
+  function fsHelp(){
+    if(!$('fsHelp').classList.contains('hide'))return;
+    $('fsTxt').textContent=iOS?'Este navegador no deja agrandar la pantalla desde el juego. Para jugar sin barras:':'Tu navegador no dejó pasar a pantalla completa desde acá. Probá así:';
+    $('fsSteps').innerHTML=iOS?'<li>Tocá <b>Compartir</b> en el navegador.</li><li>Elegí <b>Agregar a pantalla de inicio</b>.</li><li>Abrí Beta Rally desde el ícono nuevo: se ve sin barras.</li>':'<li>En Windows y Linux, apretá <kbd>F11</kbd>.</li><li>En Mac, apretá <kbd>Control</kbd> <kbd>Comando</kbd> <kbd>F</kbd>.</li>';
+    openSheet('fsHelp');
+  }
+  function fsToggle(){
+    if(fsEl()){try{const r=fsExit.call(document);if(r&&r.catch)r.catch(()=>{})}catch(_){}return}
+    if(!fsCan){fsHelp();return}
+    try{const r=fsReq.call(root,{navigationUI:'hide'});if(r&&r.catch)r.catch(fsHelp)}catch(_){fsHelp()}
+  }
+  if(!installed&&(fsCan||iOS)){show('bFull',1);show('bFull2',1)}
+  $('bFull').addEventListener('click',fsToggle);$('bFull2').addEventListener('click',fsToggle);
+  ['fullscreenchange','webkitfullscreenchange'].forEach(t=>document.addEventListener(t,fsSync));
+  ['fullscreenerror','webkitfullscreenerror'].forEach(t=>document.addEventListener(t,fsHelp));
+  $('bFsX').addEventListener('click',()=>closeSheets());$('bFsOk').addEventListener('click',()=>closeSheets());
+  fsSync();
+}
 $('bPause').addEventListener('click',()=>pause(true));
 $('bResume').addEventListener('click',()=>pause(false));
 $('bReset').addEventListener('click',()=>{pause(false);if(state==='race')respawn()});
