@@ -1123,9 +1123,9 @@ function placeGrid(){
   const last=diff===4,slots=last?[0,1,2,3,4,5]:[0,1,2,4,5,6];
   const put=(k,fn)=>{const row=k>>1,col=k&1,s=-(6+row*9)/seg,o=col?-3.6:3.6;fn(s,o)};
   AI.forEach((c,i)=>put(slots[i],(s,o)=>{c.s=s;c.o=c.lane=o;c.v=0;c.hit=0;c.done=false;c.time=0;const p=at(s);c.a=Math.atan2(p.tx,p.tz);c.yaw=0;c.y=c.vy=c.pitch=c.wob=0;c.wet=null;poseAI(c,0);c.y=groundAt(c.x,c.z,((Math.floor(c.s)%N)+N)%N).y;c.g.position.y=c.y}));
-  const mine=mp?myId:last?6:3;
+  const slot=id=>cup&&cup.grid&&cup.grid[id]!=null?cup.grid[id]:id,mine=mp?slot(myId):last?6:3;
   put(mine,(s,o)=>{const p=at(s);P.x=p.x-p.tz*o;P.z=p.z+p.tx*o;P.a=Math.atan2(p.tx,p.tz);P.prog=Math.round(s);});
-  if(mp)OPP.forEach((O,id)=>put(id,(s,o)=>{const p=at(s);Object.assign(O,{x:p.x-p.tz*o,z:p.z+p.tx*o,y:0,a:Math.atan2(p.tx,p.tz),pitch:0,rl:0,prog:Math.round(s),done:false,time:0,snap:null,v:0,st:0});poseO(O,0)}));
+  if(mp)OPP.forEach((O,id)=>put(slot(id),(s,o)=>{const p=at(s);Object.assign(O,{x:p.x-p.tz*o,z:p.z+p.tx*o,y:0,a:Math.atan2(p.tx,p.tz),pitch:0,rl:0,prog:Math.round(s),done:false,time:0,snap:null,v:0,st:0});poseO(O,0)}));
   Object.assign(P,{vx:0,vz:0,vf:0,vr:0,steer:0,charge:0,boost:0,done:false,time:0,was:false,y:groundAt(P.x,P.z,((P.prog%N)+N)%N).y,vy:0,pitch:0,air:false,wet:null,riv:false,onSC:false});
   poseP(0);
   marks.forEach(m=>m.visible=false);parts.forEach(p=>{p.life=0;p.m.visible=false});
@@ -1394,7 +1394,7 @@ function show(id,on){$(id).classList.toggle('hide',!on)}
 const rivalsVis=v=>AI.forEach(c=>c.g.visible=v);
 function toMenu(){closeSheets();state='menu';rivalsVis(false);OPP.forEach(o=>o.g.visible=false);updateGo();show('menu',1);show('hud',0);show('pause',0);show('results',0);placeGrid();$('bGo').focus()}
 function startRace(){
-  audioInit();rivalsVis(!mp);OPP.forEach(o=>{o.inRace=true;o.g.visible=true;o.slow=0});AI.forEach(c=>{c.slow=0;c.gift=0});P.slow=0;giftC=-1;powLeft=MUDN;powCh=0;powShown='';P.sup=0;P.supCd=0;P.taps=[];fallT=0;$('mud').style.opacity=0;placeGrid();raceT=0;T=0;maxLap=1;wrongT=0;farT=0;endT=0;state='count';cd=3.6;cdShown=0;
+  audioInit();rivalsVis(!mp);OPP.forEach(o=>{o.inRace=true;o.g.visible=true;o.slow=0});AI.forEach(c=>{c.slow=0;c.gift=0});P.slow=0;giftC=-1;powLeft=MUDN;powCh=0;powShown='';P.sup=0;P.supCd=0;P.taps=[];fallT=0;$('mud').style.opacity=0;placeGrid();raceT=0;T=0;maxLap=1;wrongT=0;farT=0;endT=0;state='count';cd=3.6;cdShown=0;if(cup){cup.open=true;cup.closeT=null}
   show('menu',0);show('pause',0);show('results',0);show('hud',1);$('warn').classList.add('hide');updateCam(0,true);
 }
 function pause(on){
@@ -1450,6 +1450,7 @@ function loop(now){
     if(state!=='done')hud(dt);
     if(P.done&&state==='race'){endT-=dt;if(endT<=0)results()}
   }
+  if(mp&&cup)cupTick(dt);
   audioTick();
   R.render(scene,cam);
 }
@@ -1577,8 +1578,8 @@ $('bResume').addEventListener('click',()=>pause(false));
 $('bReset').addEventListener('click',()=>{pause(false);if(state==='race')respawn()});
 $('bRestart').addEventListener('click',startRace);
 $('bMenu1').addEventListener('click',toMenu);$('bMenu2').addEventListener('click',toMenu);
-$('bAgain').addEventListener('click',()=>mp?goMP():startRace());
-$('bGo').addEventListener('click',()=>mp?goMP():startRace());
+$('bAgain').addEventListener('click',()=>mp?(cup?cupNext():goMP()):startRace());
+$('bGo').addEventListener('click',()=>mp?(cup?cupNext():goMP()):startRace());
 $('bHelp').addEventListener('click',()=>openSheet('helpBox'));
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&!mp)pause(true)});
 addEventListener('blur',()=>{for(const k in K)K[k]=false;document.querySelectorAll('.ctl.on,.drift.on').forEach(b=>b.classList.remove('on'))});
@@ -1607,7 +1608,7 @@ const canMP=/^https?:$/.test(location.protocol);
 const mpStatus=t=>{$('mpStatus').textContent=t};
 const nPl=()=>OPP.size+1;
 function setMode(m){
-  mp=m==='amigo';
+  mp=m==='amigo'||m==='torneo';cupMode=m==='torneo';if(!cupMode)cup=null;
   markOn('optMode',m);
   show('mpBox',mp);show('rowDiff',!mp);show('rivBox',!mp);
   if(!mp&&room)leaveRoom();
@@ -1632,12 +1633,12 @@ function connect(first){
   w.onopen=()=>w.send(JSON.stringify(first));
   w.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(_){return}onNet(m)};
   w.onerror=()=>{if(ws===w)mpStatus('No se pudo conectar con el servidor. Probá de nuevo en unos segundos.')};
-  w.onclose=()=>{if(ws!==w)return;ws=null;const had=!!room;room=null;isHost=false;clearOpps();updateGo();if(had){mpStatus('Se cortó la conexión con la partida.');if(state!=='menu')msg('Se cortó la conexión',2000)}};
+  w.onclose=()=>{if(ws!==w)return;ws=null;cup=null;const had=!!room;room=null;isHost=false;clearOpps();updateGo();if(had){mpStatus('Se cortó la conexión con la partida.');if(state!=='menu')msg('Se cortó la conexión',2000)}};
 }
-function leaveRoom(){const w=ws;ws=null;room=null;isHost=false;clearOpps();if(w){w.onclose=null;try{w.close()}catch(_){}}updateGo()}
+function leaveRoom(){const w=ws;ws=null;cup=null;room=null;isHost=false;clearOpps();if(w){w.onclose=null;try{w.close()}catch(_){}}updateGo()}
 function addOpp(id,ch){
   removeOpp(id);
-  const d=CHARS[ch]||PLOMO,O={id,d,g:makeCar(d),x:0,z:0,y:0,a:0,pitch:0,rl:0,prog:-99,done:false,time:0,snap:null,v:0,st:0,inRace:false};
+  const d=CHARS[ch]||PLOMO,O={id,ck:ch,d,g:makeCar(d),x:0,z:0,y:0,a:0,pitch:0,rl:0,prog:-99,done:false,time:0,snap:null,v:0,st:0,inRace:false};
   O.g.visible=false;scene.add(O.g);OPP.set(id,O);if(state==='menu')placeGrid();
 }
 function removeOpp(id){const O=OPP.get(id);if(O){scene.remove(O.g);OPP.delete(id)}}
@@ -1647,11 +1648,11 @@ function sendCfg(){if(mp&&isHost&&OPP.size)send({t:'cfg',track,laps})}
 function applyCfg(m){
   if(state!=='menu')return; // no mover a nadie en plena carrera
   if(TRACKS[m.track]&&m.track!==track){track=m.track;buildTrack(track);setNote();markOn('optTrack',track)}
-  if([2,3,5].includes(m.laps)){laps=m.laps;markOn('optLaps',laps)}
+  if([2,3,5].includes(m.laps)||cup&&m.r!=null&&Number.isInteger(m.laps)&&m.laps>=1&&m.laps<=5){laps=m.laps;markOn('optLaps',laps)}
   placeGrid();
 }
 let goWait=null;
-function goMP(){if(!(isHost&&OPP.size)||goWait)return;send({t:'go',track,laps});$('bGo').disabled=$('bAgain').disabled=true;goWait={t0:performance.now(),acks:new Set(),to:setTimeout(()=>{goWait=null;$('bAgain').disabled=false;startRace()},1500)}}
+function goMP(){if(!(isHost&&OPP.size)||goWait)return;send(cup?{t:'go',track,laps,r:cup.r,grid:cup.grid}:{t:'go',track,laps});$('bGo').disabled=$('bAgain').disabled=true;goWait={t0:performance.now(),acks:new Set(),to:setTimeout(()=>{goWait=null;$('bAgain').disabled=false;startRace()},1500)}}
 function goCheck(){if(!goWait||![...OPP.keys()].every(id=>goWait.acks.has(id)))return;clearTimeout(goWait.to);const rtt=performance.now()-goWait.t0;goWait=null;$('bAgain').disabled=false;startRace();cd-=Math.min(.5,rtt/2000)}
 function onNet(m){
   const fromHost=m.f===0;
@@ -1667,9 +1668,14 @@ function onNet(m){
     if(isHost){sendCfg();mpStatus(nm+' entró. Son '+nPl()+' jugadores. Elegí pista y vueltas y tocá ¡A correr!')}
     else mpStatus(nm+' entró. Son '+nPl()+' jugadores. El anfitrión arranca la carrera.');
     if(state!=='menu')msg(nm+' se suma en la próxima carrera',1600);
+    // torneo: entra con 0 puntos y corre desde la próxima ronda; si su número era de alguien que se fue, ese conserva sus puntos aparte
+    if(cup&&isHost&&!cup.over){const old=cup.table.find(r=>r.id===m.id);if(old&&old.char!==m.char){cup.gk=(cup.gk||0)+1;cup.table=cup.table.map(r=>r===old?{...r,id:-cup.gk}:r)}cup.table=Cup.addPlayer(cup.table,{id:m.id,char:m.char});cupSync()}
   }
+  else if(m.t==='cup'){if(!isHost&&fromHost&&Array.isArray(m.tracks)&&m.tracks.every(k=>TRACKS[k]))cup={tracks:m.tracks,laps:m.laps,inv:!!m.inv,r:m.r|0,table:Array.isArray(m.table)?m.table:[],lastR:(m.r|0)-1,ready:new Set(),closeT:null,nextT:null,grid:{},open:false,over:false},cupMode=true}
+  else if(m.t==='cres'){if(!isHost&&fromHost&&Array.isArray(m.table))onCres(m)}
+  else if(m.t==='rdy'){if(isHost&&cup&&cup.table.some(r=>r.id===m.f&&!r.gone))cup.ready.add(m.f)}
   else if(m.t==='cfg'){if(!isHost&&fromHost)applyCfg(m)}
-  else if(m.t==='go'){if(!isHost&&fromHost){send({t:'gok'});state='menu';applyCfg(m);startRace()}}
+  else if(m.t==='go'){if(!isHost&&fromHost){send({t:'gok'});state='menu';if(cup&&m.r!=null){cup.r=m.r|0;cup.grid=m.grid&&typeof m.grid==='object'?m.grid:{};cup.nextT=null}applyCfg(m);startRace()}}
   else if(m.t==='gok'){if(isHost&&goWait){goWait.acks.add(m.f);goCheck()}}
   else if(m.t==='s'){const O=OPP.get(m.f);if(O)netState(O,m)}
   else if(m.t==='gift'){if(state!=='race'&&state!=='done')return;const G=GIFTS[m.k];if(G&&G.on&&m.c===giftC){giftTake(m.k,false);const from=OPP.get(m.f);msg('¡'+(from?from.d.name:'Alguien')+' abrió un regalo!',1000)}}
@@ -1677,9 +1683,10 @@ function onNet(m){
     if(m.to===myId){if(!P.done){P.slow=MUDT;msg('¡'+nm+' te tiró barro!',1300);beep(120,.3,.1,'sawtooth')}}
     else{const O=OPP.get(m.to);if(O)O.slow=MUDT}}
   else if(m.t==='left'){
-    if(m.host){leaveRoom();if(state!=='menu')toMenu();mpStatus('El anfitrión salió de la partida.')}
+    if(m.host){const hadCup=!!cup;leaveRoom();if(state!=='menu')toMenu();mpStatus('El anfitrión salió de la partida.'+(hadCup?' Se terminó el torneo.':''))}
     else{
       const O=OPP.get(m.id),nm=O?O.d.name:'Un jugador';removeOpp(m.id);
+      if(cup){cup.table=Cup.markGone(cup.table,m.id);if(isHost&&!cup.over&&cup.table.filter(r=>!r.gone).length<2)cupClose(true)}
       mpStatus(nm+' salió. Son '+nPl()+' jugadores.'+(isHost&&!OPP.size?' Esperá que entre alguien más.':''));
       if(state==='race'||state==='count')msg(nm+' salió',1800);if(state==='done')results();
       if(isHost)goCheck();
@@ -1708,6 +1715,49 @@ function netTick(dt){
     if(s.u)fireFX(O,Math.sin(O.a),Math.cos(O.a),O.y);
     poseO(O,dt);
   }
+}
+/* ---------- torneo ---------- */
+let cupMode=false,cup=null;
+const CUP_CLOSE=25,CUP_NEXT=20;
+// largo de la pista en metros, igual que las miniaturas
+const trackLen=key=>new THREE.CatmullRomCurve3(TRACKS[key].pts.map(p=>new THREE.Vector3(p[0],0,p[1])),true,'centripetal').getLength()*SC;
+const cupSync=()=>send({t:'cup',tracks:cup.tracks,laps:cup.laps,inv:cup.inv,r:cup.r,table:cup.table});
+// anfitrión: arma la copa y larga la primera carrera
+function cupStart(tracks,inv){
+  if(!(isHost&&OPP.size)||!tracks.length||!tracks.every(k=>TRACKS[k]))return;
+  cupMode=true;
+  cup={tracks,laps:tracks.map(k=>Cup.lapsFor(trackLen(k))),inv:!!inv,r:0,table:Cup.newTable([{id:myId,char:charKey},...oppList().map(O=>({id:O.id,char:O.ck}))]),lastR:-1,ready:new Set(),closeT:null,nextT:null,grid:{},open:false,over:false};
+  cupSync();cupNext();
+}
+// anfitrión: larga la ronda cup.r; desde la segunda, grilla invertida según la tabla
+function cupNext(){
+  if(!cup||!isHost||cup.over||cup.open||cup.r>=cup.tracks.length||goWait)return;
+  cup.nextT=null;track=cup.tracks[cup.r];laps=cup.laps[cup.r];buildTrack(track);setNote();markOn('optTrack',track);markOn('optLaps',laps);
+  cup.grid=Cup.gridSlots([myId,...OPP.keys()],cup.lastR<0?[]:Cup.standings(cup.table).map(r=>r.id),cup.inv);
+  goMP();
+}
+// anfitrión: cierra la ronda; los que no llegaron quedan por lo que avanzaron
+function cupClose(final){
+  if(!cup||!isHost||cup.over)return;
+  const r=cup.r,ran=cup.open,isLast=r>=cup.tracks.length-1;
+  const order=ran?Cup.finishOrder(ranking().map(x=>({id:x.me?myId:x.c.id,done:x.done,time:x.time,prog:x.prog}))):[];
+  const{table,gains}=Cup.record(cup.table,order,ran&&isLast);
+  cup.open=false;cup.closeT=null;
+  const m={t:'cres',r,order,gains,table,final:!!final||isLast};send(m);onCres(m);
+}
+// todos: aplica el resultado de una ronda, una sola vez; a quien sigue corriendo le termina la carrera
+function onCres(m){
+  if(!cup||!(m.r>cup.lastR))return;
+  Object.assign(cup,{lastR:m.r,r:m.r+1,table:m.table,last:{order:m.order||[],gains:m.gains||{}},over:!!m.final,ready:new Set(),nextT:m.final?null:CUP_NEXT,closeT:null,open:false});
+  if(state!=='menu')results();
+}
+function cupReady(){if(!cup||cup.over)return;if(isHost)cup.ready.add(myId);else send({t:'rdy'})}
+// anfitrión, cada cuadro: cierre 25 s después del primero que llega (o cuando llegaron todos); la siguiente, con todos listos o a los 20 s
+function cupTick(dt){
+  if(!isHost||cup.over)return;
+  if(cup.open){if(state==='count')return;const rs=racers();if(cup.closeT==null&&rs.some(c=>c.done))cup.closeT=CUP_CLOSE;
+    if(cup.closeT!=null){cup.closeT-=dt;if(cup.closeT<=0||rs.every(c=>c.done))cupClose()}}
+  else if(cup.nextT!=null){cup.nextT-=dt;const need=cup.table.filter(r=>!r.gone&&(r.id===myId||OPP.has(r.id)));if(cup.nextT<=0||need.every(r=>cup.ready.has(r.id)))cupNext()}
 }
 $('bCreate').addEventListener('click',()=>{audioInit();connect({t:'create',char:charKey})});
 const join=()=>{const c=$('joinCode').value.trim().toUpperCase();if(!/^[A-Z0-9]{4}$/.test(c)){mpStatus('El código tiene 4 letras o números.');$('joinCode').focus();return}audioInit();connect({t:'join',code:c,char:charKey})};
