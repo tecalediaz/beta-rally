@@ -482,6 +482,7 @@ dl.keys kbd{margin-right:2px}
 </div>
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="cup.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -499,29 +500,29 @@ const VOL={sky:0x8a6f73,fog:0xa3837a,g1:'#3e3634',g2:'#2f2927',r1:'#6e5c53',r2:'
 const TRACKS={
   raices:{...BOS,name:'Raíces',seed:51,puddles:7,bank:1.8,ramps:[.33,.8],bumps:2,shortcuts:1,note:'Hondonada bajo un puente, horquillas, charcos y camino doble',
     elev:[[1,-34,0],[1,-12,-8],[1,12,-8],[1,34,0]],
-    forks:[{a:4,b:11,via:[[168,82],[182,20],[162,-50]]}],
+    forks:[{a:2,b:5,bo:-16,side:-1,bulge:34,trap:'mud'}],
     pts:[[-60,-60],[0,0],[45,45],[80,80],[120,90],[150,65],[150,30],[125,15],[95,10],[85,-10],[105,-35],[115,-65],[85,-80],[55,-60],[0,0],[-45,45],[-80,75],[-120,80],[-150,65],[-120,52],[-90,52],[-72,38],[-95,22],[-135,15],[-150,-15],[-135,-50],[-100,-75]]},
   cascada:{...BOS,name:'Cascada',seed:57,bank:2.8,ramps:[.2,.55,.85],bumps:1,shortcuts:1,note:'Puente alto, curvas muy peraltadas y una hondonada',
     elev:[[11,-46,0],[11,-14,9],[11,14,9],[11,46,0],[13,0,0],[13,14,-5],[13,30,-5],[13,44,0]],
     pts:[[-30,-30],[0,0],[40,40],[62,80],[40,120],[25,142],[0,108],[-25,142],[-40,120],[-62,80],[-40,40],[0,0],[40,-40],[62,-80],[40,-120],[0,-138],[-40,-120],[-62,-80],[-48,-52]]},
   lobo:{...BOS,name:'Lobo',seed:63,bank:2,ramps:[.12,.5],bumps:2,shortcuts:0,note:'Zigzag de horquillas y un camino doble con salto',
     whoops:[{p:3,o:6,n:3,per:9,A:1.5}],overpass:[{p:1,o:-20},{p:10,o:-14}],
-    forks:[{a:12,b:15,via:[[-100,88],[-114,45],[-94,4]],ramp:.5}],
+    forks:[{a:9,b:13,bo:-16,side:-1,bulge:28,trap:'mud'}],
     pts:[[0,0],[100,0],[116,12],[100,24],[30,24],[14,36],[30,48],[100,48],[116,60],[100,72],[30,72],[14,84],[-20,95],[-55,75],[-62,40],[-45,8]]},
   duna:{...DES,name:'Duna',seed:69,rampH:3.2,rampL:12,ramps:[.15,.4,.62,.85],bumps:3,shortcuts:1,bank:1.4,note:'Saltos gigantes, dos arroyos y un camino doble',
     elev:[[2,8,0],[2,22,-5],[2,34,-5],[2,48,0],[9,6,0],[9,20,-5],[9,32,-5],[9,46,0]],
-    forks:[{a:4,b:7,via:[[110,170],[40,192],[-15,195]]}],
+    forks:[{a:4,b:7,side:-1,bulge:34,trap:'narrow'}],
     pts:[[0,0],[120,0],[172,30],[182,90],[140,128],[80,122],[40,150],[-20,162],[-80,142],[-112,90],[-102,40],[-60,8]]},
   canon:{...DES,name:'Cañón',seed:75,bank:2.4,ramps:[.75],bumps:1,shortcuts:1,note:'Un cañón profundo que pasa bajo el camino, horquillas',
     elev:[[1,10,0],[1,30,-8],[3,-10,-8],[3,14,0]],
     pts:[[-120,-20],[-40,0],[40,30],[100,70],[122,110],[92,142],[50,132],[38,92],[62,40],[102,0],[112,-40],[80,-62],[40,-48],[10,-70],[-60,-72],[-130,-60]]},
   espejismo:{...DES,name:'Espejismo',seed:81,bank:2.8,bankAt:[[3,1.5],[9,1.5]],rampH:2.8,ramps:[.12,.24],bumps:1,shortcuts:1,note:'Curvas peraltadas como una pileta, chicanas, hondonada y camino doble',
     elev:[[9,4,0],[9,16,-4.5],[9,26,-4.5],[9,38,0]],
-    forks:[{a:6,ao:8,b:7,bo:-8,via:[[64,150],[38,152]]}],
+    forks:[{a:6,b:9,bo:-16,side:1,bulge:28,trap:'chicane'}],
     pts:[[0,0],[140,0],[185,25],[188,75],[152,100],[118,84],[86,108],[20,112],[-32,96],[-58,60],[-48,20]]},
   avenida:{...CIU,name:'Avenida',seed:87,ramps:[.45,.88],bumps:1,shortcuts:1,bank:1.3,note:'Avenidas, un paso bajo nivel y una avenida doble',
     elev:[[3,28,0],[3,58,-8],[3,104,-8],[3,134,0]],
-    forks:[{a:1,ao:12,b:2,bo:-12,via:[[205,15],[205,75]]}],
+    forks:[{a:1,b:2,side:1,bulge:28,trap:'whoops',on:'main'}],
     overpass:[{p:5,o:-30}],
     pts:[[0,0],[160,0],[160,90],[80,90],[80,-70],[-60,-70],[-60,0]]},
   puerto:{...CIU,name:'Puerto',seed:93,bank:1.8,ramps:[.6],bumps:2,shortcuts:1,note:'Puente alto sobre el puerto, horquillas y badenes',
@@ -531,7 +532,7 @@ const TRACKS={
     elev:[[3,-6,0],[3,26,7],[6,-24,7],[6,12,0],[9,0,0],[9,14,-6],[9,34,-6],[9,48,0]],
     pts:[[0,0],[140,0],[172,28],[156,70],[100,82],[40,82],[40,-50],[-50,-50],[-80,-10],[-60,40],[-20,40],[-20,0]]},
   centro:{...CIU,name:'Centro',seed:105,bank:1.2,ramps:[.3,.75],bumps:1,shortcuts:2,note:'Esquinas de noventa grados, saltos y una calle doble',
-    forks:[{a:5,ao:12,b:6,bo:-12,via:[[240,0],[240,72]]}],
+    forks:[{a:5,b:6,side:1,bulge:28,trap:'whoops',on:'main'}],
     pts:[[0,0],[72,0],[72,48],[132,48],[132,-24],[192,-24],[192,96],[108,96],[108,144],[24,144],[24,84],[-48,84],[-48,24]]},
   extremo:{name:'Extremo',sky:0xf3c08c,fog:0xf0c9a2,g1:'#7f9a48',g2:'#6c873b',r1:'#9b5f3a',r2:'#7a4528',sh1:'#7f6040',sh2:'#6b5034',dust:0xc08a5a,mount:0x8a5a48,bale:0xd8b24e,deco:'pino',grip:1,seed:31,bank:1.8,rampH:2.7,shortcuts:2,bumps:1,note:'Curvas cerradas y saltos sobre el río: quedate en el camino',
     ramps:[{at:[40,0],h:4.2,L:13,w:15,river:1},{at:[88,95],h:4.2,L:13,w:15,river:1},{at:[48,185],h:4.6,L:14,w:15,river:1},.3,.75],
@@ -541,19 +542,19 @@ const TRACKS={
     whoops:[{p:37,o:-8,n:3,per:9,A:1.4}],
     overpass:[{p:13,o:4}],
     pts:[[-70,-70],[-35,-35],[0,0],[35,35],[62,62],[88,82],[110,86],[123,80],[124,66],[110,60],[88,58],[76,44],[84,30],[104,26],[128,20],[142,10],[142,-6],[128,-12],[104,-14],[90,-28],[100,-44],[112,-58],[104,-76],[82,-80],[60,-60],[30,-30],[0,0],[-30,30],[-62,62],[-88,82],[-110,86],[-124,78],[-124,62],[-110,56],[-96,46],[-110,32],[-132,22],[-134,0],[-134,-20],[-134,-40],[-134,-70],[-128,-90],[-112,-98],[-96,-92],[-84,-80]]},
-  serpiente:{...DES,name:'Serpiente',seed:111,bank:1.6,rampH:3,ramps:[.04,.5,.86],bumps:0,shortcuts:0,note:'Horquillas cerradas en zigzag, cornisas sin baranda y caminos escondidos',whoops:[{p:13,o:6,n:1,per:20,A:3.3},{p:36,o:-2,n:1,per:20,A:3.4}],bankAt:[[28,-1.8]],elev:[[38,0,0],[40,-4,7],[44,2,7],[45,4,0],[46,8,0],[47,0,6],[49,4,6],[50,6,0]],cliff:[[40,-2,44,0],[47,2,49,2]],forks:[{a:23,ao:20,b:30,bo:4,via:[[128,-35]],kind:'cut',w:9,hide:1,ramp:.45},{a:19,ao:-12,b:23,bo:12,via:[[52,-112],[24,-106],[10,-88],[24,-70],[52,-64]],hide:1,w:12}],
+  serpiente:{...DES,name:'Serpiente',seed:111,bank:1.6,rampH:3,ramps:[.04,.5,.86],bumps:0,shortcuts:0,note:'Horquillas cerradas en zigzag, cornisas sin baranda y caminos escondidos',whoops:[{p:13,o:6,n:1,per:20,A:3.3},{p:36,o:-2,n:1,per:20,A:3.4}],bankAt:[[28,-1.8]],elev:[[38,0,0],[40,-4,7],[44,2,7],[45,4,0],[46,8,0],[47,0,6],[49,4,6],[50,6,0]],cliff:[[40,-2,44,0],[47,2,49,2]],forks:[{a:23,ao:20,b:30,bo:4,via:[[128,-35]],kind:'cut',w:9,hide:1,ramp:.45},{a:33,b:37,side:1,bulge:28,hide:1,trap:'narrow'}],
     pts:[[-60,-165],[0,-165],[60,-165],[110,-165],[140,-165],[156,-162],[163,-154],[156,-146],[140,-143],[75,-143],[59,-140],[52,-132],[59,-124],[75,-121],[140,-121],[156,-118],[163,-110],[156,-102],[140,-99],[75,-99],[59,-96],[52,-88],[59,-80],[75,-77],[130,-77],[155,-68],[168,-45],[170,-15],[160,15],[140,35],[118,42],[95,50],[85,70],[95,92],[80,112],[50,118],[10,115],[-20,130],[-40,155],[-80,165],[-120,160],[-150,140],[-162,110],[-145,85],[-115,80],[-100,60],[-118,38],[-150,30],[-165,5],[-155,-25],[-125,-35],[-105,-55],[-120,-80],[-150,-95],[-160,-125],[-140,-155],[-105,-165]]},
-  volcan:{...VOL,name:'Volcán',seed:117,bank:1.8,rampH:2.8,bumps:0,shortcuts:0,note:'Saltos sobre ríos de lava, cornisas, un lago de lava y caminos escondidos',lakes:[[0,0,42]],ramps:[{at:[-97,-87],h:3.6,L:12,w:15,river:1},{at:[65,-59],h:3.6,L:12,w:15,river:1}],elev:[[9,-6,0],[10,-4,7],[12,4,7],[13,6,0]],cliff:[[10,-2,12,2]],whoops:[{p:25,o:-4,n:1,per:20,A:3.5},{p:41,o:-6,n:1,per:20,A:3.2}],bankAt:[[27,-1.8]],forks:[{a:33,ao:-4,b:37,bo:4,via:[[0,150]],hide:1,w:12}],
+  volcan:{...VOL,name:'Volcán',seed:117,bank:1.8,rampH:2.8,bumps:0,shortcuts:0,note:'Saltos sobre ríos de lava, cornisas, un lago de lava y caminos escondidos',lakes:[[0,0,42]],ramps:[{at:[-97,-87],h:3.6,L:12,w:15,river:1},{at:[65,-59],h:3.6,L:12,w:15,river:1}],elev:[[9,-6,0],[10,-4,7],[12,4,7],[13,6,0]],cliff:[[10,-2,12,2]],whoops:[{p:25,o:-4,n:1,per:20,A:3.5},{p:41,o:-6,n:1,per:20,A:3.2}],bankAt:[[27,-1.8]],forks:[{a:33,ao:-4,b:37,bo:4,via:[[0,150]],kind:'cut',hide:1,w:12}],
     pts:[[-76,-25],[-120,-39],[-153,-53],[-154,-89],[-125,-108],[-94,-84],[-53,-49],[-33,-57],[-14,-79],[-22,-124],[-22,-138],[0,-156],[22,-138],[22,-124],[14,-79],[33,-57],[59,-54],[94,-84],[128,-112],[158,-91],[157,-54],[120,-39],[76,-25],[66,0],[75,27],[118,43],[134,52],[139,80],[112,91],[97,81],[61,51],[33,57],[17,78],[26,123],[31,161],[0,180],[-31,161],[-26,123],[-17,78],[-33,57],[-61,51],[-97,81],[-107,87],[-133,77],[-129,49],[-118,43],[-75,27],[-66,0]]},
-  glaciar:{...NIE,name:'Glaciar',seed:123,bank:2,puddles:10,rampH:2.8,ramps:[.3,.72],bumps:0,shortcuts:0,note:'Hielo, lomas que esconden la curva, peralte al revés, cornisas y un puente alto',whoops:[{p:0,o:30,n:2,per:22,A:2.6},{p:1,o:72,n:1,per:20,A:3.4},{p:6,o:6,n:1,per:18,A:3}],bankAt:[[11,-1.7],[28,-1.6]],elev:[[17,-100,0],[17,-48,9],[17,48,9],[17,100,0],[21,0,0],[22,-6,6],[25,8,6],[26,-4,0]],cliff:[[22,-4,25,8]],forks:[{a:12,ao:-2,b:16,bo:10,via:[[140,-72],[118,-90]],hide:1,w:12}],
+  glaciar:{...NIE,name:'Glaciar',seed:123,bank:2,puddles:10,rampH:2.8,ramps:[.3,.72],bumps:0,shortcuts:0,note:'Hielo, lomas que esconden la curva, peralte al revés, cornisas y un puente alto',whoops:[{p:0,o:30,n:2,per:22,A:2.6},{p:1,o:72,n:1,per:20,A:3.4},{p:6,o:6,n:1,per:18,A:3}],bankAt:[[11,-1.7],[28,-1.6]],elev:[[17,-100,0],[17,-48,9],[17,48,9],[17,100,0],[21,0,0],[22,-6,6],[25,8,6],[26,-4,0]],cliff:[[22,-4,25,8]],forks:[{a:12,ao:-2,b:16,bo:10,via:[[140,-72],[118,-90]],kind:'cut',hide:1,w:12}],
     pts:[[-90,-90],[0,0],[90,90],[120,125],[160,118],[175,85],[160,55],[110,48],[92,28],[108,10],[160,5],[176,-25],[160,-55],[165,-95],[140,-128],[110,-118],[90,-90],[0,0],[-90,90],[-125,130],[-165,120],[-175,80],[-150,60],[-160,30],[-175,0],[-160,-25],[-110,-30],[-95,-50],[-110,-70],[-160,-75],[-175,-105],[-150,-132],[-112,-122]]},
-  laberinto:{...CIU,name:'Laberinto',seed:129,bank:1.2,ramps:[.22,.62],bumps:1,shortcuts:0,note:'Un laberinto de esquinas, lomas de ciudad y callejones escondidos',whoops:[{p:33,o:10,n:3,per:24,A:3.2},{p:36,o:20,n:2,per:22,A:3}],bankAt:[[35,-2]],overpass:[{p:37,o:10},{p:1,o:0}],forks:[{a:1,ao:20,b:5,bo:44,via:[[40,-118],[40,-106]],kind:'cut',w:8.5,hide:1},{a:9,ao:88,b:13,bo:38,via:[[70,-50],[70,-14]],kind:'cut',w:8.5,hide:1},{a:1,ao:60,b:5,bo:12,via:[[100,-128],[112,-118],[112,-104],[100,-96]],hide:1,w:12}],
+  laberinto:{...CIU,name:'Laberinto',seed:129,bank:1.2,ramps:[.22,.62],bumps:1,shortcuts:0,note:'Un laberinto de esquinas, lomas de ciudad y callejones escondidos',whoops:[{p:33,o:10,n:3,per:24,A:3.2},{p:36,o:20,n:2,per:22,A:3}],bankAt:[[35,-2]],overpass:[{p:37,o:10},{p:1,o:0}],forks:[{a:1,ao:20,b:5,bo:44,via:[[40,-118],[40,-106]],kind:'cut',w:8.5,hide:1},{a:9,ao:88,b:13,bo:38,via:[[70,-50],[70,-14]],kind:'cut',w:8.5,hide:1},{a:2,ao:24,b:6,side:-1,bulge:28,hide:1,trap:'whoops',on:'main'}],
     pts:[[-70,-128],[0,-128],[70,-128],[80,-118],[80,-105],[71,-96],[-38,-96],[-48,-86],[-48,-74],[-38,-64],[103,-64],[112,-55],[112,-10],[102,0],[56,0],[48,-8],[48,-22],[38,-32],[-71,-32],[-80,-23],[-80,22],[-70,32],[6,32],[16,42],[16,88],[24,96],[70,96],[80,86],[80,57],[89,48],[118,48],[128,58],[128,120],[120,128],[0,128],[-120,128],[-128,120],[-128,0],[-128,-116],[-116,-128]]},
-  rusa:{...BOS,name:'Montaña rusa',seed:135,bank:2.6,rampH:3,ramps:[{at:[40,-160],h:4,L:13,w:15,river:1},{at:[60,-18],h:4,L:13,w:15,river:1},.5],bumps:0,shortcuts:0,note:'Subidas y bajadas, un puente con caídas, saltos sobre el río y curvas muy peraltadas',whoops:[{p:10,o:4,n:1,per:20,A:3.2},{p:21,o:-24,n:1,per:20,A:3}],bankAt:[[3,1.6],[16,1.6],[22,-1.6]],elev:[[18,10,0],[19,-28,10],[19,18,10],[19,38,3],[19,56,8],[20,-14,0]],forks:[{a:11,ao:4,b:13,bo:-4,via:[[-10,192]],hide:1,w:12,ramp:.35,river:1}],
+  rusa:{...BOS,name:'Montaña rusa',seed:135,bank:2.6,rampH:3,ramps:[{at:[40,-160],h:4,L:13,w:15,river:1},{at:[60,-18],h:4,L:13,w:15,river:1},.5],bumps:0,shortcuts:0,note:'Subidas y bajadas, un puente con caídas, saltos sobre el río y curvas muy peraltadas',whoops:[{p:10,o:4,n:1,per:20,A:3.2},{p:21,o:-24,n:1,per:20,A:3}],bankAt:[[3,1.6],[16,1.6],[22,-1.6]],elev:[[18,10,0],[19,-28,10],[19,18,10],[19,38,3],[19,56,8],[20,-14,0]],forks:[{a:12,ao:8,b:16,side:-1,bulge:28,hide:1,trap:'mud'}],
     pts:[[-20,-160],[60,-160],[120,-150],[160,-110],[140,-80],[170,-50],[140,-20],[90,-35],[5,38],[-80,110],[-95,150],[-50,175],[-10,150],[30,175],[90,170],[150,176],[176,135],[142,106],[110,80],[5,10],[-100,-60],[-150,-80],[-165,-125],[-120,-165],[-60,-168]]},
   arbolito:{...NAV,name:'Arbolito',seed:141,bank:1.8,puddles:8,rampH:3,bumps:0,shortcuts:0,note:'Un árbol de Navidad gigante: curvas cerradas en cada rama, hielo, saltos sobre el río y una estrella en la punta',ramps:[{at:[157,-151],h:3.6,L:12,w:15},{at:[-157,-151],h:3.6,L:12,w:15},{at:[126,-59],h:3.4,L:12,w:15},{at:[-73,73],h:4,L:13,w:15,river:1}],whoops:[{p:9,o:0,n:1,per:20,A:3.3},{p:57,o:0,n:1,per:20,A:3.2},{p:25,o:0,n:2,per:20,A:2.6}],bankAt:[[19,-1.7],[59,1.6],[45,-1.6]],star:[0,179],
     pts:[[0,-259],[23,-259],[32,-255],[36,-246],[36,-209],[40,-200],[49,-196],[94,-196],[139,-196],[184,-196],[195,-191],[198,-179],[191,-169],[154,-148],[117,-128],[111,-119],[114,-109],[123,-105],[153,-105],[163,-101],[166,-90],[160,-81],[125,-57],[89,-33],[84,-25],[87,-15],[96,-11],[120,-11],[131,-4],[129,9],[100,42],[71,74],[42,107],[13,139],[5,144],[-5,144],[-13,139],[-42,107],[-71,74],[-100,42],[-129,9],[-131,-4],[-120,-11],[-96,-11],[-87,-15],[-84,-25],[-89,-33],[-125,-57],[-160,-81],[-166,-90],[-163,-101],[-153,-105],[-123,-105],[-114,-109],[-111,-119],[-117,-128],[-154,-148],[-191,-169],[-198,-179],[-195,-191],[-184,-196],[-139,-196],[-94,-196],[-49,-196],[-40,-200],[-36,-209],[-36,-246],[-32,-255],[-23,-259]]},
-  estrella:{...NAV,name:'Estrella',seed:147,bank:1.8,puddles:8,rampH:3,bumps:0,shortcuts:0,note:'Una estrella de cinco puntas: curvas muy cerradas en cada punta, hielo, saltos sobre el río y un atajo escondido',sky:0xb9c4ea,ramps:[{at:[129,79],h:4,L:13,w:15,river:1},{at:[115,-98],h:3.6,L:12,w:15},{at:[-58,-140],h:4,L:13,w:15,river:1},{at:[-151,12],h:3.6,L:12,w:15}],whoops:[{p:2,o:0,n:1,per:20,A:3.3},{p:7,o:0,n:1,per:20,A:3.1},{p:31,o:0,n:1,per:20,A:3.1},{p:55,o:0,n:1,per:20,A:3.1},{p:26,o:0,n:2,per:18,A:2.4}],bankAt:[[15,-1.7],[39,-1.7],[3,1.6],[28,1.6],[52,1.6]],forks:[{a:21,ao:10,b:33,bo:-10,via:[[50,-68]],kind:'cut',w:10,hide:1,ramp:.35}],
+  estrella:{...NAV,name:'Estrella',seed:147,bank:1.8,puddles:8,rampH:3,bumps:0,shortcuts:0,note:'Una estrella de cinco puntas: curvas muy cerradas en cada punta, hielo, saltos sobre el río y un atajo escondido',sky:0xb9c4ea,ramps:[{at:[129,79],h:4,L:13,w:15,river:1},{at:[115,-98],h:3.6,L:12,w:15},{at:[-58,-140],h:4,L:13,w:15,river:1},{at:[-151,12],h:3.6,L:12,w:15}],whoops:[{p:2,o:0,n:1,per:20,A:3.3},{p:7,o:0,n:1,per:20,A:3.1},{p:31,o:0,n:1,per:20,A:3.1},{p:55,o:0,n:1,per:20,A:3.1},{p:26,o:0,n:2,per:18,A:2.4}],bankAt:[[15,-1.7],[39,-1.7],[3,1.6],[28,1.6],[52,1.6]],forks:[{a:21,ao:10,b:33,bo:-10,via:[[50,-68]],kind:'cut',w:10,hide:1}],
     pts:[[-30,160],[-21,182],[-12,205],[-5,212],[5,212],[12,205],[26,170],[40,135],[54,100],[60,92],[68,85],[78,83],[116,80],[154,78],[191,75],[200,71],[203,61],[199,52],[170,28],[141,4],[112,-21],[106,-29],[103,-39],[103,-49],[112,-86],[121,-122],[130,-159],[129,-169],[121,-175],[111,-173],[79,-153],[47,-133],[15,-113],[5,-109],[-5,-109],[-15,-113],[-47,-133],[-79,-153],[-111,-173],[-121,-175],[-129,-169],[-130,-159],[-121,-122],[-112,-86],[-103,-49],[-103,-39],[-106,-29],[-112,-21],[-141,4],[-170,28],[-199,52],[-203,61],[-200,71],[-191,75],[-153,78],[-116,80],[-78,83],[-68,85],[-60,91],[-54,100],[-42,130]]}
 };
 const DIFFS=[
@@ -771,10 +772,18 @@ function buildTrack(key){
   // bifurcaciones: un camino doble que sale del principal y se vuelve a juntar más adelante
   SCUT=[];LAKE=(cur.lakes||[]).map(([x,z,r])=>({x:x*SC,z:z*SC,r:r*SC}));
   for(const f of cur.forks||[]){const a=ip[f.a]+(f.ao||0),b=ip[f.b]+(f.bo||0),A=(a%N+N)%N,B=(b%N+N)%N,V3=(x,z)=>new THREE.Vector3(x,0,z);
-    const cv=new THREE.CatmullRomCurve3([V3(PX[A],PZ[A]),V3(PX[A]+TX[A]*20,PZ[A]+TZ[A]*20),...f.via.map(p=>V3(p[0]*SC,p[1]*SC)),V3(PX[B]-TX[B]*20,PZ[B]-TZ[B]*20),V3(PX[B],PZ[B])],false,'centripetal');
-    let pl=cv.getSpacedPoints(Math.max(8,Math.round(cv.getLength()/2))).map(v=>({x:v.x,z:v.z}));
+    let pl;
+    if(f.side){
+      // camino doble en Y: la rama es la ruta principal corrida de costado side·bulge·sin²(πt), así sale y vuelve con la misma
+      // dirección y se separa de a poco; la trampa 'chicane' le suma un zigzag que también vale cero en las puntas
+      const n=((B-A)%N+N)%N;pl=[];
+      for(let k=0;k<=n;k++){const i=(A+k)%N,t=k/n,s2=Math.sin(PI*t)**2,o=f.side*(f.bulge*s2+(f.trap==='chicane'&&f.on!=='main'?7*Math.sin(4*PI*t)*s2:0));pl.push({x:PX[i]-TZ[i]*o,z:PZ[i]+TX[i]*o})}
+    }else{
+      const cv=new THREE.CatmullRomCurve3([V3(PX[A],PZ[A]),V3(PX[A]+TX[A]*20,PZ[A]+TZ[A]*20),...f.via.map(p=>V3(p[0]*SC,p[1]*SC)),V3(PX[B]-TX[B]*20,PZ[B]-TZ[B]*20),V3(PX[B],PZ[B])],false,'centripetal');
+      pl=cv.getSpacedPoints(Math.max(8,Math.round(cv.getLength()/2))).map(v=>({x:v.x,z:v.z}));
+    }
     for(let it=0;it<6;it++)pl=pl.map((p,q)=>q<3||q>pl.length-4?p:{x:(pl[q-2].x+pl[q-1].x+p.x+pl[q+1].x+pl[q+2].x)/5,z:(pl[q-2].z+pl[q-1].z+p.z+pl[q+1].z+pl[q+2].z)/5});
-    const kd=f.kind||'fork',o=mkPath(a,b,pl,kd,f.w||(kd==='cut'?9:13));o.ramp=f.ramp;o.river=f.river;o.hide=f.hide;SCUT.push(o);mark(a-16,a+16);mark(b-16,b+16)}
+    const kd=f.kind||'fork',o=mkPath(a,b,pl,kd,f.w||(f.trap==='narrow'&&f.on!=='main'?10:kd==='cut'?9:13));o.ramp=f.ramp;o.river=f.river;o.hide=f.hide;o.trap=f.trap;o.on=f.on||'path';SCUT.push(o);mark(a-16,a+16);mark(b-16,b+16)}
   const flatten=(a,b)=>{for(let k=a-10;k<=b+10;k++){const q=(k%N+N)%N,d=k<a?(a-k)/10:k>b?(k-b)/10:0;BK[q]*=d}};
   // busca un tramo recto y libre; aplana el peralte que quede ahí
   const runOK=(i,need,thr,pre,post=8)=>{if(i<45||i>N-50)return false;for(let j=-pre;j<need+post;j++){const q=(i+j+N)%N;if(Math.abs(TURN[q])>thr||busy[q]||Math.abs(H[q])>.05||(j>=-8&&Math.abs(BK[q])>.06))return false}return true};
@@ -789,6 +798,7 @@ function buildTrack(key){
   const rampNeed=c=>{const L=c.L||cur.rampL||11,h=c.h||cur.rampH||2.3,vy=Math.min(20,h/L*38),fl=38*(vy+Math.sqrt(vy*vy+52*(h+.07)))/26;return Math.ceil((L+fl+15)/seg)};
   // rampas (primero las de lugar fijo) y badenes en rectas libres
   const rampIdx=[],ws=(cur.whoops||[]).map(w=>({i:ip[w.p]+(w.o||0),n:w.n,per:w.per,A:w.A}));
+  for(const o of SCUT)if(o.trap==='whoops'&&o.on==='main')ws.push({i:(Math.round(o.a+((o.b-o.a)%N+N)%N*.4)-10)%N,n:3,per:9,A:1.25});
   for(const w of ws)mark(w.i-10,w.i+w.n*w.per+12);
   for(const f of cur.ramps||[])if(f.at){const sp=snapRamp(nearest(f.at[0]*SC,f.at[1]*SC,0,N)[0],f);if(!sp)continue;const{i,c}=sp;rampIdx.push({i,c});mark(i-12,i+(f.river?62:45));flatten(i-6,i+(f.river?24:10))}
   for(const f of cur.ramps||[])if(!f.at){const c0=typeof f==='number'?{f}:f;let c=c0,i=-1;for(const k of[1,.8,.65]){c=scaled(c0,k);i=straight(c0.f,rampNeed(c),.22,22,q=>landOK(q,c),2);if(i>=0)break}if(i<0)continue;rampIdx.push({i,c});mark(i-12,i+45)}
@@ -1015,16 +1025,20 @@ function buildTrack(key){
       OBST.push({x:PX[i]-TZ[i]*tx,z:PZ[i]+TX[i]*tx,r:2.6})}
   }
   // charcos
-  if(cur.puddles){
+  if(cur.puddles||SCUT.some(o=>o.trap==='mud')){
     const pr=rng(cur.seed+9),pm=new THREE.MeshPhongMaterial({color:cur.ice?0xcfeeff:0x4f93cf,transparent:true,opacity:.82,shininess:140,specular:0xffffff,polygonOffset:true,polygonOffsetFactor:-8,polygonOffsetUnits:-8}),mm=new THREE.MeshLambertMaterial({color:cur.ice?0x9fc4dc:0x5a3f24,transparent:true,opacity:.7,polygonOffset:true,polygonOffsetFactor:-7,polygonOffsetUnits:-7}),CG=new THREE.CircleGeometry(1,28);
-    for(let k=0;k<cur.puddles;k++){
+    const addPud=p=>{PUD.push(p);const g=new THREE.Group();g.position.set(p.x,.1,p.z);g.rotation.y=Math.atan2(p.tx,p.tz);
+      const mud=new THREE.Mesh(CG,mm);mud.rotation.x=-PI/2;mud.scale.set(p.r+.7,p.L+.9,1);mud.receiveShadow=true;
+      const wat=new THREE.Mesh(CG,pm);wat.rotation.x=-PI/2;wat.scale.set(p.r,p.L,1);wat.position.y=.02;wat.receiveShadow=true;
+      g.add(mud,wat);world.add(g)};
+    for(let k=0;k<(cur.puddles||0);k++){
       const i=Math.floor(((k+.5)/cur.puddles+(pr()-.5)*.04)*N)%N;if(i<30||busy[i]||H[i]>.02||Math.abs(BK[i])>.01)continue;
-      const o=(pr()-.5)*(W-6),r=2.6+pr()*1.6,p={x:PX[i]-TZ[i]*o,z:PZ[i]+TX[i]*o,tx:TX[i],tz:TZ[i],r,L:r*1.7};PUD.push(p);
-      const g=new THREE.Group();g.position.set(p.x,.1,p.z);g.rotation.y=Math.atan2(p.tx,p.tz);
-      const mud=new THREE.Mesh(CG,mm);mud.rotation.x=-PI/2;mud.scale.set(r+.7,p.L+.9,1);mud.receiveShadow=true;
-      const wat=new THREE.Mesh(CG,pm);wat.rotation.x=-PI/2;wat.scale.set(r,p.L,1);wat.position.y=.02;wat.receiveShadow=true;
-      g.add(mud,wat);world.add(g);
+      const o=(pr()-.5)*(W-6),r=2.6+pr()*1.6;addPud({x:PX[i]-TZ[i]*o,z:PZ[i]+TX[i]*o,tx:TX[i],tz:TZ[i],r,L:r*1.7});
     }
+    // trampa de barro de una Y: cuatro charcos alternados en la rama (o en la ruta principal, si es la más corta)
+    for(const o of SCUT)if(o.trap==='mud')for(const[t,l]of[[.3,-2.5],[.45,2.5],[.6,-2.5],[.75,2.5]]){
+      if(o.on==='main'){const i=((Math.round(o.a+((o.b-o.a)%N+N)%N*t))%N+N)%N;addPud({x:PX[i]-TZ[i]*l,z:PZ[i]+TX[i]*l,tx:TX[i],tz:TZ[i],r:3.4,L:5.8})}
+      else{const p=pathAt(o,o.len*t);addPud({x:p.x-p.tz*l,z:p.z+p.tx*l,tx:p.tx,tz:p.tz,r:3.4,L:5.8})}}
   }
   // atajos y bifurcaciones: camino, piedras y cartel
   if(SCUT.length){
