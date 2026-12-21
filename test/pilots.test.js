@@ -46,3 +46,12 @@ test('detalles: Rosita barro, Copito salto, Bambú y Coco pegados', () => {
   assert.equal(Pilots.PERK.bambu, 'pegado');
   assert.equal(Pilots.PERK.coco, 'pegado');
 });
+
+test('el súper turbo dura de 4,5 s (Turbo 1) a 6 s (Turbo 5)', () => {
+  assert.equal(Pilots.supT([3, 3, 3, 1, 3]), 4.5);
+  assert.equal(Pilots.supT([3, 3, 3, 3, 3]), 5.25);
+  assert.equal(Pilots.supT([3, 3, 3, 5, 3]), 6);
+  assert.equal(Pilots.supT(Pilots.STATS.beta), 6);
+  assert.equal(Pilots.supT([3, 3, 3, 9, 3]), 5.25);
+  assert.equal(Pilots.supT(undefined), 5.25);
+});

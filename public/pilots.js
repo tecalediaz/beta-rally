@@ -43,7 +43,9 @@ const Pilots = (() => {
     const turn = span(g, -.15, .15), boost = span(t, -.2, .25), heavy = span(w, .2, -.35);
     return { v: span(v, -.05, .05), a: span(a, -.18, .18), turn, grip: turn, ch: boost, bt: boost, mud: heavy, off: heavy, slow: heavy };
   };
-  return { STATS, PERK, LINE, NAMES, mult };
+  // súper turbo: dura de 4,5 s (Turbo 1) a 6 s (Turbo 5)
+  const supT = st => 4.5 + (lvl(Array.isArray(st) ? st[3] : 0) - 1) * .375;
+  return { STATS, PERK, LINE, NAMES, mult, supT };
 })();
 if (typeof module !== 'undefined') module.exports = Pilots; else window.Pilots = Pilots;
 })();
