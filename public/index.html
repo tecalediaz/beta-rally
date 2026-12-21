@@ -142,6 +142,19 @@ fieldset.field{border:0;margin:0;padding:0;min-width:0}
 .pilot b{display:block;font:400 17px/1.1 var(--fd)}
 .pilot small{display:block;color:var(--mut);font-size:13px;line-height:1.25;font-weight:700}
 .pilot.on{border-color:var(--sun);background:var(--sunbg)}
+/* ficha del piloto elegido: frase y cinco barras */
+/* queda fija arriba del panel mientras se recorre la lista */
+.pcard{position:sticky;top:0;z-index:2;margin:0 0 10px;padding:10px 14px;border-radius:16px;border:2px solid var(--sun);background:var(--sunbg);box-shadow:0 8px 14px -6px var(--bg)}
+.pcard::before{content:'';position:absolute;left:-18px;right:-18px;bottom:calc(100% + 2px);height:24px;background:#14111a}
+.pcard header{display:flex;align-items:baseline;gap:4px 10px;flex-wrap:wrap}
+.pcard header b{font:400 18px/1.1 var(--fd)}
+.pcard header span{color:var(--mut);font-size:13px;font-weight:700;line-height:1.3}
+.pcard ul{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:3px 16px;margin:6px 0 0;padding:0;list-style:none}
+.pcard li{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;font-weight:800;white-space:nowrap}
+.bar{display:flex;gap:3px;flex:none}
+.bar i{width:11px;height:9px;border-radius:3px;background:var(--bg3)}
+.bar i.on{background:var(--sun)}
+@media (max-height:500px){.pcard{padding:8px 12px}.pcard header b{font-size:16px}.pcard header span{font-size:12px}.pcard ul{grid-template-columns:repeat(auto-fill,minmax(116px,1fr));gap:2px 10px;margin-top:4px}.pcard li{font-size:12px;gap:4px}.bar{gap:2px}.bar i{width:8px;height:8px}}
 @media (min-height:700px) and (min-width:701px){.pilot{min-height:80px;padding:12px 14px}.pilot i{width:46px;height:46px;font-size:17px}.pilot b{font-size:18px}.pilot small{font-size:14px}}
 @media(hover:hover){.pilot:not(.on):hover,.trk:not(.on):hover,.mode:not(.on):hover{border-color:#5b5166}}
 .tracks{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}
@@ -386,6 +399,7 @@ dl.keys kbd{margin-right:2px}
       </div>
       <div class="sbody" id="sbody">
         <div class="tp" id="tpP" role="tabpanel" aria-labelledby="tabP">
+          <div class="pcard" id="pCard" aria-live="polite"></div>
           <div class="pilots" id="optChar" role="group" aria-label="Piloto"></div>
         </div>
         <div class="tp" id="tpT" role="tabpanel" aria-labelledby="tabT" hidden>
@@ -463,10 +477,10 @@ dl.keys kbd{margin-right:2px}
     <div class="box" role="dialog" aria-modal="true" aria-labelledby="helpT">
       <div class="bhead"><h2 id="helpT">Cómo se juega</h2><button class="ic" id="bHelpX" aria-label="Cerrar ayuda"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
       <div class="help">
-        <p>Elegí tu piloto entre trece animales y corré contra seis rivales, o contra hasta seis amigos desde sus celulares.</p>
+        <p>Elegí tu piloto entre trece animales (cada uno maneja distinto: mirá su ficha) y corré contra seis rivales, o contra hasta seis amigos desde sus celulares.</p>
         <section class="hs" id="hsTouch">
           <h3>En el celular</h3>
-          <ul><li>Las flechas de la izquierda doblan.</li><li>El botón rojo derrapa: mantenelo en la curva y soltalo para un turbo.</li><li>El botón marrón le tira barro al que va adelante tuyo y lo frena unos segundos. Tenés 3 por carrera y, después de cada uno, hay que esperar a que se cargue.</li><li>En las pistas de Navidad hay regalos en el camino: agarralos y te toca una sorpresa (turbo, barro o salto de trineo). Cada 90 segundos aparecen otros.</li><li>En Ajustes podés agrandar los botones para doblar y hacer que el auto acelere solo.</li></ul>
+          <ul><li>Las flechas de la izquierda doblan.</li><li>El botón rojo derrapa: mantenelo en la curva y soltalo para un turbo.</li><li>Súper turbo: tocá el botón rojo 8 veces seguidas y el auto vuela solo unos segundos. Lo tienen todos los pilotos; después hay que esperar a que se cargue.</li><li>El botón marrón le tira barro al que va adelante tuyo y lo frena unos segundos. Tenés 3 por carrera y, después de cada uno, hay que esperar a que se cargue.</li><li>En las pistas de Navidad hay regalos en el camino: agarralos y te toca una sorpresa (turbo, barro o salto de trineo). Cada 90 segundos aparecen otros.</li><li>En Ajustes podés agrandar los botones para doblar y hacer que el auto acelere solo.</li></ul>
         </section>
         <section class="hs" id="hsKeys">
           <h3>Con teclado</h3>
@@ -475,6 +489,7 @@ dl.keys kbd{margin-right:2px}
             <div><dt>Acelerar</dt><dd><kbd>↑</kbd> o <kbd>W</kbd></dd></div>
             <div><dt>Frenar</dt><dd><kbd>↓</kbd> o <kbd>S</kbd></dd></div>
             <div><dt>Derrapar</dt><dd><kbd>Espacio</kbd> y soltalo para el turbo</dd></div>
+            <div><dt>Súper turbo</dt><dd><kbd>Espacio</kbd> 8 veces seguidas</dd></div>
             <div><dt>Barro</dt><dd><kbd>E</kbd> le tira barro al de adelante (3 por carrera, con recarga)</dd></div>
             <div><dt>Cámara</dt><dd><kbd>C</kbd></dd></div>
             <div><dt>Volver a la pista</dt><dd><kbd>R</kbd></dd></div>
@@ -504,6 +519,7 @@ dl.keys kbd{margin-right:2px}
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="cup.js"></script>
+<script src="pilots.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -519,31 +535,31 @@ const NIE={sky:0xb9d6ee,fog:0xdde9f2,g1:'#eef3f7',g2:'#d8e3eb',r1:'#76808e',r2:'
 const NAV={...NIE,sky:0xc4cff0,fog:0xe2e6f4,bale:0x2f8a4a,xmas:1};
 const VOL={sky:0x8a6f73,fog:0xa3837a,g1:'#3e3634',g2:'#2f2927',r1:'#6e5c53',r2:'#574840',sh1:'#4d413b',sh2:'#3e3430',dust:0x7d6a60,mount:0x4b3b37,bale:0xd8b24e,deco:'volcan',grip:.97,lava:1};
 const TRACKS={
-  raices:{...BOS,name:'Raíces',seed:51,puddles:7,bank:1.8,ramps:[.33,.8],bumps:2,shortcuts:1,note:'Hondonada bajo un puente, horquillas, charcos y camino doble',
+  raices:{...BOS,name:'Raíces',seed:51,puddles:7,bank:1.8,ramps:[.33,.8],bumps:2,shortcuts:1,note:'Hondonada bajo un puente, horquillas y charcos',
     elev:[[1,-34,0],[1,-12,-8],[1,12,-8],[1,34,0]],
-    forks:[{a:2,b:5,bo:-16,side:-1,bulge:34,trap:'mud'}],
+    
     pts:[[-60,-60],[0,0],[45,45],[80,80],[120,90],[150,65],[150,30],[125,15],[95,10],[85,-10],[105,-35],[115,-65],[85,-80],[55,-60],[0,0],[-45,45],[-80,75],[-120,80],[-150,65],[-120,52],[-90,52],[-72,38],[-95,22],[-135,15],[-150,-15],[-135,-50],[-100,-75]]},
   cascada:{...BOS,name:'Cascada',seed:57,bank:2.8,ramps:[.2,.55,.85],bumps:1,shortcuts:1,note:'Puente alto, curvas muy peraltadas y una hondonada',
     elev:[[11,-46,0],[11,-14,9],[11,14,9],[11,46,0],[13,0,0],[13,14,-5],[13,30,-5],[13,44,0]],
     pts:[[-30,-30],[0,0],[40,40],[62,80],[40,120],[25,142],[0,108],[-25,142],[-40,120],[-62,80],[-40,40],[0,0],[40,-40],[62,-80],[40,-120],[0,-138],[-40,-120],[-62,-80],[-48,-52]]},
   lobo:{...BOS,name:'Lobo',seed:63,bank:2,ramps:[.12,.5],bumps:2,shortcuts:0,note:'Zigzag de horquillas y un camino doble con salto',
     whoops:[{p:3,o:6,n:3,per:9,A:1.5}],overpass:[{p:1,o:-20},{p:10,o:-14}],
-    forks:[{a:9,b:13,bo:-16,side:-1,bulge:28,trap:'mud'}],
+    
     pts:[[0,0],[100,0],[116,12],[100,24],[30,24],[14,36],[30,48],[100,48],[116,60],[100,72],[30,72],[14,84],[-20,95],[-55,75],[-62,40],[-45,8]]},
   duna:{...DES,name:'Duna',seed:69,rampH:3.2,rampL:12,ramps:[.15,.4,.62,.85],bumps:3,shortcuts:1,bank:1.4,note:'Saltos gigantes, dos arroyos y un camino doble',
     elev:[[2,8,0],[2,22,-5],[2,34,-5],[2,48,0],[9,6,0],[9,20,-5],[9,32,-5],[9,46,0]],
-    forks:[{a:4,b:7,side:-1,bulge:34,trap:'narrow'}],
+    par:{p:4,side:-1,trap:'ripio'},
     pts:[[0,0],[120,0],[172,30],[182,90],[140,128],[80,122],[40,150],[-20,162],[-80,142],[-112,90],[-102,40],[-60,8]]},
   canon:{...DES,name:'Cañón',seed:75,bank:2.4,ramps:[.75],bumps:1,shortcuts:1,note:'Un cañón profundo que pasa bajo el camino, horquillas',
     elev:[[1,10,0],[1,30,-8],[3,-10,-8],[3,14,0]],
     pts:[[-120,-20],[-40,0],[40,30],[100,70],[122,110],[92,142],[50,132],[38,92],[62,40],[102,0],[112,-40],[80,-62],[40,-48],[10,-70],[-60,-72],[-130,-60]]},
   espejismo:{...DES,name:'Espejismo',seed:81,bank:2.8,bankAt:[[3,1.5],[9,1.5]],rampH:2.8,ramps:[.12,.24],bumps:1,shortcuts:1,note:'Curvas peraltadas como una pileta, chicanas, hondonada y camino doble',
     elev:[[9,4,0],[9,16,-4.5],[9,26,-4.5],[9,38,0]],
-    forks:[{a:6,b:9,bo:-16,side:1,bulge:28,trap:'chicane'}],
+    par:{p:6,side:1,trap:'mixto'},
     pts:[[0,0],[140,0],[185,25],[188,75],[152,100],[118,84],[86,108],[20,112],[-32,96],[-58,60],[-48,20]]},
-  avenida:{...CIU,name:'Avenida',seed:87,ramps:[.45,.88],bumps:1,shortcuts:1,bank:1.3,note:'Avenidas, un paso bajo nivel y una avenida doble',
+  avenida:{...CIU,name:'Avenida',seed:87,ramps:[.45,.88],bumps:1,shortcuts:1,bank:1.3,note:'Avenidas y un paso bajo nivel',
     elev:[[3,28,0],[3,58,-8],[3,104,-8],[3,134,0]],
-    forks:[{a:1,b:2,side:1,bulge:28,trap:'whoops',on:'main'}],
+    
     overpass:[{p:5,o:-30}],
     pts:[[0,0],[160,0],[160,90],[80,90],[80,-70],[-60,-70],[-60,0]]},
   puerto:{...CIU,name:'Puerto',seed:93,bank:1.8,ramps:[.6],bumps:2,shortcuts:1,note:'Puente alto sobre el puerto, horquillas y badenes',
@@ -552,10 +568,10 @@ const TRACKS={
   rascacielos:{...CIU,name:'Rascacielos',seed:99,bank:1.5,ramps:[.3],bumps:1,shortcuts:1,note:'Autopista elevada entre edificios y un paso bajo nivel',
     elev:[[3,-6,0],[3,26,7],[6,-24,7],[6,12,0],[9,0,0],[9,14,-6],[9,34,-6],[9,48,0]],
     pts:[[0,0],[140,0],[172,28],[156,70],[100,82],[40,82],[40,-50],[-50,-50],[-80,-10],[-60,40],[-20,40],[-20,0]]},
-  centro:{...CIU,name:'Centro',seed:105,bank:1.2,ramps:[.3,.75],bumps:1,shortcuts:2,note:'Esquinas de noventa grados, saltos y una calle doble',
-    forks:[{a:5,b:6,side:1,bulge:28,trap:'whoops',on:'main'}],
+  centro:{...CIU,name:'Centro',seed:105,bank:1.2,ramps:[.3,.75],bumps:1,shortcuts:2,note:'Esquinas de noventa grados y saltos',
+    
     pts:[[0,0],[72,0],[72,48],[132,48],[132,-24],[192,-24],[192,96],[108,96],[108,144],[24,144],[24,84],[-48,84],[-48,24]]},
-  extremo:{name:'Extremo',sky:0xf3c08c,fog:0xf0c9a2,g1:'#7f9a48',g2:'#6c873b',r1:'#9b5f3a',r2:'#7a4528',sh1:'#7f6040',sh2:'#6b5034',dust:0xc08a5a,mount:0x8a5a48,bale:0xd8b24e,deco:'pino',grip:1,seed:31,bank:1.8,rampH:2.7,shortcuts:2,bumps:1,note:'Curvas cerradas y saltos sobre el río: quedate en el camino',
+  extremo:{par:{p:0,side:1,trap:'barro'},name:'Extremo',sky:0xf3c08c,fog:0xf0c9a2,g1:'#7f9a48',g2:'#6c873b',r1:'#9b5f3a',r2:'#7a4528',sh1:'#7f6040',sh2:'#6b5034',dust:0xc08a5a,mount:0x8a5a48,bale:0xd8b24e,deco:'pino',grip:1,seed:31,bank:1.8,rampH:2.7,shortcuts:2,bumps:1,note:'Curvas cerradas y saltos sobre el río: quedate en el camino',
     ramps:[{at:[40,0],h:4.2,L:13,w:15,river:1},{at:[88,95],h:4.2,L:13,w:15,river:1},{at:[48,185],h:4.6,L:14,w:15,river:1},.3,.75],
     pts:[[0,0],[110,0],[135,12],[135,35],[105,45],[60,45],[40,60],[45,85],[75,95],[150,95],[175,115],[165,145],[120,150],[100,175],[60,185],[-40,185],[-70,165],[-60,140],[-20,130],[-15,105],[-50,90],[-95,95],[-115,70],[-100,40],[-60,25],[-40,5]]},
   vertigo:{name:'Vértigo',sky:0x9ccff0,fog:0xc8e2ee,g1:'#6d9b4c',g2:'#5b8740',r1:'#a2683d',r2:'#80502c',sh1:'#776444',sh2:'#635337',dust:0xb98d60,mount:0x6b7a8f,bale:0xd8b24e,deco:'pino',grip:1,seed:41,bank:1.6,rampH:2.7,ramps:[.15,.6],bumps:1,shortcuts:1,note:'Horquillas, badenes, un puente, saltos gigantes y un atajo',
@@ -563,19 +579,19 @@ const TRACKS={
     whoops:[{p:37,o:-8,n:3,per:9,A:1.4}],
     overpass:[{p:13,o:4}],
     pts:[[-70,-70],[-35,-35],[0,0],[35,35],[62,62],[88,82],[110,86],[123,80],[124,66],[110,60],[88,58],[76,44],[84,30],[104,26],[128,20],[142,10],[142,-6],[128,-12],[104,-14],[90,-28],[100,-44],[112,-58],[104,-76],[82,-80],[60,-60],[30,-30],[0,0],[-30,30],[-62,62],[-88,82],[-110,86],[-124,78],[-124,62],[-110,56],[-96,46],[-110,32],[-132,22],[-134,0],[-134,-20],[-134,-40],[-134,-70],[-128,-90],[-112,-98],[-96,-92],[-84,-80]]},
-  serpiente:{...DES,name:'Serpiente',seed:111,bank:1.6,rampH:3,ramps:[.04,.5,.86],bumps:0,shortcuts:0,note:'Horquillas cerradas en zigzag, cornisas sin baranda y caminos escondidos',whoops:[{p:13,o:6,n:1,per:20,A:3.3},{p:36,o:-2,n:1,per:20,A:3.4}],bankAt:[[28,-1.8]],elev:[[38,0,0],[40,-4,7],[44,2,7],[45,4,0],[46,8,0],[47,0,6],[49,4,6],[50,6,0]],cliff:[[40,-2,44,0],[47,2,49,2]],forks:[{a:23,ao:20,b:30,bo:4,via:[[128,-35]],kind:'cut',w:9,hide:1,ramp:.45},{a:33,b:37,side:1,bulge:28,hide:1,trap:'narrow'}],
+  serpiente:{...DES,name:'Serpiente',seed:111,bank:1.6,rampH:3,ramps:[.04,.5,.86],bumps:0,shortcuts:0,note:'Horquillas cerradas en zigzag, cornisas sin baranda y caminos escondidos',whoops:[{p:13,o:6,n:1,per:20,A:3.3},{p:36,o:-2,n:1,per:20,A:3.4}],bankAt:[[28,-1.8]],elev:[[38,0,0],[40,-4,7],[44,2,7],[45,4,0],[46,8,0],[47,0,6],[49,4,6],[50,6,0]],cliff:[[40,-2,44,0],[47,2,49,2]],forks:[{a:23,ao:20,b:30,bo:4,via:[[128,-35]],kind:'cut',w:9,hide:1,ramp:.45}],par:{p:33,side:1,trap:'ripio'},
     pts:[[-60,-165],[0,-165],[60,-165],[110,-165],[140,-165],[156,-162],[163,-154],[156,-146],[140,-143],[75,-143],[59,-140],[52,-132],[59,-124],[75,-121],[140,-121],[156,-118],[163,-110],[156,-102],[140,-99],[75,-99],[59,-96],[52,-88],[59,-80],[75,-77],[130,-77],[155,-68],[168,-45],[170,-15],[160,15],[140,35],[118,42],[95,50],[85,70],[95,92],[80,112],[50,118],[10,115],[-20,130],[-40,155],[-80,165],[-120,160],[-150,140],[-162,110],[-145,85],[-115,80],[-100,60],[-118,38],[-150,30],[-165,5],[-155,-25],[-125,-35],[-105,-55],[-120,-80],[-150,-95],[-160,-125],[-140,-155],[-105,-165]]},
-  volcan:{...VOL,name:'Volcán',seed:117,bank:1.8,rampH:2.8,bumps:0,shortcuts:0,note:'Saltos sobre ríos de lava, cornisas, un lago de lava y caminos escondidos',lakes:[[0,0,42]],ramps:[{at:[-97,-87],h:3.6,L:12,w:15,river:1},{at:[65,-59],h:3.6,L:12,w:15,river:1}],elev:[[9,-6,0],[10,-4,7],[12,4,7],[13,6,0]],cliff:[[10,-2,12,2]],whoops:[{p:25,o:-4,n:1,per:20,A:3.5},{p:41,o:-6,n:1,per:20,A:3.2}],bankAt:[[27,-1.8]],forks:[{a:33,ao:-4,b:37,bo:4,via:[[0,150]],kind:'cut',hide:1,w:12}],
+  volcan:{...VOL,par:{p:0,side:1,trap:'ripio'},name:'Volcán',seed:117,bank:1.8,rampH:2.8,bumps:0,shortcuts:0,note:'Saltos sobre ríos de lava, cornisas, un lago de lava y caminos escondidos',lakes:[[0,0,42]],ramps:[{at:[-97,-87],h:3.6,L:12,w:15,river:1},{at:[65,-59],h:3.6,L:12,w:15,river:1}],elev:[[9,-6,0],[10,-4,7],[12,4,7],[13,6,0]],cliff:[[10,-2,12,2]],whoops:[{p:25,o:-4,n:1,per:20,A:3.5},{p:41,o:-6,n:1,per:20,A:3.2}],bankAt:[[27,-1.8]],forks:[{a:33,ao:-4,b:37,bo:4,via:[[0,150]],kind:'cut',hide:1,w:12}],
     pts:[[-76,-25],[-120,-39],[-153,-53],[-154,-89],[-125,-108],[-94,-84],[-53,-49],[-33,-57],[-14,-79],[-22,-124],[-22,-138],[0,-156],[22,-138],[22,-124],[14,-79],[33,-57],[59,-54],[94,-84],[128,-112],[158,-91],[157,-54],[120,-39],[76,-25],[66,0],[75,27],[118,43],[134,52],[139,80],[112,91],[97,81],[61,51],[33,57],[17,78],[26,123],[31,161],[0,180],[-31,161],[-26,123],[-17,78],[-33,57],[-61,51],[-97,81],[-107,87],[-133,77],[-129,49],[-118,43],[-75,27],[-66,0]]},
   glaciar:{...NIE,name:'Glaciar',seed:123,bank:2,puddles:10,rampH:2.8,ramps:[.3,.72],bumps:0,shortcuts:0,note:'Hielo, lomas que esconden la curva, peralte al revés, cornisas y un puente alto',whoops:[{p:0,o:30,n:2,per:22,A:2.6},{p:1,o:72,n:1,per:20,A:3.4},{p:6,o:6,n:1,per:18,A:3}],bankAt:[[11,-1.7],[28,-1.6]],elev:[[17,-100,0],[17,-48,9],[17,48,9],[17,100,0],[21,0,0],[22,-6,6],[25,8,6],[26,-4,0]],cliff:[[22,-4,25,8]],forks:[{a:12,ao:-2,b:16,bo:10,via:[[140,-72],[118,-90]],kind:'cut',hide:1,w:12}],
     pts:[[-90,-90],[0,0],[90,90],[120,125],[160,118],[175,85],[160,55],[110,48],[92,28],[108,10],[160,5],[176,-25],[160,-55],[165,-95],[140,-128],[110,-118],[90,-90],[0,0],[-90,90],[-125,130],[-165,120],[-175,80],[-150,60],[-160,30],[-175,0],[-160,-25],[-110,-30],[-95,-50],[-110,-70],[-160,-75],[-175,-105],[-150,-132],[-112,-122]]},
-  laberinto:{...CIU,name:'Laberinto',seed:129,bank:1.2,ramps:[.22,.62],bumps:1,shortcuts:0,note:'Un laberinto de esquinas, lomas de ciudad y callejones escondidos',whoops:[{p:33,o:10,n:3,per:24,A:3.2},{p:36,o:20,n:2,per:22,A:3}],bankAt:[[35,-2]],overpass:[{p:37,o:10},{p:1,o:0}],forks:[{a:1,ao:20,b:5,bo:44,via:[[40,-118],[40,-106]],kind:'cut',w:8.5,hide:1},{a:9,ao:88,b:13,bo:38,via:[[70,-50],[70,-14]],kind:'cut',w:8.5,hide:1},{a:2,ao:24,b:6,side:-1,bulge:28,hide:1,trap:'whoops',on:'main'}],
+  laberinto:{...CIU,name:'Laberinto',seed:129,bank:1.2,ramps:[.22,.62],bumps:1,shortcuts:0,note:'Un laberinto de esquinas, lomas de ciudad y callejones escondidos',whoops:[{p:33,o:10,n:3,per:24,A:3.2},{p:36,o:20,n:2,per:22,A:3}],bankAt:[[35,-2]],overpass:[{p:37,o:10},{p:1,o:0}],forks:[{a:1,ao:20,b:5,bo:44,via:[[40,-118],[40,-106]],kind:'cut',w:8.5,hide:1},{a:9,ao:88,b:13,bo:38,via:[[70,-50],[70,-14]],kind:'cut',w:8.5,hide:1}],par:{p:2,side:-1,trap:'barro'},
     pts:[[-70,-128],[0,-128],[70,-128],[80,-118],[80,-105],[71,-96],[-38,-96],[-48,-86],[-48,-74],[-38,-64],[103,-64],[112,-55],[112,-10],[102,0],[56,0],[48,-8],[48,-22],[38,-32],[-71,-32],[-80,-23],[-80,22],[-70,32],[6,32],[16,42],[16,88],[24,96],[70,96],[80,86],[80,57],[89,48],[118,48],[128,58],[128,120],[120,128],[0,128],[-120,128],[-128,120],[-128,0],[-128,-116],[-116,-128]]},
-  rusa:{...BOS,name:'Montaña rusa',seed:135,bank:2.6,rampH:3,ramps:[{at:[40,-160],h:4,L:13,w:15,river:1},{at:[60,-18],h:4,L:13,w:15,river:1},.5],bumps:0,shortcuts:0,note:'Subidas y bajadas, un puente con caídas, saltos sobre el río y curvas muy peraltadas',whoops:[{p:10,o:4,n:1,per:20,A:3.2},{p:21,o:-24,n:1,per:20,A:3}],bankAt:[[3,1.6],[16,1.6],[22,-1.6]],elev:[[18,10,0],[19,-28,10],[19,18,10],[19,38,3],[19,56,8],[20,-14,0]],forks:[{a:12,ao:8,b:16,side:-1,bulge:28,hide:1,trap:'mud'}],
+  rusa:{...BOS,name:'Montaña rusa',seed:135,bank:2.6,rampH:3,ramps:[{at:[40,-160],h:4,L:13,w:15,river:1},{at:[60,-18],h:4,L:13,w:15,river:1},.5],bumps:0,shortcuts:0,note:'Subidas y bajadas, un puente con caídas, saltos sobre el río y curvas muy peraltadas',whoops:[{p:10,o:4,n:1,per:20,A:3.2},{p:21,o:-24,n:1,per:20,A:3}],bankAt:[[3,1.6],[16,1.6],[22,-1.6]],elev:[[18,10,0],[19,-28,10],[19,18,10],[19,38,3],[19,56,8],[20,-14,0]],par:{p:12,side:-1,trap:'barro'},
     pts:[[-20,-160],[60,-160],[120,-150],[160,-110],[140,-80],[170,-50],[140,-20],[90,-35],[5,38],[-80,110],[-95,150],[-50,175],[-10,150],[30,175],[90,170],[150,176],[176,135],[142,106],[110,80],[5,10],[-100,-60],[-150,-80],[-165,-125],[-120,-165],[-60,-168]]},
-  arbolito:{...NAV,name:'Arbolito',seed:141,bank:1.8,puddles:8,rampH:3,bumps:0,shortcuts:0,note:'Un árbol de Navidad gigante: curvas cerradas en cada rama, hielo, saltos sobre el río y una estrella en la punta',ramps:[{at:[157,-151],h:3.6,L:12,w:15},{at:[-157,-151],h:3.6,L:12,w:15},{at:[126,-59],h:3.4,L:12,w:15},{at:[-73,73],h:4,L:13,w:15,river:1}],whoops:[{p:9,o:0,n:1,per:20,A:3.3},{p:57,o:0,n:1,per:20,A:3.2},{p:25,o:0,n:2,per:20,A:2.6}],bankAt:[[19,-1.7],[59,1.6],[45,-1.6]],star:[0,179],
+  arbolito:{...NAV,par:{p:0,side:1,trap:'barro'},name:'Arbolito',seed:141,bank:1.8,puddles:8,rampH:3,bumps:0,shortcuts:0,note:'Un árbol de Navidad gigante: curvas cerradas en cada rama, hielo, saltos sobre el río y una estrella en la punta',ramps:[{at:[157,-151],h:3.6,L:12,w:15},{at:[-157,-151],h:3.6,L:12,w:15},{at:[126,-59],h:3.4,L:12,w:15},{at:[-73,73],h:4,L:13,w:15,river:1}],whoops:[{p:9,o:0,n:1,per:20,A:3.3},{p:57,o:0,n:1,per:20,A:3.2},{p:25,o:0,n:2,per:20,A:2.6}],bankAt:[[19,-1.7],[59,1.6],[45,-1.6]],star:[0,179],
     pts:[[0,-259],[23,-259],[32,-255],[36,-246],[36,-209],[40,-200],[49,-196],[94,-196],[139,-196],[184,-196],[195,-191],[198,-179],[191,-169],[154,-148],[117,-128],[111,-119],[114,-109],[123,-105],[153,-105],[163,-101],[166,-90],[160,-81],[125,-57],[89,-33],[84,-25],[87,-15],[96,-11],[120,-11],[131,-4],[129,9],[100,42],[71,74],[42,107],[13,139],[5,144],[-5,144],[-13,139],[-42,107],[-71,74],[-100,42],[-129,9],[-131,-4],[-120,-11],[-96,-11],[-87,-15],[-84,-25],[-89,-33],[-125,-57],[-160,-81],[-166,-90],[-163,-101],[-153,-105],[-123,-105],[-114,-109],[-111,-119],[-117,-128],[-154,-148],[-191,-169],[-198,-179],[-195,-191],[-184,-196],[-139,-196],[-94,-196],[-49,-196],[-40,-200],[-36,-209],[-36,-246],[-32,-255],[-23,-259]]},
-  estrella:{...NAV,name:'Estrella',seed:147,bank:1.8,puddles:8,rampH:3,bumps:0,shortcuts:0,note:'Una estrella de cinco puntas: curvas muy cerradas en cada punta, hielo, saltos sobre el río y un atajo escondido',sky:0xb9c4ea,ramps:[{at:[129,79],h:4,L:13,w:15,river:1},{at:[115,-98],h:3.6,L:12,w:15},{at:[-58,-140],h:4,L:13,w:15,river:1},{at:[-151,12],h:3.6,L:12,w:15}],whoops:[{p:2,o:0,n:1,per:20,A:3.3},{p:7,o:0,n:1,per:20,A:3.1},{p:31,o:0,n:1,per:20,A:3.1},{p:55,o:0,n:1,per:20,A:3.1},{p:26,o:0,n:2,per:18,A:2.4}],bankAt:[[15,-1.7],[39,-1.7],[3,1.6],[28,1.6],[52,1.6]],forks:[{a:21,ao:10,b:33,bo:-10,via:[[50,-68]],kind:'cut',w:10,hide:1}],
+  estrella:{...NAV,par:{p:0,side:1,trap:'mixto'},name:'Estrella',seed:147,bank:1.8,puddles:8,rampH:3,bumps:0,shortcuts:0,note:'Una estrella de cinco puntas: curvas muy cerradas en cada punta, hielo, saltos sobre el río y un atajo escondido',sky:0xb9c4ea,ramps:[{at:[129,79],h:4,L:13,w:15,river:1},{at:[115,-98],h:3.6,L:12,w:15},{at:[-58,-140],h:4,L:13,w:15,river:1},{at:[-151,12],h:3.6,L:12,w:15}],whoops:[{p:2,o:0,n:1,per:20,A:3.3},{p:7,o:0,n:1,per:20,A:3.1},{p:31,o:0,n:1,per:20,A:3.1},{p:55,o:0,n:1,per:20,A:3.1},{p:26,o:0,n:2,per:18,A:2.4}],bankAt:[[15,-1.7],[39,-1.7],[3,1.6],[28,1.6],[52,1.6]],forks:[{a:21,ao:10,b:33,bo:-10,via:[[50,-68]],kind:'cut',w:10,hide:1}],
     pts:[[-30,160],[-21,182],[-12,205],[-5,212],[5,212],[12,205],[26,170],[40,135],[54,100],[60,92],[68,85],[78,83],[116,80],[154,78],[191,75],[200,71],[203,61],[199,52],[170,28],[141,4],[112,-21],[106,-29],[103,-39],[103,-49],[112,-86],[121,-122],[130,-159],[129,-169],[121,-175],[111,-173],[79,-153],[47,-133],[15,-113],[5,-109],[-5,-109],[-15,-113],[-47,-133],[-79,-153],[-111,-173],[-121,-175],[-129,-169],[-130,-159],[-121,-122],[-112,-86],[-103,-49],[-103,-39],[-106,-29],[-112,-21],[-141,4],[-170,28],[-199,52],[-203,61],[-200,71],[-191,75],[-153,78],[-116,80],[-78,83],[-68,85],[-60,91],[-54,100],[-42,130]]}
 };
 const DIFFS=[
@@ -590,23 +606,23 @@ const PLOMO={name:'Plomo',kind:'gato',breed:'gris',color:0x14a39a,stripe:0xfffff
 const FEM=['perra','gata','chancha','coneja','osa','zorra'],fem=d=>FEM.includes(d.kind);
 const spOf=d=>d.sp||(d.kind.startsWith('gat')?'cat':'dog'),cap=t=>t[0].toUpperCase()+t.slice(1);
 const RIVALS=[
-  {name:'Toby',kind:'perro',breed:'labrador',color:0x2f7de1,stripe:0xffffff,fur:0xe2b86d,ear:0xc4954c,snout:1.25,num:2,vmax:35.5},
-  {name:'Michi',kind:'gato',breed:'naranja',color:0xff8a1f,stripe:0x2b2b2b,fur:0xf0953a,muzzle:0xfff1dc,num:5,vmax:34.6},
-  {name:'Rocco',kind:'perro',breed:'dálmata',color:0x24a35a,stripe:0xffd23f,fur:0xf7f4ee,ear:0x222222,snout:1.2,spots:true,num:3,vmax:34},
-  {name:'Sombra',kind:'gato',breed:'negro',color:0x7b4fd6,stripe:0xffd23f,fur:0x2b2830,muzzle:0x45404c,num:6,vmax:36.2},
-  {name:'Luna',kind:'perra',breed:'caniche',color:0xef5fa7,stripe:0xffffff,fur:0xf3ece3,ear:0xf3ece3,snout:1.1,poodle:true,num:4,vmax:33.2},
-  {name:'Nala',kind:'gata',breed:'siamesa',color:0xf2c230,stripe:0x1f1f1f,fur:0xf1e4cf,muzzle:0x5b3d2b,mask:0x5b3d2b,num:7,vmax:35}
+  {name:'Toby',kind:'perro',breed:'labrador',color:0x2f7de1,stripe:0xffffff,fur:0xe2b86d,ear:0xc4954c,snout:1.25,num:2},
+  {name:'Michi',kind:'gato',breed:'naranja',color:0xff8a1f,stripe:0x2b2b2b,fur:0xf0953a,muzzle:0xfff1dc,num:5},
+  {name:'Rocco',kind:'perro',breed:'dálmata',color:0x24a35a,stripe:0xffd23f,fur:0xf7f4ee,ear:0x222222,snout:1.2,spots:true,num:3},
+  {name:'Sombra',kind:'gato',breed:'negro',color:0x7b4fd6,stripe:0xffd23f,fur:0x2b2830,muzzle:0x45404c,num:6},
+  {name:'Dulce',kind:'perra',breed:'caniche',color:0xef5fa7,stripe:0xffffff,fur:0xf3ece3,ear:0xf3ece3,snout:1.1,poodle:true,num:4},
+  {name:'Nala',kind:'gata',breed:'siamesa',color:0xf2c230,stripe:0x1f1f1f,fur:0xf1e4cf,muzzle:0x5b3d2b,mask:0x5b3d2b,num:7}
 ];
 // más animales para elegir (y para reemplazar a un rival si elegís uno de ellos)
 const EXTRA=[
-  {name:'Copito',kind:'conejo',breed:'blanco',sp:'rabbit',color:0x3fb6e8,stripe:0xffffff,fur:0xf4f1ec,muzzle:0xffffff,inner:0xffb3c6,num:8,vmax:34.6},
-  {name:'Rayo',kind:'zorro',breed:'colorado',sp:'fox',color:0x2e3a8c,stripe:0xff8a1f,fur:0xe0702a,muzzle:0xfff4e6,tip:0x2a1d16,num:10,vmax:35},
-  {name:'Bambú',kind:'panda',breed:'gigante',sp:'bear',panda:true,color:0x2b2b33,stripe:0x8fd14f,fur:0xf5f5f2,ear:0x1d1d1f,arm:0x1d1d1f,muzzle:0xffffff,num:11,vmax:34},
-  {name:'Coco',kind:'oso',breed:'pardo',sp:'bear',color:0x8e2f3c,stripe:0xffd23f,fur:0x8a5a34,ear:0x6e4526,muzzle:0xd9b48a,num:12,vmax:35.5},
-  {name:'Rosita',kind:'chancha',breed:'rosada',sp:'pig',color:0xa4d65e,stripe:0xffffff,fur:0xf4a6b6,ear:0xe57f96,nose:0xe07c95,num:13,vmax:33.2}
+  {name:'Copito',kind:'conejo',breed:'blanco',sp:'rabbit',color:0x3fb6e8,stripe:0xffffff,fur:0xf4f1ec,muzzle:0xffffff,inner:0xffb3c6,num:8},
+  {name:'Rayo',kind:'zorro',breed:'colorado',sp:'fox',color:0x2e3a8c,stripe:0xff8a1f,fur:0xe0702a,muzzle:0xfff4e6,tip:0x2a1d16,num:10},
+  {name:'Bambú',kind:'panda',breed:'gigante',sp:'bear',panda:true,color:0x2b2b33,stripe:0x8fd14f,fur:0xf5f5f2,ear:0x1d1d1f,arm:0x1d1d1f,muzzle:0xffffff,num:11},
+  {name:'Coco',kind:'oso',breed:'pardo',sp:'bear',color:0x8e2f3c,stripe:0xffd23f,fur:0x8a5a34,ear:0x6e4526,muzzle:0xd9b48a,num:12},
+  {name:'Rosita',kind:'chancha',breed:'rosada',sp:'pig',color:0xa4d65e,stripe:0xffffff,fur:0xf4a6b6,ear:0xe57f96,nose:0xe07c95,num:13}
 ];
 const CHARS={};
-[BETA,PLOMO,...RIVALS,...EXTRA].forEach(d=>{d.id=d.name.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();if(!d.short)d.short=cap(d.kind)+' '+d.breed;if(!d.desc)d.desc=d.short+', '+(fem(d)?'pilota':'piloto')+' de rally';CHARS[d.id]=d});
+[BETA,PLOMO,...RIVALS,...EXTRA].forEach(d=>{d.id=d.name.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();d.st=Pilots.STATS[d.id]||[3,3,3,3,3];d.m=Pilots.mult(d.st);d.perk=Pilots.PERK[d.id]||'';if(!d.short)d.short=cap(d.kind)+' '+d.breed;if(!d.desc)d.desc=d.short+', '+(fem(d)?'pilota':'piloto')+' de rally';CHARS[d.id]=d});
 
 const hex=c=>'#'+c.toString(16).padStart(6,'0');
 $('optTrack').innerHTML=Object.keys(TRACKS).map(k=>`<button class="trk" data-v="${k}" aria-pressed="false"><canvas width="150" height="100" aria-hidden="true"></canvas>${TRACKS[k].name}</button>`).join('');
@@ -737,7 +753,7 @@ function makeCar(d){
 
 /* ---------- pista ---------- */
 let XM={lights:[],stars:[],snow:null},GIFTS=[],giftC=-1;
-let world=null,cur,N=0,seg=1,PX,PZ,TX,TZ,TURN,H=new Float32Array(1),SPAN=new Uint8Array(1),HAS_H=false,BK=new Float32Array(1),WALL=new Uint8Array(1),busy=new Uint8Array(1),OBST=[],RAMPS=[],PUD=[],RIV=[],SCUT=[],miniBase=null,mapT={},NORAIL=new Uint8Array(1),CAMB=new Uint8Array(1),LAKE=[];
+let world=null,cur,N=0,seg=1,PX,PZ,TX,TZ,TURN,H=new Float32Array(1),SPAN=new Uint8Array(1),HAS_H=false,BK=new Float32Array(1),WALL=new Uint8Array(1),busy=new Uint8Array(1),OBST=[],RAMPS=[],PUD=[],RIV=[],SCUT=[],miniBase=null,mapT={},NORAIL=new Uint8Array(1),CAMB=new Uint8Array(1),LAKE=[],PAR=null,MAPX=[],MAPZ=[],GRAV=[],parSeed=0,PARMEMO={};
 const EB=W/2+3,BR=4.5,BMAX=.09;
 // peralte: el borde exterior de la curva sube, el interior queda a ras del suelo
 function lift(j,la){const b=BK[j];if(!b)return 0;return Math.max(0,Math.min(2*EB,la*(b>0?1:-1)+EB))*Math.abs(b)}
@@ -748,6 +764,8 @@ function slopeY(j,la){const al=Math.abs(la);if(al<=EB)return BK[j];if(WALL[j]||a
 function mkPath(a,b,list,kind,w){const xs=list.map(p=>p.x),zs=list.map(p=>p.z),cl=[0];for(let q=1;q<xs.length;q++)cl.push(cl[q-1]+Math.hypot(xs[q]-xs[q-1],zs[q]-zs[q-1]));const m=w+14;return{a,b,kind,w,xs,zs,cl,n:xs.length,len:cl[cl.length-1],bb:[Math.min(...xs)-m,Math.max(...xs)+m,Math.min(...zs)-m,Math.max(...zs)+m]}}
 function pathNear(o,x,z){if(x<o.bb[0]||x>o.bb[1]||z<o.bb[2]||z>o.bb[3])return[1e9,0];let best=1e18,bt=0;for(let q=0;q<o.n-1;q++){const ax=o.xs[q],az=o.zs[q],dx=o.xs[q+1]-ax,dz=o.zs[q+1]-az,L2=dx*dx+dz*dz||1;let t=((x-ax)*dx+(z-az)*dz)/L2;t=t<0?0:t>1?1:t;const ex=x-ax-dx*t,ez=z-az-dz*t,d=ex*ex+ez*ez;if(d<best){best=d;bt=o.cl[q]+(o.cl[q+1]-o.cl[q])*t}}return[Math.sqrt(best),bt]}
 function pathAt(o,d){d=Math.max(0,Math.min(o.len,d));let q=0;while(q<o.n-2&&o.cl[q+1]<d)q++;const L=o.cl[q+1]-o.cl[q]||1,t=(d-o.cl[q])/L,dx=(o.xs[q+1]-o.xs[q])/L,dz=(o.zs[q+1]-o.zs[q])/L;return{x:o.xs[q]+dx*L*t,z:o.zs[q]+dz*L*t,tx:dx,tz:dz}}
+// caminos paralelos: cuánto se separan a lo largo del tramo (0 en las puntas, 1 en el medio)
+function parE(t){const u=Math.max(0,Math.min(1,Math.min(t,1-t)/.18));return u*u*(3-2*u)}
 function minDist(x,z){let b=1e9;for(let i=0;i<N;i+=2){const dx=PX[i]-x,dz=PZ[i]-z,d=dx*dx+dz*dz;if(d<b)b=d}return Math.sqrt(b)}
 function inst(geo,mat,list,cast=true){
   if(!list.length)return;const im=new THREE.InstancedMesh(geo,mat,list.length),o=new THREE.Object3D();
@@ -768,9 +786,9 @@ function buildTrack(key){
   const sp=curve.getSpacedPoints(N);
   PX=new Float32Array(N);PZ=new Float32Array(N);TX=new Float32Array(N);TZ=new Float32Array(N);TURN=new Float32Array(N);
   for(let i=0;i<N;i++){PX[i]=sp[i].x;PZ[i]=sp[i].z}
-  const A=new Float32Array(N);
+  const A=new Float32Array(N),tang=()=>{
   for(let i=0;i<N;i++){const a=(i+1)%N,b=(i-1+N)%N;let tx=PX[a]-PX[b],tz=PZ[a]-PZ[b];const l=Math.hypot(tx,tz)||1;TX[i]=tx/l;TZ[i]=tz/l;A[i]=Math.atan2(TX[i],TZ[i])}
-  for(let i=0;i<N;i++){let d=A[(i+10)%N]-A[i];d=Math.atan2(Math.sin(d),Math.cos(d));TURN[i]=d}
+  for(let i=0;i<N;i++){let d=A[(i+10)%N]-A[i];d=Math.atan2(Math.sin(d),Math.cos(d));TURN[i]=d}};tang();
   const ip=[0];{let from=0;for(let k=1;k<cur.pts.length;k++){const p=cur.pts[k];let b=1e18,bi=from;for(let q=0;q<N/3;q++){const i=(from+q)%N,dx=PX[i]-p[0]*SC,dz=PZ[i]-p[1]*SC,d=dx*dx+dz*dz;if(d<b){b=d;bi=i}}ip.push(bi);from=bi}}
   // peralte en las curvas: algunas pistas lo tienen mucho más fuerte (bank) y algunas curvas puntuales más todavía (bankAt)
   {const bf=cur.bank||1,raw=new Float32Array(N);for(let i=0;i<N;i++){const t=TURN[(i-5+N)%N];raw[i]=Math.sign(t)*Math.min(BMAX*bf,Math.max(0,Math.abs(t)-.18)*.3*bf)}
@@ -785,26 +803,44 @@ function buildTrack(key){
     for(let q=1;q<keys.length;q++){const a=keys[q-1],b=keys[q];for(let i=a.s;i<=b.s;i++){const t=(i-a.s)/Math.max(1,b.s-a.s);H[(i%N+N)%N]=b.t==='j'?(i<b.s?a.h:b.h):b.t==='l'?a.h+(b.h-a.h)*t:a.h+(b.h-a.h)*(1-Math.cos(PI*t))/2}}
   }
   for(let i=0;i<N;i++)WALL[i]=H[i]>.05?1:0;
+  // caminos paralelos: en un tramo de 260 a 460 m la ruta principal se corre 15 m (o 13) a un costado y la rama otro tanto al otro,
+  // así ninguna sigue derecho; las dos son iguales y se juntan suave en las puntas. El minimapa dibuja el eje del medio.
+  PAR=null;MAPX=PX.slice();MAPZ=PZ.slice();
+  if(cur.par){const c=cur.par,OX=PX.slice(),OZ=PZ.slice(),OTX=TX.slice(),OTZ=TZ.slice(),lakes=(cur.lakes||[]).map(([x,z,r])=>[x*SC,z*SC,r*SC]);
+    const fixW=[...(cur.whoops||[]),...(cur.overpass||[])].map(w=>ip[w.p]+(w.o||0)),fixR=(cur.ramps||[]).filter(f=>f.at).map(f=>[f.at[0]*SC,f.at[1]*SC]);
+    // los atajos escondidos se arman después: el tramo no puede pisar ni sus puntas ni sus puntos intermedios
+    const cutM=new Uint8Array(N),viaP=[];for(const f of cur.forks||[]){const a=ip[f.a]+(f.ao||0),b=ip[f.b]+(f.bo||0);for(let k=a-20;k<=(b<a?b+N:b)+20;k++)cutM[(k%N+N)%N]=1;for(const p of f.via)viaP.push([p[0]*SC,p[1]*SC])}
+    const clash=(x,z,k)=>{for(let j=0;j<N;j+=2){let d=Math.abs(j-k);d=Math.min(d,N-d);if(d<70)continue;const dx=OX[j]-x,dz=OZ[j]-z;if(dx*dx+dz*dz<(W+8)**2)return true}return lakes.some(([lx,lz,lr])=>Math.hypot(x-lx,z-lz)<lr+W)||viaP.some(([vx,vz])=>Math.hypot(x-vx,z-vz)<W+14)};
+    let L=0,lim=0,minR=0,hf=15;const fit=(i,sd)=>{let tw=0;for(const w of fixW){const d=((w-i)%N+N)%N;if(d<L+30||d>N-40)return false}
+      for(let q=0;q<=L;q+=3){const k=(i+q)%N;if(k<45||k>N-45||Math.abs(H[k])>.05||cutM[k])return false;if(fixR.some(([rx,rz])=>Math.hypot(OX[k]-rx,OZ[k]-rz)<90))return false;
+        const e=parE(q/L),k3=(k+3)%N;tw+=e*Math.atan2(OTX[k]*OTZ[k3]-OTZ[k]*OTX[k3],OTX[k]*OTX[k3]+OTZ[k]*OTZ[k3]);if(Math.abs(tw)>lim+1.2)return false;if(e<.05)continue;
+        // la rama de adentro de una curva queda hf·e m más cerrada: su radio tiene que seguir siendo de minR m o más
+        if(Math.abs(TURN[k])>10*seg/(minR+hf*e))return false;
+        for(const o of[-sd*hf*e,sd*hf*e])if(clash(OX[k]-OTZ[k]*o,OZ[k]+OTX[k]*o,k))return false}return Math.abs(tw)<=lim};
+    // si no entra un tramo de 460 m, se prueba más corto (mínimo 260 m); las dos ramas tienen que medir casi lo mismo
+    // (giro total ponderado de hasta .3 rad: unos 9 m de diferencia), y si no hay, se acepta hasta .5 rad; primero se buscan
+    // curvas suaves (radio de adentro de 25 m o más) y, si no hay, se aceptan más cerradas; si tampoco, las ramas van un poco más juntas
+    let a0=-1,sd=c.side||1;const i0=ip[c.p],mm=PARMEMO[key];
+    if(mm)({a0,L,hf,sd}=mm);else for(const h of[15,13])for(const mr of[25,12])for(const lm of[.3,.5])for(const len of[460,400,340,300,260]){if(a0>=0)break;L=Math.round(len/seg);lim=lm;minR=mr;hf=h;for(let d=0;d<N>>1&&a0<0;d+=4)for(const s of[sd,-sd]){for(const i of d?[(i0+d)%N,(i0-d+N)%N]:[i0])if(fit(i,s)){a0=i;sd=s;break}if(a0>=0)break}}
+    if(!mm)PARMEMO[key]={a0,L,hf,sd};
+    if(a0>=0){for(let q=0;q<=L;q++){const k=(a0+q)%N,o=-sd*hf*parE(q/L);PX[k]=OX[k]-OTZ[k]*o;PZ[k]=OZ[k]+OTX[k]*o}tang();
+      const br=[];for(let q=0;q<=L;q++){const k=(a0+q)%N,o=sd*hf*parE(q/L);br.push({x:OX[k]-OTZ[k]*o,z:OZ[k]+OTX[k]*o})}
+      PAR={a:a0,b:a0+L,L,side:sd,hf,trap:c.trap||'barro',br,bad:0,items:[],tracks:[]};
+      // la ruta corrida queda plana: sin peralte ni contraperalte, igual que la rama
+      for(let k=-12;k<=L+12;k++){const q=((a0+k)%N+N)%N,f=k<0?-k/12:k>L?(k-L)/12:0;BK[q]*=Math.min(1,f);CAMB[q]=0}}}
   NORAIL=new Uint8Array(N);for(const[p0,o0,p1,o1]of cur.cliff||[]){const a=ip[p0]+o0;let b=ip[p1]+o1;if(b<a)b+=N;for(let k=a;k<=b;k++)NORAIL[(k%N+N)%N]=1}
   const mark=(a,b)=>{for(let k=a;k<=b;k++)busy[(k%N+N)%N]=1};
   // tramos que pasan por arriba de otro: puentes altos o el camino a nivel que cruza una hondonada
   for(let i=0;i<N;i++){const hi=H[i];if(hi<-1)continue;const big=hi>=3;for(let k=0;k<N;k++){let dd=Math.abs(k-i);dd=Math.min(dd,N-dd);if(dd<40||H[k]>hi-3||(!big&&H[k]>-2))continue;if(Math.hypot(PX[k]-PX[i],PZ[k]-PZ[i])<(big?W+16:EB+BR+2)){SPAN[i]=1;break}}}
   for(let i=0;i<N;i++)if(SPAN[i]||Math.abs(H[i])>.05)mark(i-6,i+6);
-  // bifurcaciones: un camino doble que sale del principal y se vuelve a juntar más adelante
+  // atajos escondidos: caminos aparte que pasan por puntos intermedios y vuelven a la ruta
   SCUT=[];LAKE=(cur.lakes||[]).map(([x,z,r])=>({x:x*SC,z:z*SC,r:r*SC}));
   for(const f of cur.forks||[]){const a=ip[f.a]+(f.ao||0),b=ip[f.b]+(f.bo||0),A=(a%N+N)%N,B=(b%N+N)%N,V3=(x,z)=>new THREE.Vector3(x,0,z);
-    let pl;
-    if(f.side){
-      // camino doble en Y: la rama es la ruta principal corrida de costado side·bulge·sin²(πt), así sale y vuelve con la misma
-      // dirección y se separa de a poco; la trampa 'chicane' le suma un zigzag que también vale cero en las puntas
-      const n=((B-A)%N+N)%N;pl=[];
-      for(let k=0;k<=n;k++){const i=(A+k)%N,t=k/n,s2=Math.sin(PI*t)**2,o=f.side*(f.bulge*s2+(f.trap==='chicane'&&f.on!=='main'?7*Math.sin(4*PI*t)*s2:0));pl.push({x:PX[i]-TZ[i]*o,z:PZ[i]+TX[i]*o})}
-    }else{
-      const cv=new THREE.CatmullRomCurve3([V3(PX[A],PZ[A]),V3(PX[A]+TX[A]*20,PZ[A]+TZ[A]*20),...f.via.map(p=>V3(p[0]*SC,p[1]*SC)),V3(PX[B]-TX[B]*20,PZ[B]-TZ[B]*20),V3(PX[B],PZ[B])],false,'centripetal');
-      pl=cv.getSpacedPoints(Math.max(8,Math.round(cv.getLength()/2))).map(v=>({x:v.x,z:v.z}));
-    }
+    const cv=new THREE.CatmullRomCurve3([V3(PX[A],PZ[A]),V3(PX[A]+TX[A]*20,PZ[A]+TZ[A]*20),...f.via.map(p=>V3(p[0]*SC,p[1]*SC)),V3(PX[B]-TX[B]*20,PZ[B]-TZ[B]*20),V3(PX[B],PZ[B])],false,'centripetal');
+    let pl=cv.getSpacedPoints(Math.max(8,Math.round(cv.getLength()/2))).map(v=>({x:v.x,z:v.z}));
     for(let it=0;it<6;it++)pl=pl.map((p,q)=>q<3||q>pl.length-4?p:{x:(pl[q-2].x+pl[q-1].x+p.x+pl[q+1].x+pl[q+2].x)/5,z:(pl[q-2].z+pl[q-1].z+p.z+pl[q+1].z+pl[q+2].z)/5});
-    const kd=f.kind||'fork',o=mkPath(a,b,pl,kd,f.w||(f.trap==='narrow'&&f.on!=='main'?10:kd==='cut'?9:13));o.ramp=f.ramp;o.river=f.river;o.hide=f.hide;o.trap=f.trap;o.on=f.on||'path';SCUT.push(o);mark(a-16,a+16);mark(b-16,b+16)}
+    const kd=f.kind||'fork',o=mkPath(a,b,pl,kd,f.w||(kd==='cut'?9:13));o.ramp=f.ramp;o.river=f.river;o.hide=f.hide;SCUT.push(o);mark(a-16,a+16);mark(b-16,b+16)}
+  if(PAR){const o=mkPath(PAR.a,PAR.b,PAR.br,'fork',W);o.par=1;o.hide=1;SCUT.push(o);PAR.o=o;mark(PAR.a-16,PAR.b+16)}
   const flatten=(a,b)=>{for(let k=a-10;k<=b+10;k++){const q=(k%N+N)%N,d=k<a?(a-k)/10:k>b?(k-b)/10:0;BK[q]*=d}};
   // busca un tramo recto y libre; aplana el peralte que quede ahí
   const runOK=(i,need,thr,pre,post=8)=>{if(i<45||i>N-50)return false;for(let j=-pre;j<need+post;j++){const q=(i+j+N)%N;if(Math.abs(TURN[q])>thr||busy[q]||Math.abs(H[q])>.05||(j>=-8&&Math.abs(BK[q])>.06))return false}return true};
@@ -819,7 +855,6 @@ function buildTrack(key){
   const rampNeed=c=>{const L=c.L||cur.rampL||11,h=c.h||cur.rampH||2.3,vy=Math.min(20,h/L*38),fl=38*(vy+Math.sqrt(vy*vy+52*(h+.07)))/26;return Math.ceil((L+fl+15)/seg)};
   // rampas (primero las de lugar fijo) y badenes en rectas libres
   const rampIdx=[],ws=(cur.whoops||[]).map(w=>({i:ip[w.p]+(w.o||0),n:w.n,per:w.per,A:w.A}));
-  for(const o of SCUT)if(o.trap==='whoops'&&o.on==='main')ws.push({i:(Math.round(o.a+((o.b-o.a)%N+N)%N*.4)-10)%N,n:3,per:9,A:1.25});
   for(const w of ws)mark(w.i-10,w.i+w.n*w.per+12);
   for(const f of cur.ramps||[])if(f.at){const sp=snapRamp(nearest(f.at[0]*SC,f.at[1]*SC,0,N)[0],f);if(!sp)continue;const{i,c}=sp;rampIdx.push({i,c});mark(i-12,i+(f.river?62:45));flatten(i-6,i+(f.river?24:10))}
   for(const f of cur.ramps||[])if(!f.at){const c0=typeof f==='number'?{f}:f;let c=c0,i=-1;for(const k of[1,.8,.65]){c=scaled(c0,k);i=straight(c0.f,rampNeed(c),.22,22,q=>landOK(q,c),2);if(i>=0)break}if(i<0)continue;rampIdx.push({i,c});mark(i-12,i+45)}
@@ -886,13 +921,14 @@ function buildTrack(key){
   {const city=cur.deco==='ciudad',posts=[],tops=[];
    for(let i=0;i<N;i+=city?12:9)for(const s of[-1,1]){if(WALL[i]||Math.abs(H[i])>.3||SPAN[i])continue;const o=W/2+3.6,x=PX[i]-TZ[i]*s*o,z=PZ[i]+TX[i]*s*o,y0=surfY(i,s*o);if(onSCpath(x,z,2))continue;
      if(city){posts.push({x,z,y:3.2+y0,sx:.24,sy:6.4,sz:.24});tops.push({x:x+TZ[i]*s*.9,z:z-TX[i]*s*.9,y:6.4+y0,sx:.7,sy:.22,sz:.7})}else{posts.push({x,z,y:.55+y0,sx:.3,sy:1.1,sz:.3});tops.push({x,z,y:1.2+y0,sx:.32,sy:.22,sz:.32})}}
-   for(const o of SCUT){if(o.kind!=='fork')continue;for(let d=10;d<o.len-10;d+=18)for(const s of[-1,1]){const p=pathAt(o,d),x=p.x-p.tz*s*(o.w/2+3),z=p.z+p.tx*s*(o.w/2+3);if(minDist(x,z)<W/2+5||SCUT.some(q=>q!==o&&pathNear(q,x,z)[0]<q.w/2+2))continue;posts.push({x,z,y:.55,sx:.3,sy:1.1,sz:.3});tops.push({x,z,y:1.2,sx:.32,sy:.22,sz:.32})}}
+   for(const o of SCUT){if(o.kind!=='fork')continue;const step=o.par&&city?24:18,of=o.par?W/2+3.6:o.w/2+3;for(let d=10;d<o.len-10;d+=step)for(const s of[-1,1]){const p=pathAt(o,d),x=p.x-p.tz*s*of,z=p.z+p.tx*s*of;if(minDist(x,z)<W/2+5||SCUT.some(q=>q!==o&&pathNear(q,x,z)[0]<q.w/2+2))continue;
+     if(o.par&&city){posts.push({x,z,y:3.2,sx:.24,sy:6.4,sz:.24});tops.push({x:x+p.tz*s*.9,z:z-p.tx*s*.9,y:6.4,sx:.7,sy:.22,sz:.7})}else{posts.push({x,z,y:.55,sx:.3,sy:1.1,sz:.3});tops.push({x,z,y:1.2,sx:.32,sy:.22,sz:.32})}}}
    if(cur.xmas){const segs=[],hooks=[];posts.forEach((p,k)=>{const y0=p.y-.55,ry=(p.x*7.3+p.z*3.1)%6.28;for(let q=0;q<5;q++)segs.push({x:p.x,z:p.z,y:y0+.2+q*.4,c:q%2?0xffffff:0xe5372b});hooks.push({x:p.x-.3*Math.cos(ry),z:p.z+.3*Math.sin(ry),y:y0+2,r:ry})});
      instC(new THREE.CylinderGeometry(.12,.12,.4,8),new THREE.MeshLambertMaterial({color:0xffffff}),segs);inst(new THREE.TorusGeometry(.3,.11,6,10,PI),M(0xe5372b),hooks)}
    else{inst(BOX,M(city?0x3a3d44:0xf4f1ea),posts);inst(BOX,city?BASIC(0xfff2b3):M(0xe5372b),tops,false)}}
   // fardos en las curvas
   OBST=[];const bales=[];
-  for(let i=0;i<N;i+=4){if(Math.abs(TURN[i])<.42||Math.abs(H[i])>.3||SPAN[i])continue;const a=(i+10)%N,b=(i-10+N)%N,ddx=PX[a]+PX[b]-2*PX[i],ddz=PZ[a]+PZ[b]-2*PZ[i];const s=-Math.sign(ddx*-TZ[i]+ddz*TX[i])||1;const x=PX[i]-TZ[i]*s*(W/2+4.2),z=PZ[i]+TX[i]*s*(W/2+4.2);if(minDist(x,z)<W/2+3)continue;if(onSCpath(x,z,3))continue;const y0=surfY(i,s*(W/2+4.2));bales.push({x,z,y:.6+y0,sx:1.15,sy:1.2,sz:1.15});OBST.push({x,z,r:1.3,y:y0})}
+  for(let i=0;i<N;i+=4){if(PAR&&((i-PAR.a+14)%N+N)%N<=PAR.L+28)continue;if(Math.abs(TURN[i])<.42||Math.abs(H[i])>.3||SPAN[i])continue;const a=(i+10)%N,b=(i-10+N)%N,ddx=PX[a]+PX[b]-2*PX[i],ddz=PZ[a]+PZ[b]-2*PZ[i];const s=-Math.sign(ddx*-TZ[i]+ddz*TX[i])||1;const x=PX[i]-TZ[i]*s*(W/2+4.2),z=PZ[i]+TX[i]*s*(W/2+4.2);if(minDist(x,z)<W/2+3)continue;if(onSCpath(x,z,3))continue;const y0=surfY(i,s*(W/2+4.2));bales.push({x,z,y:.6+y0,sx:1.15,sy:1.2,sz:1.15});OBST.push({x,z,r:1.3,y:y0})}
   inst(new THREE.CylinderGeometry(1,1,1,12),M(cur.bale),bales);
   // decoración
   const r=rng(cur.seed),deco=[],blds=[];let tries=0;
@@ -908,6 +944,7 @@ function buildTrack(key){
     inst(BOX,M(0x55545c),blds.map(b=>({x:b.x,z:b.z,y:b.sy+.3,sx:b.sx+.6,sy:.6,sz:b.sz+.6,r:b.r})));
   }
   while(deco.length<230&&tries<5000){tries++;const i=Math.floor(r()*N),s=r()<.5?-1:1,off=W/2+7+r()*r()*110,x=PX[i]-TZ[i]*s*off,z=PZ[i]+TX[i]*s*off;if(minDist(x,z)<W/2+9||onSCpath(x,z,4)||blds.some(b=>Math.hypot(b.x-x,b.z-z)<b.rad+2))continue;deco.push({x,z,s:.75+r()*.75,r:r()*6.28,t:r()})}
+  if(PAR){const t0={cactus:.3,volcan:.5,ciudad:.2}[cur.deco]??.5;for(let q=Math.round(PAR.L*.2);q<=PAR.L*.8;q+=4){const k=(PAR.a+q)%N;deco.push({x:MAPX[k]+(r()-.5)*2,z:MAPZ[k]+(r()-.5)*2,s:.55+r()*.2,r:r()*6.28,t:t0+(r()-.5)*.08})}}
   if(cur.deco==='ciudad'){
     const trunks=[],tops=[];deco.forEach(p=>{if(p.t>.4)return;trunks.push({x:p.x,z:p.z,s:p.s});tops.push({x:p.x,z:p.z,y:4.2*p.s,s:2.3*p.s,r:p.r});OBST.push({x:p.x,z:p.z,r:.7*p.s})});
     inst(new THREE.CylinderGeometry(.3,.4,3.4,7).translate(0,1.7,0),M(0x6b4a2b),trunks);inst(new THREE.IcosahedronGeometry(1,1),M(0x4f9a4a),tops);
@@ -1046,7 +1083,7 @@ function buildTrack(key){
       OBST.push({x:PX[i]-TZ[i]*tx,z:PZ[i]+TX[i]*tx,r:2.6})}
   }
   // charcos
-  if(cur.puddles||SCUT.some(o=>o.trap==='mud')){
+  if(cur.puddles){
     const pr=rng(cur.seed+9),pm=new THREE.MeshPhongMaterial({color:cur.ice?0xcfeeff:0x4f93cf,transparent:true,opacity:.82,shininess:140,specular:0xffffff,polygonOffset:true,polygonOffsetFactor:-8,polygonOffsetUnits:-8}),mm=new THREE.MeshLambertMaterial({color:cur.ice?0x9fc4dc:0x5a3f24,transparent:true,opacity:.7,polygonOffset:true,polygonOffsetFactor:-7,polygonOffsetUnits:-7}),CG=new THREE.CircleGeometry(1,28);
     const addPud=p=>{PUD.push(p);const g=new THREE.Group();g.position.set(p.x,.1,p.z);g.rotation.y=Math.atan2(p.tx,p.tz);
       const mud=new THREE.Mesh(CG,mm);mud.rotation.x=-PI/2;mud.scale.set(p.r+.7,p.L+.9,1);mud.receiveShadow=true;
@@ -1056,11 +1093,28 @@ function buildTrack(key){
       const i=Math.floor(((k+.5)/cur.puddles+(pr()-.5)*.04)*N)%N;if(i<30||busy[i]||H[i]>.02||Math.abs(BK[i])>.01)continue;
       const o=(pr()-.5)*(W-6),r=2.6+pr()*1.6;addPud({x:PX[i]-TZ[i]*o,z:PZ[i]+TX[i]*o,tx:TX[i],tz:TZ[i],r,L:r*1.7});
     }
-    // trampa de barro de una Y: cuatro charcos alternados en la rama (o en la ruta principal, si es la más corta)
-    for(const o of SCUT)if(o.trap==='mud')for(const[t,l]of[[.3,-2.5],[.45,2.5],[.6,-2.5],[.75,2.5]]){
-      if(o.on==='main'){const i=((Math.round(o.a+((o.b-o.a)%N+N)%N*t))%N+N)%N;addPud({x:PX[i]-TZ[i]*l,z:PZ[i]+TX[i]*l,tx:TX[i],tz:TZ[i],r:3.4,L:5.8})}
-      else{const p=pathAt(o,o.len*t);addPud({x:p.x-p.tz*l,z:p.z+p.tx*l,tx:p.tx,tz:p.tz,r:3.4,L:5.8})}}
   }
+  // trampas del tramo paralelo: las mismas en las dos ramas, iguales a la vista; parApply decide en cuál frenan.
+  // Pistas para el que mira bien: el charco hondo es un poco más oscuro y el camino bueno tiene huellas de ruedas.
+  GRAV=[];
+  if(PAR){const o=PAR.o,CG=new THREE.CircleGeometry(1,28),ice=cur.ice,po=f=>({transparent:true,polygonOffset:true,polygonOffsetFactor:f,polygonOffsetUnits:f});
+    const gt=canvasTex(64,64,(g,w,h)=>{g.fillStyle=cur.r1;g.fillRect(0,0,w,h);noise(g,w,h,cur.r2,900,.9);noise(g,w,h,'#ffffff',260,.35);noise(g,w,h,'#000000',220,.25)});gt.repeat.set(3,5);
+    const mt=PAR.mat={wS:new THREE.MeshPhongMaterial({color:ice?0xcfeeff:0x4f93cf,opacity:.82,shininess:140,specular:0xffffff,...po(-8)}),wD:new THREE.MeshPhongMaterial({color:ice?0xb5d7ec:0x3f79ae,opacity:.86,shininess:140,specular:0xffffff,...po(-8)}),
+      mS:new THREE.MeshLambertMaterial({color:ice?0x9fc4dc:0x5a3f24,opacity:.7,...po(-7)}),mD:new THREE.MeshLambertMaterial({color:ice?0x8eb4cd:0x4b321c,opacity:.76,...po(-7)}),
+      gS:new THREE.MeshLambertMaterial({map:gt,opacity:.96,...po(-5)}),gD:new THREE.MeshLambertMaterial({map:gt,color:0xf0f0f0,opacity:.96,...po(-5)})};
+    const on=(side,t)=>{if(side)return pathAt(o,o.len*t);const k=(PAR.a+Math.round(PAR.L*t))%N;return{x:PX[k],z:PZ[k],tx:TX[k],tz:TZ[k]}};
+    const slots=PAR.trap==='ripio'?[['g',.3,0],['g',.5,0],['g',.7,0]]:PAR.trap==='mixto'?[['p',.27,-3],['p',.41,3],['g',.57,0],['p',.73,-3]]:[['p',.26,-3],['p',.38,3],['p',.5,-3],['p',.62,3],['p',.74,-2]];
+    const flat=(mat,sx,sy,y)=>{const m=new THREE.Mesh(CG,mat);m.rotation.x=-PI/2;m.scale.set(sx,sy,1);m.position.y=y;m.receiveShadow=true;return m};
+    for(const side of[0,1])for(const[kd,t,l]of slots){const c=on(side,t),x=c.x-c.tz*l,z=c.z+c.tx*l,g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=Math.atan2(c.tx,c.tz);world.add(g);
+      if(kd==='p'){const p={x,z,tx:c.tx,tz:c.tz,r:3.8,L:7.5,par:1,deep:false},ring=flat(mt.mS,p.r+.7,p.L+.9,.1),wat=flat(mt.wS,p.r,p.L,.12);g.add(ring,wat);PUD.push(p);PAR.items.push({side,p,ring,wat})}
+      else{const p={x,z,tx:c.tx,tz:c.tz,r:6.6,L:15,bad:false},m=flat(mt.gS,p.r,p.L,.085);g.add(m);GRAV.push(p);PAR.items.push({side,p,m})}}
+    // huellas: dos rastros oscuros por rama; solo se ve el del camino bueno
+    const tm=new THREE.MeshBasicMaterial({color:ice?0x4d6a80:0x000000,opacity:ice?.05:.06,depthWrite:false,side:THREE.DoubleSide,...po(-6)});
+    for(const side of[0,1]){const pts=[],n=Math.round(o.len*.68/2),gp=new THREE.Group();for(let q=0;q<=n;q++)pts.push(on(side,.2+.68*q/n));
+      for(const la of[-1.7,1.7]){const pos=[],idx=[];pts.forEach((p,q)=>{for(const d of[la-.28,la+.28])pos.push(p.x-p.tz*d,.078,p.z+p.tx*d);if(q)idx.push(q*2-2,q*2,q*2-1,q*2-1,q*2,q*2+1)});
+        const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));geo.setIndex(idx);gp.add(new THREE.Mesh(geo,tm))}
+      world.add(gp);PAR.tracks[side]=gp}
+    parApply(Math.random()<.5?0:1)}
   // atajos y bifurcaciones: camino, piedras y cartel
   if(SCUT.length){
     const gt2=canvasTex(64,64,(g,w,h)=>{g.fillStyle='#8a6a48';g.fillRect(0,0,w,h);noise(g,w,h,'#5e4630',700,.9);noise(g,w,h,'#d8c3a0',200,.5)}),rocks=[];
@@ -1068,7 +1122,7 @@ function buildTrack(key){
     const pathRib=(o,o1,o2,y,map,rep,po)=>{const pos=[],uv=[],idx=[];for(let q=0;q<o.n;q++){const a=Math.max(0,q-1),b=Math.min(o.n-1,q+1),dx=o.xs[b]-o.xs[a],dz=o.zs[b]-o.zs[a],l=Math.hypot(dx,dz)||1,nx=-dz/l,nz=dx/l,v=o.cl[q]/rep;pos.push(o.xs[q]+nx*o2,y,o.zs[q]+nz*o2,o.xs[q]+nx*o1,y,o.zs[q]+nz*o1);uv.push(0,v,1,v);if(q<o.n-1){const k=q*2;idx.push(k,k+2,k+1,k+1,k+2,k+3)}}
       const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));geo.setIndex(idx);geo.computeVertexNormals();const m=new THREE.Mesh(geo,new THREE.MeshLambertMaterial({map,polygonOffset:true,polygonOffsetFactor:po,polygonOffsetUnits:po}));m.receiveShadow=true;world.add(m)};
     for(const o of SCUT){
-      if(o.kind==='fork'){pathRib(o,o.w/2,o.w/2+2.6,.045,st,6,-1);pathRib(o,-o.w/2-2.6,-o.w/2,.045,st,6,-1);pathRib(o,-o.w/2,o.w/2,.062,rt,14,-2);continue}
+      if(o.kind==='fork'){const sw=o.par?3:2.6;pathRib(o,o.w/2,o.w/2+sw,.045,st,6,-1);pathRib(o,-o.w/2-sw,-o.w/2,.045,st,6,-1);pathRib(o,-o.w/2,o.w/2,.062,rt,14,-2);continue}
       pathRib(o,-o.w/2,o.w/2,.06,gt2,8,-3);
       for(let d=o.hide?40:26;d<o.len-(o.hide?30:16);d+=5)for(const s of[-1,1]){const j=((d*7+s*3)%5)/5,p=pathAt(o,d),x=p.x-p.tz*s*(o.w/2+1.2+j),z=p.z+p.tx*s*(o.w/2+1.2+j);if(minDist(x,z)<W/2+3)continue;rocks.push({x,z,y:.3,s:.55+j*.4,r:d});OBST.push({x,z,r:.5+j*.3})}
       if(o.hide)continue;
@@ -1084,7 +1138,7 @@ function buildTrack(key){
   const g=miniBase.getContext('2d');g.lineJoin='round';
   const fk=SCUT.filter(o=>o.kind==='fork'&&!o.hide),fp=o=>{g.beginPath();for(let q=0;q<o.n;q++)g[q?'lineTo':'moveTo'](mapT.mx(o.xs[q]),mapT.mz(o.zs[q]))};
   fk.forEach(o=>{fp(o);g.strokeStyle='rgba(0,0,0,.55)';g.lineWidth=16;g.stroke()});
-  g.beginPath();for(let i=0;i<=N;i++){const j=i%N;g[i?'lineTo':'moveTo'](mapT.mx(PX[j]),mapT.mz(PZ[j]))}
+  g.beginPath();for(let i=0;i<=N;i++){const j=i%N;g[i?'lineTo':'moveTo'](mapT.mx(MAPX[j]),mapT.mz(MAPZ[j]))}
   g.strokeStyle='rgba(0,0,0,.55)';g.lineWidth=18;g.stroke();g.strokeStyle=cur.r1;g.lineWidth=10;g.stroke();
   fk.forEach(o=>{fp(o);g.strokeStyle=cur.r1;g.lineWidth=8;g.stroke()});
   g.fillStyle='#fff';g.beginPath();g.arc(mapT.mx(PX[0]),mapT.mz(PZ[0]),7,0,7);g.fill();
@@ -1093,7 +1147,7 @@ function buildTrack(key){
   g.setLineDash([6,6]);g.strokeStyle='#ffd23f';g.lineWidth=5;SCUT.forEach(o=>{if(o.kind!=='cut'||o.hide)return;g.beginPath();g.moveTo(mapT.mx(o.xs[0]),mapT.mz(o.zs[0]));g.lineTo(mapT.mx(o.xs[o.n-1]),mapT.mz(o.zs[o.n-1]));g.stroke()});g.setLineDash([]);
   g.fillStyle=cur.lava?'#ff6a1a':'#4f9be0';RIV.forEach(v=>{if(v.hide)return;g.beginPath();g.arc(mapT.mx(v.x+v.tx*(v.a0+v.a1)/2),mapT.mz(v.z+v.tz*(v.a0+v.a1)/2),8,0,7);g.fill()});
   g.fillStyle=cur.lava?'#ff6a1a':'#4f9be0';LAKE.forEach(l=>{g.beginPath();g.arc(mapT.mx(l.x),mapT.mz(l.z),l.r*k,0,7);g.fill()});
-  g.fillStyle=cur.ice?'#e8f6ff':'#7fc4ff';PUD.forEach(p=>{g.beginPath();g.arc(mapT.mx(p.x),mapT.mz(p.z),6,0,7);g.fill()});
+  g.fillStyle=cur.ice?'#e8f6ff':'#7fc4ff';PUD.forEach(p=>{if(p.par)return;g.beginPath();g.arc(mapT.mx(p.x),mapT.mz(p.z),6,0,7);g.fill()});
 }
 function groundAt(x,z,idx,dot){
   if(idx!=null){const j=nearest(x,z,idx,8)[0],ex=x-PX[j],ez=z-PZ[j],la=ex*-TZ[j]+ez*TX[j];
@@ -1101,16 +1155,26 @@ function groundAt(x,z,idx,dot){
   for(const r of RAMPS){const dx=x-r.x,dz=z-r.z,al=dx*r.tx+dz*r.tz;if(al<0||al>r.L)continue;if(Math.abs(dx*-r.tz+dz*r.tx)>r.w/2)continue;return{y:r.h*al/r.L+.07,s:r.h/r.L,r:0}}return{y:0,s:0,r:0}}
 function inRiver(x,z){for(const l of LAKE)if((x-l.x)**2+(z-l.z)**2<l.r*l.r)return true;for(const v of RIV){const dx=x-v.x,dz=z-v.z,al=dx*v.tx+dz*v.tz;if(al<v.a0||al>v.a1)continue;if(Math.abs(dx*-v.tz+dz*v.tx)<v.w/2)return true}return false}
 function onShortcut(x,z,dm){for(const o of SCUT){const[d,t]=pathNear(o,x,z);if(d<o.w/2+.8&&(o.pri||d<dm))return{o,t}}return null}
+function inGravel(x,z){for(const p of GRAV){const dx=x-p.x,dz=z-p.z,al=dx*p.tx+dz*p.tz,la=dx*-p.tz+dz*p.tx;if((al/p.L)**2+(la/p.r)**2<1)return p}return null}
+// lado malo del tramo paralelo: 0 = la ruta principal, 1 = la rama
+function parApply(bad){if(!PAR)return;PAR.bad=bad;const mt=PAR.mat;
+  for(const it of PAR.items){const on=it.side===bad;if(it.wat){it.p.deep=on;it.wat.material=on?mt.wD:mt.wS;it.ring.material=on?mt.mD:mt.mS}else{it.p.bad=on;it.m.material=on?mt.gD:mt.gS}}
+  PAR.tracks.forEach((g,sd)=>g.visible=sd!==bad)}
+// rivales en el tramo paralelo: corrimiento lateral si van por la rama
+function aiPO(c,s){if(!PAR||!c.pb)return 0;const d=((s-PAR.a)%N+N)%N;return d<=PAR.L?PAR.side*2*PAR.hf*parE(d/PAR.L):0}
+// punto del eje por donde va el rival: la rama si la eligió y está en el tramo, si no la ruta
+function aiAt(c){if(PAR&&c.pb){const d=((c.s-PAR.a)%N+N)%N;if(d<=PAR.L)return pathAt(PAR.o,PAR.o.len*d/PAR.L)}return at(c.s)}
 function inPuddle(x,z){for(const p of PUD){const dx=x-p.x,dz=z-p.z,al=dx*p.tx+dz*p.tz,la=dx*-p.tz+dz*p.tx;if((al/p.L)**2+(la/p.r)**2<1)return p}return null}
 function vertical(o,spd,dt,idx,dot){
-  const g=groundAt(o.x,o.z,idx,dot);let land=0;
+  // Copito cae más despacio (salta más lejos); Bambú y Coco casi no despegan en los badenes
+  const g=groundAt(o.x,o.z,idx,dot),pk=o.d&&o.d.perk,gr=pk==='salto'?23.2:26,st=pk==='pegado'?2.4:1;let land=0;
   if(!o.air){
     const gv=dt>0?Math.max(-20,Math.min(20,(g.y-o.y)/dt)):0;
     // despega si el suelo cae de golpe o si se curva más rápido de lo que la gravedad lo puede seguir
-    if(o.y>g.y+.25||(o.vy>1.5&&o.vy-gv>26*dt*1.15))o.air=true;
+    if(o.y>g.y+.25||(o.vy>1.5&&o.vy-gv>gr*dt*1.15*st))o.air=true;
     else{o.vy=gv;o.y=g.y;o.pt=-Math.atan(g.s)}
   }
-  if(o.air){o.vy-=26*dt;o.y+=o.vy*dt;o.pt=Math.max(-.45,Math.min(.35,-Math.atan2(o.vy,Math.max(12,spd))*.6));if(o.y<=g.y){land=o.vy;o.y=g.y;o.vy=0;o.air=false}}
+  if(o.air){o.vy-=gr*dt;o.y+=o.vy*dt;o.pt=Math.max(-.45,Math.min(.35,-Math.atan2(o.vy,Math.max(12,spd))*.6));if(o.y<=g.y){land=o.vy;o.y=g.y;o.vy=0;o.air=false}}
   o.pitch+=(o.pt-o.pitch)*Math.min(1,dt*10);
   o.gr=o.air?0:g.r;o.rl=(o.rl||0)+((o.air?0:-Math.atan(g.r*(dot==null?1:dot)))-(o.rl||0))*Math.min(1,dt*8);return land;
 }
@@ -1121,7 +1185,9 @@ function nearest(x,z,from,win){let b=1e9,bi=from;for(let k=-win;k<=win;k++){cons
 /* ---------- autos ---------- */
 const P={d:BETA,g:makeCar(BETA),x:0,z:0,a:0,vx:0,vz:0,vf:0,vr:0,steer:0,charge:0,boost:0,prog:0,dist:0,done:false,time:0,drift:false,was:false,sup:0,supCd:0,taps:[],off:false,y:0,vy:0,pitch:0,pt:0,air:false,wet:null};
 scene.add(P.g);
-const AI=RIVALS.map((d,i)=>{const g=makeCar(d);scene.add(g);return{d,g,s:0,o:0,lane:0,v:0,vmax:d.vmax,ph:i*1.7,hit:0,done:false,time:0,a:0,yaw:0,dustT:0,x:0,z:0,y:0,vy:0,pitch:0,pt:0,air:false,wet:null,wob:0}});
+// velocidad base de los rivales; la de cada uno sale de su característica Velocidad
+const AIV=34.6;
+const AI=RIVALS.map((d,i)=>{const g=makeCar(d);scene.add(g);return{d,g,s:0,o:0,lane:0,v:0,vmax:AIV*d.m.v,ph:i*1.7,hit:0,done:false,time:0,a:0,yaw:0,dustT:0,x:0,z:0,y:0,vy:0,pitch:0,pt:0,air:false,wet:null,wob:0}});
 let mp=false;const OPP=new Map();
 const oppList=()=>[...OPP.values()];
 const racers=()=>mp?[P,...oppList().filter(o=>o.inRace)]:[P,...AI];
@@ -1152,7 +1218,7 @@ function placeGrid(){
   marks.forEach(m=>m.visible=false);parts.forEach(p=>{p.life=0;p.m.visible=false});
 }
 function poseAI(c,dt){
-  const p=at(c.s),nx=-p.tz,nz=p.tx;
+  const p=aiAt(c),nx=-p.tz,nz=p.tx;
   c.x=p.x+nx*c.o;c.z=p.z+nz*c.o;c.g.position.set(c.x,c.y,c.z);c.g.rotation.x=c.pitch;c.g.rotation.z=c.rl||0;
   const i=((Math.floor(c.s)%N)+N)%N,ty=Math.max(-.4,Math.min(.4,TURN[i]*.45))*(c.v/c.vmax);
   c.yaw+=(ty-c.yaw)*Math.min(1,dt*3);
@@ -1239,32 +1305,32 @@ function stepPlayer(dt){
   let si=ctl?(K.left?1:0)-(K.right?1:0):0;
   if(P.sup>0){P.sup-=dt;if(P.sup<=0)P.supCd=SUPCD}else if(P.supCd>0)P.supCd-=dt;
   let supV=0;
-  if(P.sup>0&&ctl){const i=((P.prog%N)+N)%N,j=(i+9)%N;let d=Math.atan2(PX[j]-P.x,PZ[j]-P.z)-P.a;d=Math.atan2(Math.sin(d),Math.cos(d));const as=Math.max(-1,Math.min(1,d*3));si=si?si*.4+as*.6:as;
+  if(P.sup>0&&ctl){const i=((P.prog%N)+N)%N,j=(i+9)%N,q=sc&&sc.o.par?pathAt(sc.o,sc.t+18):{x:PX[j],z:PZ[j]};let d=Math.atan2(q.x-P.x,q.z-P.z)-P.a;d=Math.atan2(Math.sin(d),Math.cos(d));const as=Math.max(-1,Math.min(1,d*3));si=si?si*.4+as*.6:as;
     let mt=0;for(let k=6;k<44;k+=2)mt=Math.max(mt,Math.abs(TURN[(i+k)%N]));supV=Math.max(26,60-mt*30)}
   P.steer+=(si-P.steer)*Math.min(1,dt*9);
   const spd=Math.abs(vf);
-  const air=P.air,wet=P.wet;
+  const air=P.air,M=P.d.m,pw=P.wet,mud=P.d.perk!=='barro',wet=pw&&(!pw.par||pw.deep)&&mud,deep=pw&&pw.deep&&mud?M.mud:0,gv=air?null:inGravel(P.x,P.z),rough=gv&&gv.bad?M.mud:0;
   P.drift=ctl&&K.drift&&spd>9&&!air;
-  const rate=(P.drift?2.6:1.9)*Math.min(1,spd/9)*(spd>30?.86:1)*(air?.3:wet?.6:1);
+  const rate=(P.drift?2.6:1.9)*M.turn*Math.min(1,spd/9)*(spd>30?.86:1)*(air?.3:wet?.6:1);
   P.a+=P.steer*rate*dt*(vf<0?-1:1);
-  if(P.drift){P.charge=Math.min(1.8,P.charge+dt*(.4+Math.abs(P.steer)*1.2))}
+  if(P.drift){P.charge=Math.min(1.8,P.charge+dt*(.4+Math.abs(P.steer)*1.2)*M.ch)}
   else if(P.was){if(P.charge>.5){P.boost=.5+P.charge*.55;msg('¡Turbo!',800);beep(660,.12,.08);beep(990,.18,.06)}P.charge=0}
   P.was=P.drift;
   if(P.slow>0)P.slow-=dt;
-  const maxV=(P.sup>0?(riv?24:supV||60):(riv?12:P.off?(cur.free?33:21):P.onSC==='cut'?31:38)+(P.boost>0&&!riv?13:0))*(P.slow>0?.5:1);
+  const maxV=(P.sup>0?(riv?24:supV||60):(riv?12:P.off?(cur.free?33:21):P.onSC==='cut'?31:38)*M.v+(P.boost>0&&!riv?13*M.bt:0))*(P.slow>0?1-.5*M.slow:1)*(1-.55*deep)*(1-.35*rough);
   let acc=0;
   const gas=K.up||(autoGas&&!K.down&&!P.done);
-  if(ctl&&!air&&gas&&vf<maxV)acc+=vf<12?30:24;
+  if(ctl&&!air&&gas&&vf<maxV)acc+=(vf<12?30:24)*M.a;
   if(ctl&&!air&&K.down)acc-=vf>0?42:16;
-  if(P.boost>0){acc+=24;P.boost-=dt}
+  if(P.boost>0){acc+=24*M.bt;P.boost-=dt}
   if(P.sup>0&&ctl&&!air&&vf<maxV)acc+=46;
   vf+=acc*dt;
   if(vf>maxV)vf-=(vf-maxV)*Math.min(1,dt*2.2);
   if(vf<-13)vf=-13;
-  vf-=vf*(air?.05:riv?2.2:P.off?(cur.free?.45:1.1):wet?.5:.22)*dt;
+  vf-=vf*((air?.05:riv?2.2:P.off?(cur.free?.45:1.1)*M.off:wet?.22+.28*M.mud:.22)+(air?0:1.1*deep+.9*rough))*dt;
   if(!air&&!(ctl&&(gas||K.down)))vf-=Math.sign(vf)*Math.min(Math.abs(vf),(P.done?10:4)*dt);
   const gb=Math.min(.24,Math.abs(P.gr||0)),cb=CAMB[((P.prog%N)+N)%N]?1-gb*2.6:1+gb*6;
-  vr*=Math.exp(-(air?.2:P.sup>0?16:wet?.9:P.drift?1.5:9)*cur.grip*cb*dt);
+  vr*=Math.exp(-(air?.2:P.sup>0?16:(wet?.9:P.drift?1.5:9)*M.grip*(1-.6*rough))*cur.grip*cb*dt);
   P.vf=vf;P.vr=vr;
   P.vx=fx*vf+rx*vr;P.vz=fz*vf+rz*vr;
   P.x+=P.vx*dt;P.z+=P.vz*dt;
@@ -1276,7 +1342,7 @@ function stepPlayer(dt){
   if(P.riv&&!riv){splash(P.x,P.z,24,spd);msg('¡Al agua!',900);beep(200,.3,.08,'sine')}
   if(P.riv&&spd>4&&Math.random()<.6)splash(P.x,P.z,2,spd);
   const pd=P.air?null:inPuddle(P.x,P.z);
-  if(pd&&!P.wet&&spd>6){P.vr+=(Math.random()<.5?-1:1)*(3+spd*.14);P.a+=(Math.random()-.5)*.25;P.vx=fx*P.vf+rx*P.vr;P.vz=fz*P.vf+rz*P.vr;splash(P.x,P.z,14,spd);beep(300,.2,.05,'sine')}
+  if(pd&&!P.wet&&spd>6&&P.d.perk!=='barro'&&(!pd.par||pd.deep)){P.vr+=(Math.random()<.5?-1:1)*(3+spd*.14)*P.d.m.mud;P.a+=(Math.random()-.5)*.25;P.vx=fx*P.vf+rx*P.vr;P.vz=fz*P.vf+rz*P.vr;splash(P.x,P.z,14,spd);beep(300,.2,.05,'sine')}
   if(pd&&spd>8&&Math.random()<.5)splash(P.x-fx*2,P.z-fz*2,1,spd);
   P.wet=pd;
   // choques
@@ -1286,9 +1352,9 @@ function stepPlayer(dt){
     else if(H[j]>1.5&&P.y<H[j]-1.5&&al<W/2+3.6)hit(ox,oz,W/2+3.6-al);
     // acantilado: si te caés por el borde, volvés al camino un poco más atrás
     if(ctl&&NORAIL[j]&&P.y<H[j]-2.2&&al>EB-1){fallT+=dt;if(fallT>.45){beep(160,.3,.08,'triangle');respawn(14,'¡Al vacío!');return}}else fallT=0}
-  for(const o of OBST){if(P.y-(o.y||0)>=1.4)continue;const dx=P.x-o.x,dz=P.z-o.z,dd=Math.hypot(dx,dz),r=o.r+1.4;if(dd<r&&dd>0){hit(dx/dd,dz/dd,r-dd);P.vx*=.9;P.vz*=.9}}
+  for(const o of OBST){if(P.y-(o.y||0)>=1.4)continue;const dx=P.x-o.x,dz=P.z-o.z,dd=Math.hypot(dx,dz),r=o.r+1.4;if(dd<r&&dd>0){hit(dx/dd,dz/dd,r-dd);const k=1-.1*P.d.m.slow;P.vx*=k;P.vz*=k}}
   if(mp)for(const O of OPP.values()){if(!O.snap||!O.inRace)continue;const dx=P.x-O.x,dz=P.z-O.z,dd=Math.hypot(dx,dz);if(dd<2.9&&dd>0&&Math.abs(P.y-O.y)<1.3)hit(dx/dd,dz/dd,2.9-dd)}
-  if(!mp)for(const c of AI){const dx=P.x-c.g.position.x,dz=P.z-c.g.position.z,dd=Math.hypot(dx,dz);if(dd<2.9&&dd>0&&Math.abs(P.y-c.y)<1.3){hit(dx/dd,dz/dd,2.9-dd);c.hit=.5;const fdot=(-dx/dd)*fx+(-dz/dd)*fz;if(fdot<-.3)P.vf*=.95}}
+  if(!mp)for(const c of AI){const dx=P.x-c.g.position.x,dz=P.z-c.g.position.z,dd=Math.hypot(dx,dz);if(dd<2.9&&dd>0&&Math.abs(P.y-c.y)<1.3){hit(dx/dd,dz/dd,2.9-dd);c.hit=.5;const fdot=(-dx/dd)*fx+(-dz/dd)*fz;if(fdot<-.3)P.vf*=1-.05*P.d.m.slow}}
   // al revés / lejos
   if(ctl){
     const i=((P.prog%N)+N)%N,dot=fx*TX[i]+fz*TZ[i];
@@ -1306,42 +1372,46 @@ function stepPlayer(dt){
   if(P.boost>0&&Math.random()<.7)emit(P.x-fx*2.5,P.y+1,P.z-fz*2.5,-fx*6,.5,-fz*6,.45,.35,0xffb02e);
   if(sl&&spd>8&&!P.off&&!P.air&&!P.wet&&Math.hypot(P.x-lastMark.x,P.z-lastMark.z)>.9){lastMark={x:P.x,z:P.z};const ang=Math.atan2(P.vx,P.vz);for(const s of[-1,1]){const m=marks[mi=(mi+1)%marks.length];m.visible=true;m.position.set(P.x-fx*1.45+rx*s*1.2,P.y+.1,P.z-fz*1.45+rz*s*1.2);m.rotation.y=ang}}
 }
+// probabilidad de que un rival elija el camino bueno, según la dificultad
+const PACC=[.5,.6,.75,.9,.95];
 function stepAI(dt){
   for(const c of AI){
     const i=((Math.floor(c.s)%N)+N)%N;
     const D=DIFFS[diff],vm=c.vmax*D.sp;
     let tv=vm*(cur.grip<1?.9:1);
-    for(let k=4;k<44;k+=4)tv=Math.min(tv,vm*(1-Math.min(.48,Math.abs(TURN[(i+k)%N])*D.corner)));
+    for(let k=4;k<44;k+=4)tv=Math.min(tv,vm*(1-Math.min(.48,Math.abs(TURN[(i+k)%N])*D.corner/c.d.m.turn)));
     const gap=(c.s-P.prog)*seg;
     if(!c.done){if(gap>70)tv*=D.far;else if(gap>30)tv*=D.near;else if(gap<-70)tv*=D.back}
     if(c.hit>0){c.hit-=dt;tv*=D.hit}
     if(c.slow>0){c.slow-=dt;tv*=.45;mudFX(c,c.y)}
     if(c.gift>0){c.gift-=dt;tv*=1.3}
-    if(c.wet)tv*=D.wet;
+    if(c.wet&&c.d.perk!=='barro')tv*=c.wet.par?(c.wet.deep?1-.55*c.d.m.mud:1):1-(1-D.wet)*c.d.m.mud;
+    if(c.grav&&c.grav.bad)tv*=1-.35*c.d.m.mud;
     if(c.done)tv*=.55;
-    c.v+=Math.max(-18*dt,Math.min(D.acc*dt,tv-c.v));
+    c.v+=Math.max(-18*dt,Math.min(D.acc*c.d.m.a*dt,tv-c.v));
     c.s+=c.v*dt/seg;
     let want=c.lane+Math.sin(T*.45+c.ph)*1.6;
     const pl=(P.x-PX[i])*-TZ[i]+(P.z-PZ[i])*TX[i],pg=(P.prog-c.s)*seg;
-    if(pg>0&&pg<14&&Math.abs(pl-c.o)<3.2)want=pl+(c.o>pl?3.6:-3.6);
-    for(const o of AI){if(o===c)continue;const ds=(o.s-c.s)*seg;if(ds>0&&ds<7&&Math.abs(o.o-c.o)<2.8){c.v=Math.min(c.v,o.v*.98);want=o.o+(c.o>o.o?3.2:-3.2)}}
+    {const cp=c.po||0;if(pg>0&&pg<14&&Math.abs(pl-cp-c.o)<3.2)want=pl-cp+(c.o>pl-cp?3.6:-3.6)}
+    for(const o of AI){if(o===c)continue;const ds=(o.s-c.s)*seg;if(ds>0&&ds<7&&Math.abs(o.o+(o.po||0)-c.o-(c.po||0))<2.8){c.v=Math.min(c.v,o.v*.98);want=o.o+(c.o>o.o?3.2:-3.2)}}
     want=Math.max(-W/2+1.8,Math.min(W/2-1.8,want));
     c.o+=(want-c.o)*Math.min(1,dt*1.6);
     if(!c.done&&c.s>=laps*N){c.done=true;c.time=raceT}
-    {const p=at(c.s);c.x=p.x-p.tz*c.o;c.z=p.z+p.tx*c.o}
+    if(PAR){const d=((c.s-PAR.a)%N+N)%N,lap=Math.floor((c.s-PAR.a)/N);if(d<=PAR.L&&c.pk!==lap){c.pk=lap;c.pb=Math.random()<PACC[diff]?1-PAR.bad:PAR.bad}}
+    c.po=aiPO(c,c.s);{const p=aiAt(c);c.x=p.x-p.tz*c.o;c.z=p.z+p.tx*c.o}
     vertical(c,c.v,dt,((Math.floor(c.s)%N)+N)%N,1);
     const pd=c.air?null:inPuddle(c.x,c.z);
-    if(pd&&!c.wet){c.wob=(Math.random()<.5?-1:1)*(.3+Math.random()*.25);if(c.g.position.distanceTo(cam.position)<60)splash(c.x,c.z,8,c.v)}
-    c.wet=pd;c.wob*=Math.exp(-dt*2.5);
+    if(pd&&!c.wet&&(!pd.par||pd.deep)&&c.d.perk!=='barro'){c.wob=(Math.random()<.5?-1:1)*(.3+Math.random()*.25);if(c.g.position.distanceTo(cam.position)<60)splash(c.x,c.z,8,c.v)}
+    c.wet=pd;c.grav=c.air?null:inGravel(c.x,c.z);c.wob*=Math.exp(-dt*2.5);
     const cr=!c.air&&inRiver(c.x,c.z);if(cr){c.v*=Math.exp(-1.6*dt);if(!c.riv&&c.g.position.distanceTo(cam.position)<70)splash(c.x,c.z,12,c.v)}c.riv=cr;
     poseAI(c,dt);
     c.dustT-=dt;if(c.v>14&&c.dustT<=0&&!c.air&&!(mode==='abajo'&&c.g.position.distanceTo(cam.position)<18)){c.dustT=.09;const g=c.g,a=g.rotation.y;emit(g.position.x-Math.sin(a)*2.2,c.y+.4,g.position.z-Math.cos(a)*2.2,(Math.random()-.5)*2,1,(Math.random()-.5)*2,.45,.6,cur.dust)}
   }
 }
 
-// truco de Beta y Plomo: 8 toques seguidos de derrape
+// súper turbo, para todos los pilotos: 8 toques seguidos de derrape
 function driftTap(){
-  if(state!=='race'||P.done||!(P.d===BETA||P.d===PLOMO))return;
+  if(state!=='race'||P.done)return;
   const t=performance.now()/1000;P.taps.push(t);if(P.taps.length>8)P.taps.shift();
   if(P.taps.length<8||t-P.taps[0]>3.2)return;
   P.taps=[];if(P.sup>0)return;
@@ -1415,7 +1485,7 @@ function show(id,on){$(id).classList.toggle('hide',!on)}
 const rivalsVis=v=>AI.forEach(c=>c.g.visible=v);
 function toMenu(){closeSheets();state='menu';rivalsVis(false);OPP.forEach(o=>o.g.visible=false);updateGo();show('menu',1);show('hud',0);show('pause',0);show('results',0);placeGrid();$('bGo').focus()}
 function startRace(){
-  audioInit();rivalsVis(!mp);OPP.forEach(o=>{o.inRace=true;o.g.visible=true;o.slow=0});AI.forEach(c=>{c.slow=0;c.gift=0});P.slow=0;giftC=-1;powLeft=MUDN;powCh=0;powShown='';P.sup=0;P.supCd=0;P.taps=[];fallT=0;$('mud').style.opacity=0;placeGrid();raceT=0;T=0;maxLap=1;wrongT=0;farT=0;endT=0;state='count';cd=3.6;cdShown=0;if(cup){cup.open=true;cup.closeT=null;cup.runT=0}
+  audioInit();rivalsVis(!mp);OPP.forEach(o=>{o.inRace=true;o.g.visible=true;o.slow=0});AI.forEach(c=>{c.slow=0;c.gift=0;c.pk=null;c.pb=0;c.po=0;c.grav=null});parApply(mp?parSeed:(Math.random()<.5?0:1));P.slow=0;giftC=-1;powLeft=MUDN;powCh=0;powShown='';P.sup=0;P.supCd=0;P.taps=[];fallT=0;$('mud').style.opacity=0;placeGrid();raceT=0;T=0;maxLap=1;wrongT=0;farT=0;endT=0;state='count';cd=3.6;cdShown=0;if(cup){cup.open=true;cup.closeT=null;cup.runT=0}
   show('menu',0);show('pause',0);show('results',0);show('hud',1);$('warn').classList.add('hide');updateCam(0,true);
 }
 function pause(on){
@@ -1612,18 +1682,22 @@ addEventListener('blur',()=>{for(const k in K)K[k]=false;document.querySelectorA
 
 /* ---------- piloto ---------- */
 let charKey='beta';
+function pilotCard(d){
+  const bars=v=>[1,2,3,4,5].map(k=>k<=v?'<i class="on"></i>':'<i></i>').join('');
+  $('pCard').innerHTML=`<header><b>${d.name}</b><span>${Pilots.LINE[d.id]}</span></header><ul>${d.st.map((v,i)=>`<li aria-label="${Pilots.NAMES[i]}: ${v} de 5"><span>${Pilots.NAMES[i]}</span><span class="bar" aria-hidden="true">${bars(v)}</span></li>`).join('')}</ul>`;
+}
 function setChar(k){
   if(!CHARS[k])return;charKey=k;scene.remove(P.g);P.d=CHARS[k];P.g=makeCar(P.d);scene.add(P.g);poseP(0);setRivals();
-  $('tagName').textContent=P.d.name+' · N.º '+P.d.num;$('tagDesc').textContent=P.d.desc;
+  $('tagName').textContent=P.d.name+' · N.º '+P.d.num;$('tagDesc').textContent=P.d.desc;pilotCard(P.d);
   markOn('optChar',k);{const b=$('optChar').querySelector('.on');if(b)$('optChar').scrollLeft=Math.max(0,b.offsetLeft-$('optChar').offsetLeft-8)}
   try{localStorage.setItem('betaRallyChar',k)}catch(e){}
 }
 chips('optChar',v=>setChar(v));
-// si elegís a un rival, otro animal corre en su lugar (con la misma velocidad de ese puesto)
+// si elegís a un rival, otro animal corre en su lugar; cada uno corre con sus características
 function setRivals(){
   const used=new Set([P.d]),pool=[BETA,PLOMO,...EXTRA];
   AI.forEach((c,i)=>{let d=RIVALS[i];if(used.has(d))d=pool.find(x=>!used.has(x));used.add(d);
-    if(c.d!==d){const v=c.g.visible;scene.remove(c.g);c.d=d;c.g=makeCar(d);c.g.visible=v;scene.add(c.g);poseAI(c,0)}});
+    if(c.d!==d){const v=c.g.visible;scene.remove(c.g);c.d=d;c.g=makeCar(d);c.g.visible=v;scene.add(c.g);poseAI(c,0)}c.vmax=AIV*d.m.v});
   $('rivList').innerHTML=AI.map(c=>`<li><i style="background:${hex(c.d.color)}"></i><span><b>${c.d.name}</b><small>${c.d.kind} ${c.d.breed}</small></span></li>`).join('');
 }
 
@@ -1683,7 +1757,7 @@ function applyCfg(m){
   placeGrid();
 }
 let goWait=null;
-function goMP(){if(!(isHost&&OPP.size)||goWait)return;send(cup?{t:'go',track,laps,r:cup.r,grid:cup.grid}:{t:'go',track,laps});$('bGo').disabled=$('bAgain').disabled=true;goWait={t0:performance.now(),acks:new Set(),to:setTimeout(()=>{goWait=null;$('bAgain').disabled=false;startRace()},1500)}}
+function goMP(){if(!(isHost&&OPP.size)||goWait)return;parSeed=Math.random()<.5?0:1;send(cup?{t:'go',track,laps,ps:parSeed,r:cup.r,grid:cup.grid}:{t:'go',track,laps,ps:parSeed});$('bGo').disabled=$('bAgain').disabled=true;goWait={t0:performance.now(),acks:new Set(),to:setTimeout(()=>{goWait=null;$('bAgain').disabled=false;startRace()},1500)}}
 function goCheck(){if(!goWait||![...OPP.keys()].every(id=>goWait.acks.has(id)))return;clearTimeout(goWait.to);const rtt=performance.now()-goWait.t0;goWait=null;$('bAgain').disabled=false;startRace();cd-=Math.min(.5,rtt/2000)}
 function onNet(m){
   const fromHost=m.f===0;
@@ -1709,7 +1783,7 @@ function onNet(m){
   else if(m.t==='cres'){if(!isHost&&fromHost&&Array.isArray(m.table))onCres(m)}
   else if(m.t==='rdy'){if(isHost&&cup&&cup.table.some(r=>r.id===m.f&&!r.gone))cup.ready.add(m.f)}
   else if(m.t==='cfg'){if(!isHost&&fromHost)applyCfg(m)}
-  else if(m.t==='go'){if(!isHost&&fromHost){send({t:'gok'});state='menu';if(cup&&m.r!=null){cup.r=m.r|0;cup.grid=m.grid&&typeof m.grid==='object'?m.grid:{};cup.nextT=null}applyCfg(m);startRace()}}
+  else if(m.t==='go'){if(!isHost&&fromHost){send({t:'gok'});state='menu';parSeed=m.ps===1?1:0;if(cup&&m.r!=null){cup.r=m.r|0;cup.grid=m.grid&&typeof m.grid==='object'?m.grid:{};cup.nextT=null}applyCfg(m);startRace()}}
   else if(m.t==='gok'){if(isHost&&goWait){goWait.acks.add(m.f);goCheck()}}
   else if(m.t==='s'){const O=OPP.get(m.f);if(O)netState(O,m)}
   else if(m.t==='gift'){if(state!=='race'&&state!=='done')return;const G=GIFTS[m.k];if(G&&G.on&&m.c===giftC){giftTake(m.k,false);const from=OPP.get(m.f);msg('¡'+(from?from.d.name:'Alguien')+' abrió un regalo!',1000)}}
@@ -1848,7 +1922,7 @@ $('joinCode').addEventListener('keydown',e=>{if(e.key==='Enter')join()});
 $('joinCode').addEventListener('input',e=>{e.target.value=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,'')});
 $('bLeave').addEventListener('click',()=>{leaveRoom();mpStatus('Saliste de la partida.')});
 
-try{const ck=localStorage.getItem('betaRallyChar');if(CHARS[ck])charKey=ck}catch(e){}
+try{let ck=localStorage.getItem('betaRallyChar');if(ck==='luna')ck='dulce';if(CHARS[ck])charKey=ck}catch(e){}
 let gasPref=null,steerPref=1,mutePref=false;
 try{const df=localStorage.getItem('betaRallyDiff');if(df!==null&&DIFFS[+df])diff=+df;const t=localStorage.getItem('betaRallyTrack');if(t&&TRACKS[t])track=t;const c=localStorage.getItem('betaRallyCam');if(c)mode=c;gasPref=localStorage.getItem('betaRallyGas');steerPref=+(localStorage.getItem('betaRallySteer')||1)||1;mutePref=localStorage.getItem('betaRallyMute')==='1'}catch(e){}
 markOn('optTrack',track);{const b=$('optTrack').querySelector('.on');if(b)$('optTrack').scrollLeft=Math.max(0,b.offsetLeft-$('optTrack').offsetLeft-8)}setDiff(diff,false);setAutoGas(gasPref===null?COARSE:gasPref==='1');setSteer(steerPref);setMuted(mutePref);
