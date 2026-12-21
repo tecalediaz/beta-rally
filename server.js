@@ -84,7 +84,7 @@ class Conn {
 /* ---------- salas de hasta siete ---------- */
 const rooms = new Map();
 const MAX_P = 7;
-const CHARS = ['beta', 'plomo', 'toby', 'michi', 'rocco', 'sombra', 'luna', 'nala', 'copito', 'rayo', 'bambu', 'coco', 'rosita'];
+const CHARS = ['beta', 'plomo', 'toby', 'michi', 'rocco', 'sombra', 'dulce', 'nala', 'copito', 'rayo', 'bambu', 'coco', 'rosita'];
 function newCode() {
   const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   let c;
