@@ -85,7 +85,7 @@ fieldset.field{border:0;margin:0;padding:0;min-width:0}
 .turbo{height:8px;border-radius:4px;background:rgba(255,255,255,.14);margin-top:7px;overflow:hidden}
 .turbo i{display:block;height:100%;width:0;background:var(--sun);border-radius:4px}
 .turbo i.full{background:var(--red)}
-.msg{position:absolute;left:50%;top:36%;transform:translate(-50%,-50%) scale(.8);font:400 clamp(34px,7vw,84px)/1 var(--fd);color:var(--sun);text-shadow:0 4px 0 var(--red),0 10px 30px rgba(0,0,0,.5);opacity:0;transition:opacity .2s,transform .25s cubic-bezier(.16,1,.3,1);white-space:nowrap;pointer-events:none}
+.msg{position:absolute;left:50%;top:36%;transform:translate(-50%,-50%) scale(.8);font:400 clamp(34px,7vw,84px)/1 var(--fd);color:var(--sun);text-shadow:0 4px 0 var(--red),0 10px 30px rgba(0,0,0,.5);opacity:0;transition:opacity .2s,transform .25s cubic-bezier(.16,1,.3,1);width:max-content;max-width:94vw;text-align:center;text-wrap:balance;pointer-events:none}
 .msg.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
 .warn{position:absolute;left:50%;top:24%;transform:translateX(-50%);background:var(--redb);color:#fff;font-weight:900;padding:8px 18px;border-radius:999px;white-space:nowrap;box-shadow:0 8px 20px rgba(0,0,0,.35)}
 
@@ -420,7 +420,7 @@ dl.keys kbd{margin-right:2px}
             <div class="mproom hide" id="mpRoom"><div><small id="mpLbl">Código de la partida</small><b id="mpCode">----</b></div><button class="sec" id="bLeave">Salir</button></div>
             <p class="mpst" id="mpStatus" role="status">Creá una partida y pasale el código a tus amigos (hasta 7 jugadores), o escribí el código que te pasaron.</p>
           </div>
-          <p class="note hide" id="boneNote">Ronda de 2 minutos. Uno arranca con el hueso: chocalo para sacárselo. Quien lo tiene va un poco más lento. Gana el que más tiempo lo tuvo.</p>
+          <p class="note hide" id="boneNote">Ronda de 2 minutos. Uno arranca con el hueso: chocalo para sacárselo. Quien lo tiene va un poco más lento. Gana el que más segundos suma, y el que va atrás suma doble. Si se acaba el tiempo y lo tiene uno que va atrás, hay alargue: gana si pasa al primero, pierde si el primero se lo saca.</p>
           <div class="hide" id="cupBox">
             <fieldset class="field"><legend>Copa</legend>
               <div class="cups" id="optCup"><button data-v="bosque" class="on" aria-pressed="true">Bosque</button><button data-v="desierto" aria-pressed="false">Desierto</button><button data-v="ciudad" aria-pressed="false">Ciudad</button><button data-v="nieve" aria-pressed="false">Nieve</button><button data-v="extremo" aria-pressed="false">Extremo</button><button data-v="armar" aria-pressed="false">Armar copa</button></div>
@@ -1407,7 +1407,7 @@ function hud(dt){
   $('hPos').textContent=pos+'º';powHud(bone?(bone.h===myId?1:2):pos,dt);supHud();$('hOf').textContent='/'+racers().length;$('hLap').textContent=lap+'/'+laps+(MID?' · '+'AB'[(lap-1)%2]:'');
   $('hTime').textContent=fmt(P.done?P.time:raceT);
   $('hLapLbl').textContent=bone?'Hueso':'Vuelta';
-  if(bone){$('hLap').textContent=bone.h===myId?'¡Vos!':boneName(bone.h);const t=Math.ceil(bone.left);$('hTime').textContent=Math.floor(t/60)+':'+String(t%60).padStart(2,'0')}$('hSpd').textContent=Math.round(Math.abs(P.vf)*3.6);
+  if(bone){const rt=Hueso.ritmo(bone);$('hLap').textContent=(bone.h===myId?'¡Vos!':boneName(bone.h))+(rt>1?' ×'+rt:'');const t=Math.ceil(bone.left);$('hTime').textContent=Hueso.alargue(bone)?'¡Alargue!':Math.floor(t/60)+':'+String(t%60).padStart(2,'0')}$('hSpd').textContent=Math.round(Math.abs(P.vf)*3.6);
   $('hTurbo').style.width=(P.boost>0?100:Math.min(100,P.charge/.5*100))+'%';{const rd=P.boost>0||P.charge>.5;$('hTurbo').classList.toggle('full',rd);$('bDrift').classList.toggle('ready',P.charge>.5&&P.drift)}
   boardT-=dt;if(boardT<=0){boardT=.3;$('board').innerHTML=rk.map((r,i)=>`<li class="${r.me?'me':''}">${i+1}. <i style="background:${hex(r.color)}"></i>${r.name}${bone?' · '+Math.floor(bone.t[r.me?myId:r.c.id]||0)+' s':''}</li>`).join('')}
   mini.clearRect(0,0,300,300);if(miniBase)mini.drawImage(miniBase,0,0);
@@ -1914,7 +1914,7 @@ function onNet(m){
   else if(m.t==='rdy'){if(isHost&&cup&&cup.table.some(r=>r.id===m.f&&!r.gone))cup.ready.add(m.f)}
   else if(m.t==='cfg'){if(!isHost&&fromHost)applyCfg(m)}
   else if(m.t==='go'){if(!isHost&&fromHost){send({t:'gok'});state='menu';parSeed=m.ps>>>0;if(cup&&m.r!=null){cup.r=m.r|0;cup.grid=m.grid&&typeof m.grid==='object'?m.grid:{};cup.nextT=null}applyCfg(m);boneNext=m.bone?m.h|0:null;startRace()}}
-  else if(m.t==='bone'){if(!isHost&&fromHost&&bone){Hueso.copiar(bone,m);if(m.over)boneEnd()}}
+  else if(m.t==='bone'){if(!isHost&&fromHost&&bone&&(m.over||!boneDone)){Hueso.copiar(bone,m);if(m.over)boneEnd()}}
   else if(m.t==='steal'){if(isHost&&bone&&Hueso.robar(bone,m.f,m.from|0))boneSync()}
   else if(m.t==='gok'){if(isHost&&goWait){goWait.acks.add(m.f);goCheck()}}
   else if(m.t==='s'){const O=OPP.get(m.f);if(O)netState(O,m)}
@@ -1956,22 +1956,23 @@ function netTick(dt){
   }
 }
 /* ---------- el hueso ---------- */
-let boneMode=false,bone=null,boneNext=null,boneSent=0,boneSeen=null,stealT=0,boneWait=0,boneDone=false;
+let boneMode=false,bone=null,boneNext=null,boneSent=0,boneSeen=null,stealT=0,boneWait=0,boneDone=false,boneX=false;
 const boneName=id=>id===myId?P.d.name:OPP.has(id)?OPP.get(id).d.name:'Nadie';
 const boneMesh=(()=>{const g=new THREE.Group(),m=new THREE.MeshLambertMaterial({color:0xf7f2e4,emissive:0x555044});
   const c=new THREE.Mesh(new THREE.CylinderGeometry(.28,.28,2,8),m);c.rotation.z=PI/2;g.add(c);
   for(const x of[-1,1])for(const z of[-1,1]){const b=new THREE.Mesh(new THREE.SphereGeometry(.42,8,6),m);b.position.set(x*1.05,0,z*.3);g.add(b)}
   g.visible=false;scene.add(g);return g})();
-function boneStart(){const h=boneNext;boneNext=null;bone=mp&&h!=null?Hueso.nuevo([myId,...OPP.keys()],h):null;boneSent=0;boneSeen=null;boneWait=0;boneDone=false;boneMesh.visible=false}
+function boneStart(){const h=boneNext;boneNext=null;bone=mp&&h!=null?Hueso.nuevo([myId,...OPP.keys()],h):null;boneSent=0;boneSeen=null;boneWait=0;boneDone=false;boneX=false;boneMesh.visible=false}
 function boneStop(){bone=null;boneNext=null;boneMesh.visible=false}
-function boneSync(){if(isHost&&bone){boneSent=.5;send({t:'bone',h:bone.h,left:+bone.left.toFixed(2),T:Object.fromEntries(Object.entries(bone.t).map(([k,v])=>[k,+v.toFixed(2)])),over:bone.over?1:0})}}
+function boneSync(){if(isHost&&bone){boneSent=.5;send({t:'bone',h:bone.h,left:+bone.left.toFixed(2),x:+bone.x.toFixed(2),T:Object.fromEntries(Object.entries(bone.t).map(([k,v])=>[k,+v.toFixed(2)])),over:bone.over?1:0})}}
 function boneEnd(){if(boneDone)return;boneDone=true;msg('¡Terminó la ronda!',1800);beep(523,.15);setTimeout(()=>beep(784,.3),200);results()}
 // cada paso de física: corre el reloj; el anfitrión avisa a todos, el invitado espera su aviso final
 function boneStep(dt){
   if(!bone||boneDone)return;const was=bone.over;Hueso.paso(bone,dt);
-  if(bone.h!==boneSeen&&bone.h in bone.t){msg(bone.h===myId?'¡Tenés el hueso!':boneSeen===myId?'¡'+boneName(bone.h)+' te robó el hueso!':boneName(bone.h)+' tiene el hueso',1500);beep(bone.h===myId?988:330,.18,.09);boneSeen=bone.h}
+  if(bone.h!==boneSeen&&bone.h in bone.t){msg(bone.h===myId?'¡Tenés el hueso!'+(Hueso.ritmo(bone)>1?' Sumás ×'+Hueso.ritmo(bone):''):boneSeen===myId?'¡'+boneName(bone.h)+' te robó el hueso!':boneName(bone.h)+' tiene el hueso',1500);beep(bone.h===myId?988:330,.18,.09);boneSeen=bone.h}
+  if(Hueso.alargue(bone)&&!boneX){boneX=true;msg(bone.h===myId?'¡Alargue! Aguantalo y ganás':Hueso.tabla(bone)[0].id===myId?'¡Alargue! Sacáselo y ganás':'¡Alargue! Todavía se puede',2200);beep(660,.2,.1)}
   if(isHost){boneSent-=dt;if(boneSent<=0||bone.over&&!was)boneSync();if(bone.over)boneEnd()}
-  else if(bone.over){boneWait+=dt;if(boneWait>3)boneEnd()}
+  else if(bone.over){boneWait+=dt;if(boneWait>3)boneEnd()}else boneWait=0;
 }
 // choqué contra alguien: si tenía el hueso, se lo saco (arbitra el anfitrión)
 function boneHit(id){
@@ -1992,7 +1993,7 @@ function boneResults(){
   const rows=Hueso.tabla(bone).map((r,i)=>{const d=r.id===myId?P.d:OPP.has(r.id)?OPP.get(r.id).d:PLOMO;return`<tr class="${r.id===myId?'me':''}"><td>${i+1}º</td><td><i style="background:${hex(d.color)}"></i>${d.name}</td><td>${r.s.toFixed(1)} s</td></tr>`});
   const top=Hueso.tabla(bone),mine=bone.t[myId]||0,won=top.length&&top[0].id===myId;
   $('rTitle').textContent=won?'¡El hueso es tuyo!':'¡Ganó '+boneName(top[0].id)+'!';
-  $('rSub').textContent=(bone.t[myId]!=null?P.d.name+' tuvo el hueso '+mine.toFixed(1)+' segundos. ':'')+(isHost?(OPP.size?'':'Los demás salieron de la partida.'):'Esperá que el anfitrión arranque otra ronda.');
+  $('rSub').textContent=(bone.t[myId]!=null?P.d.name+' sumó '+mine.toFixed(1)+' segundos. ':'')+(isHost?(OPP.size?'':'Los demás salieron de la partida.'):'Esperá que el anfitrión arranque otra ronda.');
   $('rTable').innerHTML=rows.join('');show('bAgain',isHost&&OPP.size>0);$('bAgain').textContent='Otra ronda';$('bAgain').disabled=false;show('results',1);$('bAgain').focus();
 }
 /* ---------- torneo ---------- */

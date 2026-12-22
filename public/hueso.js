@@ -1,15 +1,24 @@
-// Reglas del modo El hueso: lo lleva uno, se lo robás chocándolo y gana quien más segundos lo tuvo.
+// Reglas del modo El hueso: lo lleva uno, se lo robás chocándolo y gana quien más segundos suma.
+// Nadie queda sin chances: el que va atrás suma doble, y si se acaba el tiempo con el hueso en manos de uno que va atrás
+// hay alargue hasta que pasa al primero (gana él) o el primero lo recupera (gana el primero).
 // El anfitrión es el árbitro; los demás guardan una copia para mostrarla.
 (() => {
 const Hueso = (() => {
   const DUR = 120, SAFE = 2; // segundos de ronda y de protección después de cada robo
-  const nuevo = (ids, h) => ({ h: ids.includes(h) ? h : ids[0], t: Object.fromEntries(ids.map(id => [id, 0])), left: DUR, safe: SAFE, over: false });
+  const VENTAJA = 0.1; // con cuánto hay que ganar: online los segundos viajan redondeados
+  const nuevo = (ids, h) => ({ h: ids.includes(h) ? h : ids[0], t: Object.fromEntries(ids.map(id => [id, 0])), left: DUR, safe: SAFE, x: 0, over: false }); // x: segundos de alargue
+  // lo máximo que sumó otro que no es el que tiene el hueso
+  const rival = st => Math.max(-1, ...Object.keys(st.t).filter(id => +id !== st.h).map(id => st.t[id]));
+  const alargue = st => !st.over && st.left <= 0;
+  // cuánto suma por segundo el que tiene el hueso: 1 si va primero, 2 si va atrás, y en el alargue 1 más cada 10 s
+  const ritmo = st => (st.t[st.h] < rival(st) ? 2 + Math.floor(st.x / 10) : 1);
   const paso = (st, dt) => {
     if (st.over) return;
-    const d = Math.min(dt, st.left);
-    if (st.h in st.t) st.t[st.h] += d; // el invitado puede enterarse antes de que se fue el dueño
-    st.left -= d; st.safe -= d;
-    if (st.left <= 1e-9) { st.left = 0; st.over = true; }
+    const extra = alargue(st), d = extra ? dt : Math.min(dt, st.left);
+    if (st.h in st.t) st.t[st.h] += d * ritmo(st); // el invitado puede enterarse antes de que se fue el dueño
+    if (extra) st.x += d; else st.left -= d;
+    st.safe -= d;
+    if (st.left <= 1e-9) { st.left = 0; st.over = st.t[st.h] >= rival(st) + VENTAJA; }
   };
   // by le roba a from; from es quien lo tenía en la pantalla de by (si ya cambió, no vale)
   const robar = (st, by, from) => {
@@ -28,9 +37,10 @@ const Hueso = (() => {
     if (m.h in st.t) st.h = +m.h;
     if (Number.isFinite(m.left)) st.left = Math.max(0, Math.min(DUR, m.left));
     for (const id in st.t) { const v = m.T ? m.T[id] : undefined; if (Number.isFinite(v)) st.t[id] = v; }
-    if (m.over) st.over = true;
+    if (Number.isFinite(m.x)) st.x = Math.max(0, m.x);
+    st.over = !!m.over; // si el invitado la cerró antes de tiempo, manda el anfitrión
   };
-  return { DUR, SAFE, nuevo, paso, robar, salio, tabla, copiar };
+  return { DUR, SAFE, nuevo, ritmo, alargue, paso, robar, salio, tabla, copiar };
 })();
 if (typeof module !== 'undefined') module.exports = Hueso; else window.Hueso = Hueso;
 })();

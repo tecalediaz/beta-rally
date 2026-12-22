@@ -94,3 +94,71 @@ test('si el elegido se fue antes de largar, el hueso lo tiene alguien que está'
   Hueso.paso(st, Hueso.SAFE + 0.1);
   assert.equal(Hueso.robar(st, 2, 0), true);
 });
+
+// ronda de dos con el tiempo ya jugado: 0 lleva a, 1 lleva b, el hueso lo tiene h y quedan left segundos
+const ronda = (a, b, h, left) => Object.assign(Hueso.nuevo([0, 1], h), { t: { 0: a, 1: b }, left, safe: 0 });
+const correr = (st, seg) => { for (let i = 0; i < seg * 100 && !st.over; i++) Hueso.paso(st, 0.01); };
+
+test('el que va atrás suma doble; el que va primero, normal', () => {
+  const atras = ronda(80, 0, 1, 40), primero = ronda(80, 0, 0, 40);
+  correr(atras, 10); correr(primero, 10);
+  assert.ok(Math.abs(atras.t[1] - 20) < 0.1, String(atras.t[1]));
+  assert.ok(Math.abs(primero.t[0] - 90) < 0.1, String(primero.t[0]));
+  assert.equal(Hueso.ritmo(Hueso.nuevo(ids, 0)), 1); // al arrancar nadie va atrás
+});
+
+test('si se acaba el tiempo y lo tiene uno que va atrás, hay alargue hasta que lo pasa', () => {
+  const st = ronda(80, 10, 1, 1);
+  correr(st, 2);
+  assert.equal(st.over, false);
+  assert.equal(Hueso.alargue(st), true);
+  correr(st, 60);
+  assert.equal(st.over, true);
+  assert.equal(Hueso.tabla(st)[0].id, 1);
+});
+
+test('en el alargue, si el que va primero lo recupera, gana en el acto', () => {
+  const st = ronda(80, 10, 1, 1);
+  correr(st, 5);
+  assert.equal(Hueso.robar(st, 0, 1), true);
+  Hueso.paso(st, 0.01);
+  assert.equal(st.over, true);
+  assert.equal(Hueso.tabla(st)[0].id, 0);
+});
+
+test('si se acaba el tiempo y lo tiene el que va primero, termina sin alargue', () => {
+  const st = ronda(80, 30, 0, 1);
+  correr(st, 2);
+  assert.equal(st.over, true);
+  assert.equal(Hueso.alargue(st), false);
+});
+
+test('el alargue se acelera y nunca se hace eterno', () => {
+  const st = ronda(119, 0, 1, 0.01);
+  correr(st, 45);
+  assert.equal(st.over, true);
+  const siete = Object.assign(Hueso.nuevo([0, 1, 2, 3, 4, 5, 6], 1), { t: { 0: 110, 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0 }, left: 0.01 });
+  let seg = 0; // peor caso: se lo van robando entre los que van atrás
+  for (; !siete.over && seg < 600; seg += 2.1) { correr(siete, 2.1); Hueso.robar(siete, siete.h % 6 + 1, siete.h); }
+  assert.ok(seg < 120, String(seg));
+});
+
+test('manda el anfitrión: si el invitado cerró la ronda antes de tiempo, la reabre', () => {
+  const st = ronda(80, 10, 0, 0.01);
+  Hueso.paso(st, 0.02);
+  assert.equal(st.over, true);
+  Hueso.copiar(st, { h: 1, left: 0, x: 12, T: { 0: 80, 1: 11 }, over: 0 });
+  assert.equal(st.over, false);
+  assert.equal(st.h, 1);
+  assert.equal(Hueso.ritmo(st), 3);
+});
+
+test('el que da vuelta la ronda gana por al menos una décima, para que todos vean el mismo ganador', () => {
+  const st = ronda(80, 79, 1, 0.01);
+  correr(st, 30);
+  assert.equal(st.over, true);
+  const visto = Hueso.nuevo([0, 1], 1);
+  Hueso.copiar(visto, { h: 1, left: 0, T: { 0: +st.t[0].toFixed(2), 1: +st.t[1].toFixed(2) }, over: 1 });
+  assert.equal(Hueso.tabla(visto)[0].id, 1);
+  assert.notEqual(st.t[0].toFixed(1), st.t[1].toFixed(1));
+});
