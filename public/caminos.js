@@ -10,7 +10,11 @@ const Caminos = (() => {
   };
   const badSide = (seed, sec, lap, perLap) => mix(seed, sec, perLap ? (lap | 0) + 1 : 0) >>> 31;
   const mapSide = (seed, sec) => mix(seed, (sec | 0) + 1000, 77) >>> 31;
-  return { badSide, mapSide };
+  // ¿la muestra i de la pista cae en el tramo que saltea el atajo o (de o.a a o.b, con margen)? Si no, aunque pase pegado
+  // (la otra vuelta de una pista doble) no estás en él.
+  const MARGEN = 40;
+  const enTramo = (i, o, n) => ((i - o.a + MARGEN) % n + n) % n <= ((o.b - o.a) % n + n) % n + 2 * MARGEN;
+  return { badSide, mapSide, enTramo };
 })();
 if (typeof module !== 'undefined') module.exports = Caminos; else window.Caminos = Caminos;
 })();
