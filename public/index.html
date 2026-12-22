@@ -528,6 +528,7 @@ dl.keys kbd{margin-right:2px}
 <script src="pilots.js"></script>
 <script src="caminos.js"></script>
 <script src="cortes.js"></script>
+<script src="contramano.js"></script>
 <script src="vueltas.js"></script>
 <script src="hueso.js"></script>
 <script>
@@ -1329,7 +1330,7 @@ function placeGrid(){
   const put=(k,fn)=>{const row=k>>1,col=k&1,s=-(6+row*9)/seg,o=col?-3.6:3.6;fn(s,o)};
   AI.forEach((c,i)=>put(slots[i],(s,o)=>{c.s=s;c.o=c.lane=o;c.v=0;c.hit=0;c.done=false;c.time=0;const p=at(s);c.a=Math.atan2(p.tx,p.tz);c.yaw=0;c.y=c.vy=c.pitch=c.wob=0;c.wet=null;poseAI(c,0);c.y=groundAt(c.x,c.z,((Math.floor(c.s)%N)+N)%N).y;c.g.position.y=c.y}));
   const slot=id=>cup&&cup.grid&&cup.grid[id]!=null?cup.grid[id]:id,mine=mp?slot(myId):last?6:3;
-  put(mine,(s,o)=>{const p=at(s);P.x=p.x-p.tz*o;P.z=p.z+p.tx*o;P.a=Math.atan2(p.tx,p.tz);P.prog=Math.round(s);P.cut=Cortes.nuevo(P.prog)});
+  put(mine,(s,o)=>{const p=at(s);P.x=p.x-p.tz*o;P.z=p.z+p.tx*o;P.a=Math.atan2(p.tx,p.tz);P.prog=Math.round(s);P.cut=Cortes.nuevo(P.prog);P.contra=Contramano.nuevo(P.prog)});
   if(mp)OPP.forEach((O,id)=>put(slot(id),(s,o)=>{const p=at(s);Object.assign(O,{x:p.x-p.tz*o,z:p.z+p.tx*o,y:0,a:Math.atan2(p.tx,p.tz),pitch:0,rl:0,prog:Math.round(s),done:false,time:0,snap:null,v:0,st:0});poseO(O,0)}));
   Object.assign(P,{vx:0,vz:0,vf:0,vr:0,steer:0,charge:0,boost:0,done:false,time:0,was:false,y:groundAt(P.x,P.z,((P.prog%N)+N)%N).y,vy:0,pitch:0,air:false,wet:null,riv:false,onSC:false});
   poseP(0);
@@ -1416,7 +1417,7 @@ function hud(dt){
 
 /* ---------- física ---------- */
 function respawn(back=0,txt='¡De vuelta!'){
-  {const b=Cortes.castigo(P.cut,P.prog,seg);if(b!=null)P.prog=b}P.prog-=back;P.cut=Cortes.nuevo(P.prog);P.supO=null;const i=((P.prog%N)+N)%N;P.x=PX[i];P.z=PZ[i];P.a=Math.atan2(TX[i],TZ[i]);P.vx=P.vz=P.vf=P.vr=0;P.y=surfY(i,0);P.vy=0;P.air=false;P.riv=false;P.boost=0;P.charge=0;farT=0;fallT=0;msg(txt,900);
+  {const b=Cortes.castigo(P.cut,P.prog,seg);if(b!=null)P.prog=b}if(back)P.prog=Contramano.castigado(P.contra,P.prog,back);P.cut=Cortes.nuevo(P.prog);P.supO=null;const i=((P.prog%N)+N)%N;P.x=PX[i];P.z=PZ[i];P.a=Math.atan2(TX[i],TZ[i]);P.vx=P.vz=P.vf=P.vr=0;P.y=surfY(i,0);P.vy=0;P.air=false;P.riv=false;P.boost=0;P.charge=0;farT=0;fallT=0;msg(txt,900);
 }
 function stepPlayer(dt){
   const ctl=state==='race'&&!P.done;
@@ -1508,6 +1509,14 @@ function stepPlayer(dt){
     const i=((P.prog%N)+N)%N,dot=fx*TX[i]+fz*TZ[i];
     wrongT=(dot<-.3&&spd>5&&!P.onSC&&!(cur.free&&P.off))?wrongT+dt:0;$('warn').classList.toggle('hide',wrongT<1.2);
     farT=dist>W/2+(cur.free?FREEMAX:28)?farT+dt:0;if(farT>2.2)respawn();
+    // en contra no se puede: pasados unos metros, si va de frente se da vuelta solo y si va marcha atrás se frena
+    const cp=sc?pathAt(sc.o,sc.t):{tx:TX[i],tz:TZ[i]},T2=k=>{const q=(i+k+N)%N;return[TX[q],TZ[q]]},
+      ce=sc?1:Contramano.escala(T2(-3),T2(0),T2(3),6*seg,(P.x-PX[i])*-TZ[i]+(P.z-PZ[i])*TX[i]);
+    if(!P.off&&!sc&&!P.air&&Contramano.enRuta(P.contra,P.prog,seg)){P.prog=P.contra.base;respawn(0,'¡Es para el otro lado!')}
+    else if(Contramano.paso(P.contra,(P.vx*cp.tx+P.vz*cp.tz)*dt*ce)&&!P.air){
+      if(P.off){P.prog=Math.max(P.prog,P.contra.base);respawn(0,'¡Es para el otro lado!')} // por el pasto tampoco se vuelve
+      else{P.x-=P.vx*dt;P.z-=P.vz*dt;P.vx=P.vz=P.vf=P.vr=0;
+        if(fx*cp.tx+fz*cp.tz<.3){P.a=Math.atan2(cp.tx,cp.tz);P.steer=P.charge=P.boost=0;P.supO=null;msg('¡Es para el otro lado!',1200);beep(160,.3,.08,'triangle')}else if(spd>1)msg('¡Para atrás no!',900)}}
     const lap=Vueltas.vuelta(P.prog,N,MID);
     if(lap>maxLap&&(bone||lap<=laps)){maxLap=lap;const cn=MID?'Circuito '+'AB'[(lap-1)%2]:'';if(!bone){msg((lap===laps?'¡Última vuelta!':'Vuelta '+lap)+(cn?' · '+cn:''),1600);beep(784,.15,.08)}else if(cn)msg(cn,1200)}
     if(!bone&&P.prog>=Vueltas.meta(laps,N,MID)&&Cortes.castigo(P.cut,P.prog,seg)==null){P.done=true;P.time=raceT;endT=2.8;const pos=ranking().findIndex(r=>r.me)+1;msg(pos===1?'¡Ganaste!':'¡Llegaste '+pos+'º!',2600);beep(523,.15);setTimeout(()=>beep(659,.15),150);setTimeout(()=>beep(784,.3),300);$('warn').classList.add('hide')}
