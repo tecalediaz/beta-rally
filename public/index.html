@@ -420,7 +420,7 @@ dl.keys kbd{margin-right:2px}
             <div class="mproom hide" id="mpRoom"><div><small id="mpLbl">Código de la partida</small><b id="mpCode">----</b></div><button class="sec" id="bLeave">Salir</button></div>
             <p class="mpst" id="mpStatus" role="status">Creá una partida y pasale el código a tus amigos (hasta 7 jugadores), o escribí el código que te pasaron.</p>
           </div>
-          <p class="note hide" id="boneNote">Ronda de 2 minutos. Uno arranca con el hueso: chocalo para sacárselo. Quien lo tiene va un poco más lento. Gana el que más segundos suma, y el que va atrás suma doble. Si se acaba el tiempo y lo tiene uno que va atrás, hay alargue: gana si pasa al primero, pierde si el primero se lo saca.</p>
+          <p class="note hide" id="boneNote">Ronda de 2 minutos. Uno arranca con el hueso: chocalo para sacárselo. Se anda por todo el mapa, también fuera de la pista, hasta la valla del borde. Quien lo tiene va un poco más lento. Gana el que más segundos suma, y el que va atrás suma doble. Si se acaba el tiempo y lo tiene uno que va atrás, hay alargue: gana si pasa al primero, pierde si el primero se lo saca.</p>
           <div class="hide" id="cupBox">
             <fieldset class="field"><legend>Copa</legend>
               <div class="cups" id="optCup"><button data-v="bosque" class="on" aria-pressed="true">Bosque</button><button data-v="desierto" aria-pressed="false">Desierto</button><button data-v="ciudad" aria-pressed="false">Ciudad</button><button data-v="nieve" aria-pressed="false">Nieve</button><button data-v="extremo" aria-pressed="false">Extremo</button><button data-v="armar" aria-pressed="false">Armar copa</button></div>
@@ -486,7 +486,7 @@ dl.keys kbd{margin-right:2px}
         <p>Elegí tu piloto entre trece animales (cada uno maneja distinto: mirá su ficha) y corré contra seis rivales, o contra hasta seis amigos desde sus celulares.</p>
         <section class="hs" id="hsTouch">
           <h3>En el celular</h3>
-          <ul><li>Las flechas de la izquierda doblan.</li><li>El botón rojo derrapa: mantenelo en la curva y soltalo para un turbo.</li><li>Súper turbo: tocá el botón rojo 8 veces seguidas y el auto vuela solo unos segundos (más cuanto más Turbo tenga el piloto). Si doblás, manda tu dirección. En el botón, los puntitos cuentan los toques y la barra avisa: amarilla, listo; se vacía, andando; se llena, cargando.</li><li>El botón marrón le tira barro al que va adelante tuyo y lo frena unos segundos. Tenés 3 por carrera y, después de cada uno, hay que esperar a que se cargue.</li><li>En Ajustes podés agrandar los botones para doblar y hacer que el auto acelere solo.</li></ul>
+          <ul><li>Las flechas de la izquierda doblan.</li><li>El botón rojo derrapa: mantenelo en la curva y soltalo para un turbo.</li><li>Súper turbo: tocá el botón rojo 8 veces seguidas y el auto va a toda velocidad unos segundos (más cuanto más Turbo tenga el piloto), sin frenar en nada. Las curvas las toma solo; con las flechas elegís por qué parte del camino ir. En el botón, los puntitos cuentan los toques y la barra avisa: amarilla, listo; se vacía, andando; se llena, cargando.</li><li>El botón marrón le tira barro al que va adelante tuyo y lo frena unos segundos. Tenés 3 por carrera y, después de cada uno, hay que esperar a que se cargue.</li><li>En Ajustes podés agrandar los botones para doblar y hacer que el auto acelere solo.</li></ul>
         </section>
         <section class="hs" id="hsKeys">
           <h3>Con teclado</h3>
@@ -530,6 +530,8 @@ dl.keys kbd{margin-right:2px}
 <script src="cortes.js"></script>
 <script src="vueltas.js"></script>
 <script src="hueso.js"></script>
+<script src="libre.js"></script>
+<script src="turbo.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -786,7 +788,7 @@ function makeCar(d){
 
 /* ---------- pista ---------- */
 let XM={lights:[],stars:[],snow:null};
-let world=null,cur,N=0,seg=1,PX,PZ,TX,TZ,TURN,H=new Float32Array(1),SPAN=new Uint8Array(1),HAS_H=false,BK=new Float32Array(1),WALL=new Uint8Array(1),busy=new Uint8Array(1),OBST=[],RAMPS=[],PUD=[],RIV=[],SCUT=[],miniBase=null,mapT={},NORAIL=new Uint8Array(1),CAMB=new Uint8Array(1),LAKE=[],PARS=[],MAPX=[],MAPZ=[],GRAV=[],parSeed=0,PARMEMO={},SUPCAP=new Float32Array(1),TUN=[],TUNROOF=[],SHARED=new Uint8Array(1),DUP=new Uint8Array(1),MID=0,FENCES=[],mapCirc=0;
+let world=null,cur,N=0,seg=1,PX,PZ,TX,TZ,TURN,H=new Float32Array(1),SPAN=new Uint8Array(1),HAS_H=false,BK=new Float32Array(1),WALL=new Uint8Array(1),busy=new Uint8Array(1),OBST=[],RAMPS=[],PUD=[],RIV=[],SCUT=[],miniBase=null,mapT={},NORAIL=new Uint8Array(1),CAMB=new Uint8Array(1),LAKE=[],PARS=[],MAPX=[],MAPZ=[],GRAV=[],parSeed=0,PARMEMO={},TUN=[],TUNROOF=[],SHARED=new Uint8Array(1),DUP=new Uint8Array(1),MID=0,FENCES=[],mapCirc=0,PER={x:0,z:0,r:1e9},PERG=null,BLD=[];
 const EB=W/2+3,BR=4.5,BMAX=.09;
 // peralte: el borde exterior de la curva sube, el interior queda a ras del suelo
 function lift(j,la){const b=BK[j];if(!b)return 0;return Math.max(0,Math.min(2*EB,la*(b>0?1:-1)+EB))*Math.abs(b)}
@@ -887,9 +889,7 @@ function buildTrack(key){
     for(let it=0;it<6;it++)pl=pl.map((p,q)=>q<3||q>pl.length-4?p:{x:(pl[q-2].x+pl[q-1].x+p.x+pl[q+1].x+pl[q+2].x)/5,z:(pl[q-2].z+pl[q-1].z+p.z+pl[q+1].z+pl[q+2].z)/5});
     return{a,b,pl}};
   for(const f of cur.forks||[]){const{a,b,pl}=forkPath(f);
-    const kd=f.kind||'fork',o=mkPath(a,b,pl,kd,f.w||(kd==='cut'?9:13));o.ramp=f.ramp;o.river=f.river;o.hide=f.hide;SCUT.push(o);mark(a-16,a+16);mark(b-16,b+16);
-    // atajo que bordea un lago de lava: el súper turbo lo toma despacio
-    o.lava=cur.lava&&pl.some(p=>LAKE.some(l=>Math.hypot(p.x-l.x,p.z-l.z)<l.r+o.w/2+12))}
+    const kd=f.kind||'fork',o=mkPath(a,b,pl,kd,f.w||(kd==='cut'?9:13));o.ramp=f.ramp;o.river=f.river;o.hide=f.hide;SCUT.push(o);mark(a-16,a+16);mark(b-16,b+16)}
   for(const sq of PARS){const o=mkPath(sq.a,sq.b,sq.br,'fork',W);o.par=1;o.hide=1;SCUT.push(o);sq.o=o;mark(sq.a-16,sq.b+16)}
   const flatten=(a,b)=>{for(let k=a-10;k<=b+10;k++){const q=(k%N+N)%N,d=k<a?(a-k)/10:k>b?(k-b)/10:0;BK[q]*=d}};
   // busca un tramo recto y libre; aplana el peralte que quede ahí
@@ -1008,7 +1008,7 @@ function buildTrack(key){
   for(let i=0;i<N;i+=4){if(PARS.some(sq=>((i-sq.a+14)%N+N)%N<=sq.L+28))continue;if(Math.abs(TURN[i])<.42||Math.abs(H[i])>.3||SPAN[i]||DUP[i]||inTun(i))continue;const a=(i+10)%N,b=(i-10+N)%N,ddx=PX[a]+PX[b]-2*PX[i],ddz=PZ[a]+PZ[b]-2*PZ[i];const s=-Math.sign(ddx*-TZ[i]+ddz*TX[i])||1;const x=PX[i]-TZ[i]*s*(W/2+4.2),z=PZ[i]+TX[i]*s*(W/2+4.2);if(minDist(x,z)<W/2+3)continue;if(onSCpath(x,z,3))continue;const y0=surfY(i,s*(W/2+4.2));bales.push({x,z,y:.6+y0,sx:1.15,sy:1.2,sz:1.15});OBST.push({x,z,r:1.3,y:y0})}
   inst(new THREE.CylinderGeometry(1,1,1,12),M(cur.bale),bales);
   // decoración
-  const r=rng(cur.seed),deco=[],blds=[];let tries=0;
+  const r=rng(cur.seed),deco=[],blds=BLD=[];let tries=0;
   if(cur.deco==='ciudad'){
     const br=rng(cur.seed+3),BC=[0xd9c7a8,0xc56b4f,0x8fa3b8,0xe7e2d6,0x9a8f86,0x6f8f7a,0xd8a15a,0xb7b9c0];
     for(let i=0;i<N;i+=4)for(const s of[-1,1]){if(br()<.2)continue;const bw=10+br()*14,bd=10+br()*14,hg=9+br()*br()*50,rad=Math.hypot(bw,bd)/2,off=W/2+9+rad+br()*br()*40,x=PX[i]-TZ[i]*s*off,z=PZ[i]+TX[i]*s*off;
@@ -1097,6 +1097,11 @@ function buildTrack(key){
   }
   const mts=[],mr=rng(cur.seed+5);
   let rM=0;for(let i=0;i<N;i+=4)rM=Math.max(rM,Math.hypot(PX[i]-cx,PZ[i]-cz));
+  // borde del mapa para El hueso, que se corre por todos lados: una valla redonda antes de las montañas
+  {let rs=rM;for(const o of SCUT)for(let q=0;q<o.n;q++)rs=Math.max(rs,Math.hypot(o.xs[q]-cx,o.zs[q]-cz)-15);PER={x:cx,z:cz,r:rs+40};PERG=new THREE.Group();PERG.visible=false;PERG.position.set(cx,0,cz);world.add(PERG);
+    const n=Math.round(PER.r*2*PI/8),bt=canvasTex(64,16,(g,w,h)=>{g.fillStyle='#ffffff';g.fillRect(0,0,w,h);g.fillStyle='#e5372b';g.fillRect(0,0,w/2,h)});bt.repeat.set(n*2,1);
+    const band=new THREE.Mesh(new THREE.CylinderGeometry(PER.r,PER.r,.8,n,1,true),new THREE.MeshLambertMaterial({map:bt,side:THREE.DoubleSide}));band.position.y=1.3;PERG.add(band);
+    const posts=new THREE.InstancedMesh(BOX,M(0x2a2730),n),o=new THREE.Object3D();for(let i=0;i<n;i++){const a=i/n*2*PI;o.position.set(Math.sin(a)*PER.r,1,Math.cos(a)*PER.r);o.scale.set(.35,2,.35);o.updateMatrix();posts.setMatrixAt(i,o.matrix)}posts.frustumCulled=false;PERG.add(posts)}
   for(let i=0;i<18;i++){const a=i/18*PI*2+mr()*.2,d=Math.max(430,rM+170)+mr()*90;mts.push({x:cx+Math.sin(a)*d,z:cz+Math.cos(a)*d,sx:70+mr()*60,sy:80+mr()*110,sz:70+mr()*60,r:mr()*6})}
   if(cur.deco==='ciudad')inst(new THREE.BoxGeometry(1,1,1).translate(0,.5,0),M(cur.mount),mts.map(m=>({x:m.x,z:m.z,sx:m.sx*.45,sy:m.sy*1.1,sz:m.sz*.45,r:m.r})),false);
   else inst(new THREE.ConeGeometry(1,1,7).translate(0,.5,0),M(cur.mount),mts,false);
@@ -1221,29 +1226,26 @@ function buildTrack(key){
       const bd=new THREE.Mesh(new THREE.BoxGeometry(W+4,2,.4),new THREE.MeshLambertMaterial({map:bt}));bd.position.y=1.7;bd.castShadow=true;gp.add(bd);
       for(let x=-W/2-1;x<=W/2+1;x+=(W+2)/4)gp.add(bx(.3,2.8,.3,0x2a2730,x,1.4,0));
       FENCES.push({i,c,g:gp})}}
-  // súper turbo: tope de velocidad donde volar de más es peligroso (saltos, badenes, puentes, ríos, cornisas sin baranda
-  // y lava cerca); el piloto automático frena antes de llegar
-  SUPCAP=new Float32Array(N).fill(SUPV);{const cap=(a,b,v)=>{for(let k=a;k<=b;k++){const q=(k%N+N)%N;if(SUPCAP[q]>v)SUPCAP[q]=v}};
-    for(let i=0;i<N;i++){if(Math.abs(H[i])>.05||SPAN[i])cap(i-4,i+4,36);if(NORAIL[i])cap(i-4,i+4,32);
-      // lomas: más rápido que esto el auto despega (gravedad 26 m/s²); en alto y con curva, más despacio todavía
-      const cv=H[(i+5)%N]-2*H[i]+H[(i+N-5)%N];if(cv<-.05)cap(i-12,i+4,Math.max(22,.85*51/Math.sqrt(-cv)));
-      if(H[i]>1.5||NORAIL[i])cap(i-4,i+4,Math.max(24,60-Math.abs(TURN[i])*60))}
-    for(const r of RAMPS){const[j,d]=nearest(r.x,r.z,0,N>>1);if(d<W)cap(j-2,j+Math.round((r.L+70)/seg),34)}
-    for(const v of RIV){const[j,d]=nearest(v.x,v.z,0,N>>1);if(d<W)cap(j-2,j+Math.round((v.a1+10)/seg),34)}
-    if(cur.lava)for(let i=0;i<N;i+=2)if(LAKE.some(l=>Math.hypot(PX[i]-l.x,PZ[i]-l.z)<l.r+W+10))cap(i-3,i+3,32)}
   $('mini').style.display=cur.noMap?'none':'';drawMini();
 }
 // la muestra de la ruta más cercana de verdad: en un atajo largo el índice va atrasado y la ventana no la alcanza,
 // así que se sigue bajando la distancia muestra a muestra hasta el mínimo
 function nearMain(x,z,from,win){let[j,d]=nearest(x,z,from,win);for(const s of[1,-1])for(;;){const i=(j+s+N)%N,e=Math.hypot(PX[i]-x,PZ[i]-z);if(e<d){j=i;d=e}else break}return j}
-function groundAt(x,z,idx,dot){
+function groundAt(x,z,idx,dot,yo){
   // solo vale si el punto está al costado de esa muestra: un atajo largo puede cruzar la prolongación de un tramo lejano
   if(idx!=null){const j=nearMain(x,z,idx,8),ex=x-PX[j],ez=z-PZ[j],la=ex*-TZ[j]+ez*TX[j];
-    if(Math.abs(la)<EB+BR&&Math.abs(ex*TX[j]+ez*TZ[j])<2*seg){const al=ex*TX[j]+ez*TZ[j],k=al>=0?(j+1)%N:(j-1+N)%N,t=Math.min(1,Math.abs(al)/seg),y0=surfY(j,la),y=y0+(surfY(k,la)-y0)*t;if(Math.abs(y)>.01||Math.abs(H[j])>.01)return{y,s:(H[(j+1)%N]-H[(j-1+N)%N])/(2*seg)*(dot==null?1:dot),r:slopeY(j,la)}}}
+    if(Math.abs(la)<EB+BR&&Math.abs(ex*TX[j]+ez*TZ[j])<2*seg){const al=ex*TX[j]+ez*TZ[j],k=al>=0?(j+1)%N:(j-1+N)%N,t=Math.min(1,Math.abs(al)/seg),y0=surfY(j,la),y=y0+(surfY(k,la)-y0)*t;if((Math.abs(y)>.01||Math.abs(H[j])>.01)&&(yo==null||y<=yo+Libre.ESCALON))return{y,s:(H[(j+1)%N]-H[(j-1+N)%N])/(2*seg)*(dot==null?1:dot),r:slopeY(j,la)}}}
   for(const r of RAMPS){const dx=x-r.x,dz=z-r.z,al=dx*r.tx+dz*r.tz;if(al<0||al>r.L)continue;if(Math.abs(dx*-r.tz+dz*r.tx)>r.w/2)continue;return{y:r.h*al/r.L+.07,s:r.h/r.L,r:0}}return{y:0,s:0,r:0}}
+// andar libre: la ruta que estás pisando (t) o, en el campo, la más cercana (j), y todas las que pasan por ahí
+function pisar(x,z,y,from){
+  const rutas=[],D=i=>(PX[i]-x)**2+(PZ[i]-z)**2,R2=(EB+BR+1)**2;let b=1e18,j=from,pr=D(N-1),d=D(0);
+  for(let i=0;i<N;i++){const nx=D((i+1)%N);if(d<b){b=d;j=i}
+    if(d<R2&&d<=pr&&d<nx){const g=Math.abs(i-from);rutas.push({j:i,d:Math.sqrt(d),h:surfY(i,(x-PX[i])*-TZ[i]+(z-PZ[i])*TX[i]),lejos:Math.min(g,N-g)})}pr=d;d=nx}
+  const t=Libre.tramo(rutas,y);return{t,j:t?t.j:j,d:t?t.d:Math.max(Math.sqrt(b),W/2+1),rutas};
+}
 function inRiver(x,z){for(const l of LAKE)if((x-l.x)**2+(z-l.z)**2<l.r*l.r)return true;for(const v of RIV){const dx=x-v.x,dz=z-v.z,al=dx*v.tx+dz*v.tz;if(al<v.a0||al>v.a1)continue;if(Math.abs(dx*-v.tz+dz*v.tx)<v.w/2)return true}return false}
 // i = muestra donde estás; ok = última donde pisabas camino (en el pasto i se corre y no alcanza para reconocer el atajo al volver)
-function onShortcut(x,z,dm,i,ok){for(const o of SCUT){if(!Caminos.enTramo(i,o,N)&&!Caminos.enTramo(ok,o,N))continue;const[d,t]=pathNear(o,x,z);if(d<o.w/2+.8&&(o.pri||d<dm))return{o,t}}return null}
+function onShortcut(x,z,dm,i,ok,todos){for(const o of SCUT){if(!todos&&!Caminos.enTramo(i,o,N)&&!Caminos.enTramo(ok,o,N))continue;const[d,t]=pathNear(o,x,z);if(d<o.w/2+.8&&(o.pri||d<dm))return{o,t}}return null}
 // minimapa: la base (pista, atajos, rampas, ríos) se dibuja una vez por pista, o al largar si la pista miente
 function drawMini(){
   miniBase=document.createElement('canvas');miniBase.width=miniBase.height=300;
@@ -1253,7 +1255,7 @@ function drawMini(){
   // en los tramos paralelos va el eje del medio; si la pista miente, una sola rama, sorteada en cada carrera y sin relación con la mala
   const LX=MAPX.slice(),LZ=MAPZ.slice();if(cur.mapLie)for(const sq of PARS){const sd=Caminos.mapSide(parSeed,sq.sec);for(let q=0;q<=sq.L;q++){const j=(sq.a+q)%N;LX[j]=sd?sq.br[q].x:PX[j];LZ[j]=sd?sq.br[q].z:PZ[j]}}
   const route=(a,b,back,bw,col,cw)=>{g.beginPath();for(let i=a;i<=b;i++){const j=i%N;g[i>a?'lineTo':'moveTo'](mapT.mx(LX[j]),mapT.mz(LZ[j]))}g.strokeStyle=back;g.lineWidth=bw;g.stroke();g.strokeStyle=col;g.lineWidth=cw;g.stroke()};
-  if(MID){const half=[[0,MID],[MID,N]];route(...half[1-mapCirc],'rgba(0,0,0,.35)',13,'#8d8894',6);route(...half[mapCirc],'rgba(0,0,0,.6)',18,cur.r1,10)}
+  if(MID&&mapCirc<2){const half=[[0,MID],[MID,N]];route(...half[1-mapCirc],'rgba(0,0,0,.35)',13,'#8d8894',6);route(...half[mapCirc],'rgba(0,0,0,.6)',18,cur.r1,10)}
   else route(0,N,'rgba(0,0,0,.55)',18,cur.r1,10);
   fk.forEach(o=>{fp(o);g.strokeStyle=cur.r1;g.lineWidth=8;g.stroke()});
   g.fillStyle='#fff';g.beginPath();g.arc(mapT.mx(PX[0]),mapT.mz(PZ[0]),7,0,7);g.fill();
@@ -1285,7 +1287,7 @@ function aiAt(c){if(c.pb){const r=parIn(c.s);if(r&&r.i===c.pi)return pathAt(r.sq
 function inPuddle(x,z){for(const p of PUD){const dx=x-p.x,dz=z-p.z,al=dx*p.tx+dz*p.tz,la=dx*-p.tz+dz*p.tx;if((al/p.L)**2+(la/p.r)**2<1)return p}return null}
 function vertical(o,spd,dt,idx,dot){
   // Copito cae más despacio (salta más lejos); Bambú y Coco casi no despegan en los badenes
-  const g=groundAt(o.x,o.z,idx,dot),pk=o.d&&o.d.perk,gr=pk==='salto'?23.2:26,st=pk==='pegado'?2.4:1;let land=0;
+  const g=groundAt(o.x,o.z,idx,dot,bone&&o===P?o.y:null),pk=o.d&&o.d.perk,gr=pk==='salto'?23.2:26,st=pk==='pegado'?2.4:1;let land=0;
   if(!o.air){
     const gv=dt>0?Math.max(-20,Math.min(20,(g.y-o.y)/dt)):0;
     // despega si el suelo cae de golpe o si se curva más rápido de lo que la gravedad lo puede seguir
@@ -1318,7 +1320,7 @@ const markG=new THREE.PlaneGeometry(.5,1.1).rotateX(-PI/2),marks=[];let mi=0,las
 for(let i=0;i<360;i++){const m=new THREE.Mesh(markG,markMat);m.visible=false;scene.add(m);marks.push(m)}
 
 /* ---------- estado ---------- */
-const MUDT=4.5,MUDN=3,MUDCD=15,SUPCD=20,FREEMAX=100,SUPV=75;
+const MUDT=4.5,MUDN=3,MUDCD=15,SUPCD=20,SUPFIN=.8; // SUPFIN: segundos en que sigue asistido mientras baja la velocidad
 let powLeft=MUDN,powCh=0,fallT=0,powShown='';
 let diff=2,state='menu',track='raices',laps=3,mode='atras',muted=false,raceT=0,T=0,cd=0,cdShown=0,maxLap=1,wrongT=0,farT=0,shake=0,menuT=0,endT=0,boardT=0,camA=0,prevState='race';
 const camPos=new THREE.Vector3(),tmpV=new THREE.Vector3();
@@ -1411,105 +1413,119 @@ function hud(dt){
   $('hTurbo').style.width=(P.boost>0?100:Math.min(100,P.charge/.5*100))+'%';{const rd=P.boost>0||P.charge>.5;$('hTurbo').classList.toggle('full',rd);$('bDrift').classList.toggle('ready',P.charge>.5&&P.drift)}
   boardT-=dt;if(boardT<=0){boardT=.3;$('board').innerHTML=rk.map((r,i)=>`<li class="${r.me?'me':''}">${i+1}. <i style="background:${hex(r.color)}"></i>${r.name}${bone?' · '+Math.floor(bone.t[r.me?myId:r.c.id]||0)+' s':''}</li>`).join('')}
   mini.clearRect(0,0,300,300);if(miniBase)mini.drawImage(miniBase,0,0);
-  for(const c of racers().reverse()){const x=c.g.position.x,z=c.g.position.z;mini.fillStyle=hex(c.d.color);mini.strokeStyle='#fff';mini.lineWidth=c===P?4:2;mini.beginPath();mini.arc(mapT.mx(x),mapT.mz(z),c===P?10:7,0,7);mini.fill();mini.stroke();if(bone&&(c===P?myId:c.id)===bone.h){mini.font='30px sans-serif';mini.textAlign='center';mini.fillText('🦴',mapT.mx(x),mapT.mz(z)-10)}}
+  const mc=v=>Math.max(11,Math.min(289,v));for(const c of racers().reverse()){const x=mc(mapT.mx(c.g.position.x)),z=mc(mapT.mz(c.g.position.z));mini.fillStyle=hex(c.d.color);mini.strokeStyle='#fff';mini.lineWidth=c===P?4:2;mini.beginPath();mini.arc(x,z,c===P?10:7,0,7);mini.fill();mini.stroke();if(bone&&(c===P?myId:c.id)===bone.h){mini.font='30px sans-serif';mini.textAlign='center';mini.fillText('🦴',x,Math.max(28,z-10))}}
 }
 
 /* ---------- física ---------- */
 function respawn(back=0,txt='¡De vuelta!'){
-  {const b=Cortes.castigo(P.cut,P.prog,seg);if(b!=null)P.prog=b}P.prog-=back;P.cut=Cortes.nuevo(P.prog);P.supO=null;const i=((P.prog%N)+N)%N;P.x=PX[i];P.z=PZ[i];P.a=Math.atan2(TX[i],TZ[i]);P.vx=P.vz=P.vf=P.vr=0;P.y=surfY(i,0);P.vy=0;P.air=false;P.riv=false;P.boost=0;P.charge=0;farT=0;fallT=0;msg(txt,900);
+  {const b=Cortes.castigo(P.cut,P.prog,seg);if(b!=null)P.prog=b}P.prog-=back;P.cut=Cortes.nuevo(P.prog);P.supO=null;P.carril=null;P.fin=0;const i=((P.prog%N)+N)%N;P.x=PX[i];P.z=PZ[i];P.a=Math.atan2(TX[i],TZ[i]);P.vx=P.vz=P.vf=P.vr=0;P.y=surfY(i,0);P.vy=0;P.air=false;P.riv=false;P.boost=0;P.charge=0;farT=0;fallT=0;msg(txt,900);
 }
 function stepPlayer(dt){
   const ctl=state==='race'&&!P.done;
   const fx=Math.sin(P.a),fz=Math.cos(P.a),rx=-Math.cos(P.a),rz=Math.sin(P.a);
   let vf=P.vx*fx+P.vz*fz,vr=P.vx*rx+P.vz*rz;
-  const base=((P.prog%N)+N)%N;let nn=nearest(P.x,P.z,base,30);if(cur.free&&nn[1]>W/2+6){const g=nearest(P.x,P.z,base,N>>1);if(g[1]<nn[1]-4)nn=g}const sc=onShortcut(P.x,P.z,nn[1],base,((P.cut.ok%N)+N)%N);let dist=0;
+  const base=((P.prog%N)+N)%N;const lib=!!bone,piso=lib?pisar(P.x,P.z,P.y,base):null,nn=lib?[piso.j,piso.d]:nearest(P.x,P.z,base,30);const sc=lib&&P.y>1.5&&!P.air&&!P.onSC?null:onShortcut(P.x,P.z,nn[1],base,((P.cut.ok%N)+N)%N,lib);let dist=0;
   const lap0=P.prog-base;
   if(sc){P.prog=P.prog-base+Math.round(sc.o.a+(sc.o.b-sc.o.a)*sc.t/sc.o.len)}
   else{let d=nn[0]-base;if(d>N/2)d-=N;if(d<-N/2)d+=N;P.prog+=d;dist=nn[1]}
+  // en El hueso no hay vueltas ni atajos: se anda por cualquier lado
+  if(lib){P.prog=((P.prog%N)+N)%N;P.cut=Cortes.nuevo(P.prog)}
   if(PARS.length)parView();
   if(sc&&sc.o.kind==='cut'&&P.onSC!=='cut'&&state==='race')msg('¡Atajo!',800);
   P.onSC=sc?sc.o.kind:false;P.dist=dist;
   P.off=!sc&&dist>W/2+.6;const riv=P.riv;
-  if(ctl){const b=Cortes.paso(P.cut,{on:!P.off,deep:P.off&&dist>W/2+3.5&&!SCUT.some(o=>pathNear(o,P.x,P.z)[0]<o.w/2+3.5),prog:P.prog,seg,moved:Math.hypot(P.vx,P.vz)*dt,via:sc?{o:sc.o,a:lap0+sc.o.a,b:lap0+sc.o.b,len:sc.o.len,t:sc.t}:null});
+  // el súper turbo no se aleja del camino, así que no puede cortar
+  if(ctl&&!lib){const b=Cortes.paso(P.cut,{on:!P.off,deep:P.off&&dist>W/2+3.5&&!(P.sup>0||P.fin>0)&&!SCUT.some(o=>pathNear(o,P.x,P.z)[0]<o.w/2+3.5),prog:P.prog,seg,moved:Math.hypot(P.vx,P.vz)*dt,via:sc?{o:sc.o,a:lap0+sc.o.a,b:lap0+sc.o.b,len:sc.o.len,t:sc.t}:null});
     if(b!=null){P.prog=b;beep(160,.3,.08,'triangle');respawn(0,'¡Sin atajar!');return}}
   let si=ctl?(K.left?1:0)-(K.right?1:0):0;
-  if(P.sup>0){P.sup-=dt;if(P.sup<=0){P.supCd=SUPCD;P.supO=null}}else if(P.supCd>0)P.supCd-=dt;
-  let supV=0;
-  if(P.sup>0&&ctl){const wr=a=>Math.atan2(Math.sin(a),Math.cos(a)),v0=Math.abs(vf);
-    // el piloto automático sigue el camino por donde vas: el atajo, la bifurcación o la rama en la que te metiste (ya separado
-    // de la ruta o apuntando para ese lado), si no la ruta
-    if(sc&&sc.o!==P.supO){const pt=pathAt(sc.o,sc.t),b=((P.prog%N)+N)%N;if(nn[1]>W/2-2||Math.abs(wr(Math.atan2(pt.tx,pt.tz)-P.a))+.08<Math.abs(wr(Math.atan2(TX[b],TZ[b])-P.a)))P.supO=sc.o}
+  if(P.sup>0){P.sup-=dt;if(P.sup<=0){P.supCd=SUPCD;P.fin=SUPFIN}}else{if(P.supCd>0)P.supCd-=dt;if(P.fin>0)P.fin-=dt}
+  // súper turbo semiasistido: el auto sigue el camino por donde vas (la ruta, el atajo o la rama en la que te metiste) y las
+  // flechas lo corren de costado. En El hueso, a campo traviesa manejás vos, y en contra sigue el camino al revés
+  const sup=P.sup>0&&ctl;let giro=null;
+  if(ctl&&(sup||P.fin>0)&&!(lib&&(P.off||Math.abs(fx*TX[base]+fz*TZ[base])<.6&&!sc))){
+    const wr=a=>Math.abs(Math.atan2(Math.sin(a),Math.cos(a))),ref=sc?pathAt(sc.o,sc.t):{tx:TX[base],tz:TZ[base]},dir=lib&&fx*ref.tx+fz*ref.tz<0?-1:1,b=((P.prog%N)+N)%N;
+    if(sc&&sc.o!==P.supO&&(nn[1]>W/2-2||wr(Math.atan2(ref.tx*dir,ref.tz*dir)-P.a)+.08<wr(Math.atan2(TX[b]*dir,TZ[b]*dir)-P.a))){P.supO=sc.o;P.carril=null}
     let o=P.supO,t0=0;
-    if(o){const[d,t]=sc&&sc.o===o?[0,sc.t]:pathNear(o,P.x,P.z);if(d>o.w/2+3||t>o.len-3)o=P.supO=null;else t0=t}
-    const ahead=e=>o?(t0+e<=o.len?pathAt(o,Math.max(0,t0+e)):at(o.b+(t0+e-o.len)/seg)):at(P.prog+e/seg),
-      idx=e=>o?Math.round(o.a+(o.b-o.a)*Math.min(1,Math.max(0,(t0+e)/o.len))):Math.round(P.prog+e/seg);
-    // mira más lejos cuanto más rápido va, así no zigzaguea; si doblás, manda tu dirección
-    const q=ahead(o&&o.w<12?Math.max(9,Math.min(24,6+v0*.35)):Math.max(16,Math.min(40,10+v0*.5)));const as=Math.max(-1,Math.min(1,wr(Math.atan2(q.x-P.x,q.z-P.z)-P.a)*3));if(!si)si=as;
-    // velocidad segura: curvas y peligros de adelante, con lugar para frenar; más despacio si va torcido
-    supV=SUPV;let h0=null;for(let e=-8;e<=150;e+=6){const p=ahead(e),h=Math.atan2(p.tx,p.tz),room=Math.max(0,e-12)*.45;
-      if(h0!=null){const dh=Math.abs(wr(h-h0));supV=Math.min(supV,Math.max(14,Math.max(1.08*Math.min(60-dh*100,8.4/Math.max(.01,dh)),SUPV-dh*400)*Math.min(1,cur.grip))+room)}h0=h;supV=Math.min(supV,SUPCAP[(idx(e)%N+N)%N]+room)}
-    if(o&&(o.ramp||o.river||o.lava))supV=Math.min(supV,34);if(o&&o.trap)supV=Math.min(supV,26);
-    const p0=ahead(0);supV=Math.max(14,Math.min(supV,SUPV-90*Math.abs(wr(Math.atan2(p0.tx,p0.tz)-P.a))))}
+    if(o){const[d,t]=sc&&sc.o===o?[0,sc.t]:pathNear(o,P.x,P.z);if(d>o.w/2+3||(dir>0?t>o.len-3:t<3)){o=P.supO=null;P.carril=null}else t0=t}
+    const s0=P.prog+((P.x-PX[b])*TX[b]+(P.z-PZ[b])*TZ[b])/seg,ahead=e=>{const t=t0+e*dir,q=!o?at(s0+e*dir/seg):t>o.len?at(o.b+(t-o.len)/seg):t<0?at(o.a+t/seg):pathAt(o,t);return{x:q.x,z:q.z,tx:q.tx*dir,tz:q.tz*dir}};
+    // en puentes, túneles y cornisas no te deja salirte; en el resto podés pisar el pasto
+    const fijo=o||[0,12,24].some(e=>{const k=((Math.round(s0+e*dir/seg))%N+N)%N;return Math.abs(H[k])>1||SPAN[k]||NORAIL[k]||TUN.some(t=>(k-t.i+N)%N<=t.n)}),borde=o?Math.max(1,o.w/2-2):W/2-2,max=fijo?borde:lib?W/2+6:W/2+3;
+    const p0=ahead(0),la=(P.x-p0.x)*-p0.tz+(P.z-p0.z)*p0.tx;P.carril=Turbo.carril(P.carril==null?Math.max(-max,Math.min(max,la)):P.carril,si,dt,borde,max);
+    const q=ahead(Turbo.MIRA);giro=Turbo.giro(Math.max(12,Math.abs(vf)),q.x-q.tz*P.carril-P.x,q.z+q.tx*P.carril-P.z,P.a);si=Math.max(-1,Math.min(1,giro/3));
+  }else{P.supO=null;P.carril=null}
   P.steer+=(si-P.steer)*Math.min(1,dt*9);
   const spd=Math.abs(vf);
   const air=P.air,M=P.d.m,pw=P.wet,mud=P.d.perk!=='barro',wet=pw&&(!pw.par||pw.deep)&&mud,deep=pw&&pw.deep&&mud?M.mud:0,gv=air?null:inGravel(P.x,P.z),rough=gv&&gv.bad?M.mud:0;
   P.drift=ctl&&K.drift&&spd>9&&!air;
   const rate=(P.drift?2.6:1.9)*M.turn*Math.min(1,spd/9)*(spd>30?.86:1)*(air?.3:wet?.6:1);
-  P.a+=P.steer*rate*dt*(vf<0?-1:1);
+  P.a+=giro!=null?giro*dt:P.steer*(sup?2.6:rate)*dt*(vf<0&&!sup?-1:1);
   if(P.drift){P.charge=Math.min(1.8,P.charge+dt*(.4+Math.abs(P.steer)*1.2)*M.ch)}
   else if(P.was){if(P.charge>.5){P.boost=.5+P.charge*.55;msg('¡Turbo!',800);beep(660,.12,.08);beep(990,.18,.06)}P.charge=0}
   P.was=P.drift;
   if(P.slow>0)P.slow-=dt;
-  const maxV=(P.sup>0?(riv?24:supV||SUPV):(riv?12:P.off?(cur.free?33:21):P.onSC==='cut'?31:38)*M.v+(P.boost>0&&!riv?13*M.bt:0))*(P.slow>0?1-.5*M.slow:1)*(1-.55*deep)*(1-.35*rough)*(bone&&!bone.over&&bone.h===myId?.92:1);
+  const maxV=((riv?12:P.off?(lib?33:21):P.onSC==='cut'?31:38)*M.v+(P.boost>0&&!riv?13*M.bt:0))*(P.slow>0?1-.5*M.slow:1)*(1-.55*deep)*(1-.35*rough)*(bone&&!bone.over&&bone.h===myId?.92:1);
   let acc=0;
   const gas=K.up||(autoGas&&!K.down&&!P.done);
   if(ctl&&!air&&gas&&vf<maxV)acc+=(vf<12?30:24)*M.a;
   if(ctl&&!air&&K.down)acc-=vf>0?42:16;
   if(P.boost>0){acc+=24*M.bt;P.boost-=dt}
-  if(P.sup>0&&ctl&&!air&&vf<maxV)acc+=56;
-  vf+=acc*dt;
-  if(vf>maxV)vf-=(vf-maxV)*Math.min(1,dt*(P.sup>0?4:2.2));
-  if(vf<-13)vf=-13;
-  vf-=vf*((air?.05:riv?2.2:P.off?(cur.free?.45:1.1)*M.off:wet?.22+.28*M.mud:.22)+(air?0:1.1*deep+.9*rough))*dt;
-  if(!air&&!(ctl&&(gas||K.down)))vf-=Math.sign(vf)*Math.min(Math.abs(vf),(P.done?10:4)*dt);
+  if(!sup){
+    vf+=acc*dt;
+    if(vf>maxV)vf-=(vf-maxV)*Math.min(1,dt*(P.fin>0?3:2.2));
+    if(vf<-13)vf=-13;
+    vf-=vf*((air?.05:riv?2.2:P.off?(lib?.45:1.1)*M.off:wet?.22+.28*M.mud:.22)+(air?0:1.1*deep+.9*rough))*dt;
+    if(!air&&!(ctl&&(gas||K.down)))vf-=Math.sign(vf)*Math.min(Math.abs(vf),(P.done?10:4)*dt);
+  }else vf=Turbo.vel(vf,dt);
   const gb=Math.min(.24,Math.abs(P.gr||0)),cb=CAMB[((P.prog%N)+N)%N]?1-gb*2.6:1+gb*6;
-  vr*=Math.exp(-(air?.2:P.sup>0?16:(wet?.9:P.drift?1.5:9)*M.grip*(1-.6*rough))*cur.grip*cb*dt);
+  vr*=Math.exp(-(giro!=null||sup?40/(cur.grip*cb):air?.2:(wet?.9:P.drift?1.5:9)*M.grip*(1-.6*rough))*cur.grip*cb*dt);
   P.vf=vf;P.vr=vr;
   P.vx=fx*vf+rx*vr;P.vz=fz*vf+rz*vr;
   P.x+=P.vx*dt;P.z+=P.vz*dt;
   const land=vertical(P,spd,dt,((P.prog%N)+N)%N,fx*TX[((P.prog%N)+N)%N]+fz*TZ[((P.prog%N)+N)%N]);
+  if(sup&&P.vy>10)P.vy=10; // en las rampas no vuela más que yendo a fondo
   if(land<-7){shake=Math.min(.8,-land/25);beep(110,.18,.1,'triangle');for(let k=0;k<8;k++)emit(P.x+(Math.random()-.5)*3,P.y+.3,P.z+(Math.random()-.5)*3,(Math.random()-.5)*6,1.5,(Math.random()-.5)*6,.6,.8,P.off?TRACKS[track].dust:cur.dust)}
   if(P.air&&!air&&P.vy>3)msg(P.vy>9||P.y>4?'¡Salto extremo!':'¡Salto!',800);
   P.riv=!P.air&&inRiver(P.x,P.z);
-  if(P.riv&&cur.lava&&ctl){P.riv=false;splash(P.x,P.z,30,spd);beep(140,.35,.1,'sawtooth');respawn(45,'¡A la lava!');return}
+  if(P.riv&&cur.lava&&ctl&&!sup&&!(P.fin>0)){ // con el súper turbo pasás por arriba de la lava
+    P.riv=false;splash(P.x,P.z,30,spd);beep(140,.35,.1,'sawtooth');respawn(45,'¡A la lava!');return}
   if(P.riv&&!riv){splash(P.x,P.z,24,spd);msg('¡Al agua!',900);beep(200,.3,.08,'sine')}
   if(P.riv&&spd>4&&Math.random()<.6)splash(P.x,P.z,2,spd);
   const pd=P.air?null:inPuddle(P.x,P.z);
-  if(pd&&!P.wet&&spd>6&&P.d.perk!=='barro'&&(!pd.par||pd.deep)){P.vr+=(Math.random()<.5?-1:1)*(3+spd*.14)*P.d.m.mud;P.a+=(Math.random()-.5)*.25;P.vx=fx*P.vf+rx*P.vr;P.vz=fz*P.vf+rz*P.vr;splash(P.x,P.z,14,spd);beep(300,.2,.05,'sine')}
+  if(pd&&!P.wet&&!sup&&spd>6&&P.d.perk!=='barro'&&(!pd.par||pd.deep)){P.vr+=(Math.random()<.5?-1:1)*(3+spd*.14)*P.d.m.mud;P.a+=(Math.random()-.5)*.25;P.vx=fx*P.vf+rx*P.vr;P.vz=fz*P.vf+rz*P.vr;splash(P.x,P.z,14,spd);beep(300,.2,.05,'sine')}
   if(pd&&spd>8&&Math.random()<.5)splash(P.x-fx*2,P.z-fz*2,1,spd);
   P.wet=pd;
   // choques
-  const hit=(nx,nz,pen)=>{P.x+=nx*pen;P.z+=nz*pen;const vn=P.vx*nx+P.vz*nz;if(vn<0){P.vx-=nx*vn*1.4;P.vz-=nz*vn*1.4;if(vn<-8){shake=Math.min(1,-vn/30);beep(90,.15,.12,'triangle')}}};
+  const hit=(nx,nz,pen)=>{P.x+=nx*pen;P.z+=nz*pen;const vn=P.vx*nx+P.vz*nz;if(vn<0){if(sup){P.a=Turbo.desviar(P.a,nx,nz);P.vx=Math.sin(P.a)*vf;P.vz=Math.cos(P.a)*vf;if(vn<-20)shake=Math.max(shake,.3);return}P.vx-=nx*vn*1.4;P.vz-=nz*vn*1.4;if(vn<-8){shake=Math.min(1,-vn/30);beep(90,.15,.12,'triangle')}}};
   // bs: el auto está al costado de la muestra j y no en la prolongación de un tramo lejano (pasa en atajos largos)
-  if(HAS_H){const j=nearest(P.x,P.z,((P.prog%N)+N)%N,6)[0],la=(P.x-PX[j])*-TZ[j]+(P.z-PZ[j])*TX[j],sg=la<0?-1:1,ox=-TZ[j]*sg,oz=TX[j]*sg,al=Math.abs(la),bs=Math.abs((P.x-PX[j])*TX[j]+(P.z-PZ[j])*TZ[j])<2*seg;
-    if(bs&&(H[j]>1.5||SPAN[j])&&!NORAIL[j]&&P.y>H[j]-1.2&&al>W/2+2.3&&!P.onSC&&!(cur.free&&al>W/2+8))hit(-ox,-oz,al-(W/2+2.3));
+  if(lib){
+    // de costado a un terraplén te frena; si lo encarás de punta, abajo de un puente, te saca de a poco para el lado del puente
+    for(const{j}of piso.rutas){if(SPAN[j])continue;const la=(P.x-PX[j])*-TZ[j]+(P.z-PZ[j])*TX[j],al=Math.abs(la),sg=la<0?-1:1,pen=W/2+3.6-al;if(pen<=0||surfY(j,Math.min(al,EB)*sg)<=P.y+Libre.ESCALON)continue;
+      let k=0;if(pen>=1.5)for(let q=1;q*seg<pen&&!k;q++)k=SPAN[(j+q)%N]?1:SPAN[(j-q+N)%N]?-1:0;
+      if(k)hit(TX[j]*k,TZ[j]*k,.25);else hit(-TZ[j]*sg,TX[j]*sg,pen<1.5?pen:.25)}
+    // las barandas frenan de los dos lados
+    const j=nearest(P.x,P.z,P.prog,6)[0],la=(P.x-PX[j])*-TZ[j]+(P.z-PZ[j])*TX[j],sg=la<0?-1:1,e=Math.abs(la)-(W/2+2.3);
+    if((H[j]>1.5||SPAN[j])&&!NORAIL[j]&&!P.onSC&&P.y>H[j]-1.2&&Math.abs((P.x-PX[j])*TX[j]+(P.z-PZ[j])*TZ[j])<2*seg){if(e>0&&e<.8)hit(TZ[j]*sg,-TX[j]*sg,e);else if(e>=.8&&e<1.9)hit(-TZ[j]*sg,TX[j]*sg,1.9-e)}
+    for(const e of BLD){const c=P.y<e.sy&&Libre.caja(e,P.x,P.z);if(c)hit(c.nx,c.nz,c.pen)}
+    const b=Libre.borde(PER,P.x,P.z);if(b){hit(b.nx,b.nz,b.pen);if(raceT>bordT){bordT=raceT+3;msg('¡Hasta acá llega el mapa!',1100)}}
+  }else if(HAS_H){const j=nearest(P.x,P.z,((P.prog%N)+N)%N,6)[0],la=(P.x-PX[j])*-TZ[j]+(P.z-PZ[j])*TX[j],sg=la<0?-1:1,ox=-TZ[j]*sg,oz=TX[j]*sg,al=Math.abs(la),bs=Math.abs((P.x-PX[j])*TX[j]+(P.z-PZ[j])*TZ[j])<2*seg;
+    if(bs&&(H[j]>1.5||SPAN[j])&&!NORAIL[j]&&P.y>H[j]-1.2&&al>W/2+2.3&&!P.onSC)hit(-ox,-oz,al-(W/2+2.3));
     else if(bs&&H[j]>1.5&&P.y<H[j]-1.5&&al<W/2+3.6)hit(ox,oz,W/2+3.6-al);
     // acantilado: si te caés por el borde, volvés al camino un poco más atrás (no si vas por un atajo o lejos del borde)
     if(bs&&ctl&&NORAIL[j]&&!P.onSC&&P.y<H[j]-2.2&&al>EB-1&&al<EB+BR+40){fallT+=dt;if(fallT>.45){beep(160,.3,.08,'triangle');respawn(14,'¡Al vacío!');return}}else fallT=0}
   if(TUN.length){const j=nearMain(P.x,P.z,((P.prog%N)+N)%N,8);if(TUN.some(t=>(j-t.i+N)%N<=t.n)){const la=(P.x-PX[j])*-TZ[j]+(P.z-PZ[j])*TX[j],sg=la<0?-1:1,ox=-TZ[j]*sg,oz=TX[j]*sg,al=Math.abs(la);
     if(al>W/2+2&&al<W/2+4.4)hit(-ox,-oz,al-(W/2+2));else if(al>=W/2+4.4&&al<W/2+6)hit(ox,oz,W/2+6-al)}}
-  if(FENCES.length){const c=Vueltas.circuito(P.prog,N,MID);for(const f of FENCES){if(f.c===c)continue;const dx=P.x-PX[f.i],dz=P.z-PZ[f.i],al=dx*TX[f.i]+dz*TZ[f.i],la=dx*-TZ[f.i]+dz*TX[f.i];
+  if(FENCES.length&&!lib){const c=Vueltas.circuito(P.prog,N,MID);for(const f of FENCES){if(f.c===c)continue;const dx=P.x-PX[f.i],dz=P.z-PZ[f.i],al=dx*TX[f.i]+dz*TZ[f.i],la=dx*-TZ[f.i]+dz*TX[f.i];
     if(Math.abs(al)<1.8&&Math.abs(la)<W/2+3&&Math.abs(P.y-H[f.i])<3){const sg=al>0?1:-1;hit(TX[f.i]*sg,TZ[f.i]*sg,1.8-Math.abs(al))}}}
-  for(const o of OBST){if(P.y-(o.y||0)>=1.4)continue;const dx=P.x-o.x,dz=P.z-o.z,dd=Math.hypot(dx,dz),r=o.r+1.4;if(dd<r&&dd>0){hit(dx/dd,dz/dd,r-dd);const k=1-.1*P.d.m.slow;P.vx*=k;P.vz*=k}}
+  for(const o of OBST){if(P.y-(o.y||0)>=1.4)continue;const dx=P.x-o.x,dz=P.z-o.z,dd=Math.hypot(dx,dz),r=o.r+1.4;if(dd<r&&dd>0){hit(dx/dd,dz/dd,r-dd);if(!sup){const k=1-.1*P.d.m.slow;P.vx*=k;P.vz*=k}}}
   if(mp)for(const O of OPP.values()){if(!O.snap||!O.inRace)continue;const dx=P.x-O.x,dz=P.z-O.z,dd=Math.hypot(dx,dz);if(dd<2.9&&dd>0&&Math.abs(P.y-O.y)<1.3){hit(dx/dd,dz/dd,2.9-dd);boneHit(O.id)}}
   if(!mp)for(const c of AI){const dx=P.x-c.g.position.x,dz=P.z-c.g.position.z,dd=Math.hypot(dx,dz);if(dd<2.9&&dd>0&&Math.abs(P.y-c.y)<1.3){hit(dx/dd,dz/dd,2.9-dd);c.hit=.5;const fdot=(-dx/dd)*fx+(-dz/dd)*fz;if(fdot<-.3)P.vf*=1-.05*P.d.m.slow}}
   // al revés / lejos
   if(ctl){
     const i=((P.prog%N)+N)%N,dot=fx*TX[i]+fz*TZ[i];
-    wrongT=(dot<-.3&&spd>5&&!P.onSC&&!(cur.free&&P.off))?wrongT+dt:0;$('warn').classList.toggle('hide',wrongT<1.2);
-    farT=dist>W/2+(cur.free?FREEMAX:28)?farT+dt:0;if(farT>2.2)respawn();
+    wrongT=(dot<-.3&&spd>5&&!P.onSC&&!lib)?wrongT+dt:0;$('warn').classList.toggle('hide',wrongT<1.2);
+    farT=dist>W/2+28&&!lib?farT+dt:0;if(farT>2.2)respawn();
     const lap=Vueltas.vuelta(P.prog,N,MID);
-    if(lap>maxLap&&(bone||lap<=laps)){maxLap=lap;const cn=MID?'Circuito '+'AB'[(lap-1)%2]:'';if(!bone){msg((lap===laps?'¡Última vuelta!':'Vuelta '+lap)+(cn?' · '+cn:''),1600);beep(784,.15,.08)}else if(cn)msg(cn,1200)}
+    if(!bone&&lap>maxLap&&lap<=laps){maxLap=lap;const cn=MID?'Circuito '+'AB'[(lap-1)%2]:'';msg((lap===laps?'¡Última vuelta!':'Vuelta '+lap)+(cn?' · '+cn:''),1600);beep(784,.15,.08)}
     if(!bone&&P.prog>=Vueltas.meta(laps,N,MID)&&Cortes.castigo(P.cut,P.prog,seg)==null){P.done=true;P.time=raceT;endT=2.8;const pos=ranking().findIndex(r=>r.me)+1;msg(pos===1?'¡Ganaste!':'¡Llegaste '+pos+'º!',2600);beep(523,.15);setTimeout(()=>beep(659,.15),150);setTimeout(()=>beep(784,.3),300);$('warn').classList.add('hide')}
   }
   // polvo y marcas
@@ -1563,7 +1579,7 @@ function driftTap(){
   if(P.taps.length<8||t-P.taps[0]>3.2)return;
   P.taps=[];if(P.sup>0)return;
   if(P.supCd>0){msg('Súper turbo cargando…',800);return}
-  P.sup=P.supMax=Pilots.supT(P.d.st);P.supO=null;msg('¡Súper turbo de '+P.d.name+'!',1400);beep(220,.35,.1,'sawtooth');beep(880,.3,.07);beep(1320,.4,.05);
+  P.sup=P.supMax=Pilots.supT(P.d.st);P.supO=null;P.carril=null;msg('¡Súper turbo de '+P.d.name+'!',1400);beep(220,.35,.1,'sawtooth');beep(880,.3,.07);beep(1320,.4,.05);
 }
 function fireFX(o,fx,fz,y){for(let k=0;k<3;k++){const r=Math.random();emit(o.x-fx*(2.5+Math.random()*.8)+(Math.random()-.5)*.7,y+.7+Math.random()*.35,o.z-fz*(2.5+Math.random()*.8)+(Math.random()-.5)*.7,-fx*(9+Math.random()*7)+(Math.random()-.5)*2,.8+Math.random()*1.6,-fz*(9+Math.random()*7)+(Math.random()-.5)*2,.32+Math.random()*.3,.22+Math.random()*.16,r<.4?0xff3d12:r<.8?0xff9a1f:0xffe14a,1)}}
 function xmasTick(dt){
@@ -1612,7 +1628,7 @@ function show(id,on){$(id).classList.toggle('hide',!on)}
 const rivalsVis=v=>AI.forEach(c=>c.g.visible=v);
 function toMenu(){closeSheets();boneStop();state='menu';rivalsVis(false);OPP.forEach(o=>o.g.visible=false);updateGo();show('menu',1);show('hud',0);show('pause',0);show('results',0);placeGrid();$('bGo').focus()}
 function startRace(){
-  audioInit();rivalsVis(!mp);OPP.forEach(o=>{o.inRace=true;o.g.visible=true;o.slow=0});AI.forEach(c=>{c.slow=0;c.pk=null;c.pb=0;c.pi=-1;c.po=0;c.grav=null});if(!mp)parSeed=Math.floor(Math.random()*2**32);if(cur.mapLie)drawMini();P.slow=0;powLeft=MUDN;powCh=0;powShown='';P.sup=0;P.supCd=0;P.supO=null;P.taps=[];fallT=0;$('mud').style.opacity=0;placeGrid();parView(true);raceT=0;T=0;maxLap=1;wrongT=0;farT=0;endT=0;boneStart();state='count';cd=3.6;cdShown=0;if(cup){cup.open=true;cup.closeT=null;cup.runT=0}
+  audioInit();rivalsVis(!mp);OPP.forEach(o=>{o.inRace=true;o.g.visible=true;o.slow=0});AI.forEach(c=>{c.slow=0;c.pk=null;c.pb=0;c.pi=-1;c.po=0;c.grav=null});if(!mp)parSeed=Math.floor(Math.random()*2**32);if(cur.mapLie)drawMini();P.slow=0;powLeft=MUDN;powCh=0;powShown='';P.sup=0;P.supCd=0;P.supO=null;P.carril=null;P.fin=0;P.taps=[];fallT=0;$('mud').style.opacity=0;placeGrid();parView(true);raceT=0;T=0;maxLap=1;wrongT=0;farT=0;endT=0;boneStart();state='count';cd=3.6;cdShown=0;if(cup){cup.open=true;cup.closeT=null;cup.runT=0}
   show('menu',0);show('pause',0);show('results',0);show('hud',1);$('warn').classList.add('hide');updateCam(0,true);
 }
 function pause(on){
@@ -1666,7 +1682,7 @@ function loop(now){
       if(state==='race'||state==='done'){raceT+=h;stepPlayer(h);if(!mp)stepAI(h);boneStep(h)}
       else if(state==='count')stepPlayer(h);
     }
-    if(MID){const c=Vueltas.circuito(P.prog,N,MID);for(const f of FENCES)f.g.visible=f.c!==c;if(c!==mapCirc){mapCirc=c;drawMini()}}
+    if(MID){const c=bone?2:Vueltas.circuito(P.prog,N,MID);for(const f of FENCES)f.g.visible=!bone&&f.c!==c;if(c!==mapCirc){mapCirc=c;drawMini()}}
     poseP(dt);bonePose();if(mp)netTick(dt);stepParts(dt);if(cur.xmas)xmasTick(dt);updateCam(dt,false);
     sun.position.set(P.x+60,100,P.z+40);sun.target.position.set(P.x,0,P.z);
     P.g.userData.head.rotation.y+=((P.steer*.4)-P.g.userData.head.rotation.y)*Math.min(1,dt*6);
@@ -1956,14 +1972,14 @@ function netTick(dt){
   }
 }
 /* ---------- el hueso ---------- */
-let boneMode=false,bone=null,boneNext=null,boneSent=0,boneSeen=null,stealT=0,boneWait=0,boneDone=false,boneX=false;
+let boneMode=false,bone=null,boneNext=null,boneSent=0,boneSeen=null,stealT=0,boneWait=0,boneDone=false,boneX=false,bordT=0;
 const boneName=id=>id===myId?P.d.name:OPP.has(id)?OPP.get(id).d.name:'Nadie';
 const boneMesh=(()=>{const g=new THREE.Group(),m=new THREE.MeshLambertMaterial({color:0xf7f2e4,emissive:0x555044});
   const c=new THREE.Mesh(new THREE.CylinderGeometry(.28,.28,2,8),m);c.rotation.z=PI/2;g.add(c);
   for(const x of[-1,1])for(const z of[-1,1]){const b=new THREE.Mesh(new THREE.SphereGeometry(.42,8,6),m);b.position.set(x*1.05,0,z*.3);g.add(b)}
   g.visible=false;scene.add(g);return g})();
-function boneStart(){const h=boneNext;boneNext=null;bone=mp&&h!=null?Hueso.nuevo([myId,...OPP.keys()],h):null;boneSent=0;boneSeen=null;boneWait=0;boneDone=false;boneX=false;boneMesh.visible=false}
-function boneStop(){bone=null;boneNext=null;boneMesh.visible=false}
+function boneStart(){const h=boneNext;boneNext=null;bone=mp&&h!=null?Hueso.nuevo([myId,...OPP.keys()],h):null;boneSent=0;boneSeen=null;boneWait=0;boneDone=false;boneX=false;bordT=0;boneMesh.visible=false;PERG.visible=!!bone}
+function boneStop(){bone=null;boneNext=null;boneMesh.visible=false;PERG.visible=false}
 function boneSync(){if(isHost&&bone){boneSent=.5;send({t:'bone',h:bone.h,left:+bone.left.toFixed(2),x:+bone.x.toFixed(2),T:Object.fromEntries(Object.entries(bone.t).map(([k,v])=>[k,+v.toFixed(2)])),over:bone.over?1:0})}}
 function boneEnd(){if(boneDone)return;boneDone=true;msg('¡Terminó la ronda!',1800);beep(523,.15);setTimeout(()=>beep(784,.3),200);results()}
 // cada paso de física: corre el reloj; el anfitrión avisa a todos, el invitado espera su aviso final
