@@ -169,3 +169,11 @@ test('en El hueso hay 5 barros, duran más y se recargan antes que en las carrer
   // uno solo no puede tener embarrado sin parar al que lleva el hueso
   assert.ok(Hueso.BARRO.carga > Hueso.BARRO.dura);
 });
+
+test('embarrado no hay súper turbo: vuelve recién cuando se va el barro y terminó de cargar', () => {
+  assert.equal(Hueso.sinTurbo(0, 0), 0);
+  assert.equal(Hueso.sinTurbo(0, 7), 7);
+  assert.equal(Hueso.sinTurbo(12, 7), 12);
+  assert.equal(Hueso.sinTurbo(3, 7), 7);
+  assert.equal(Hueso.sinTurbo(-.01, -.01), 0);
+});

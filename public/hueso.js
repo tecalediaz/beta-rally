@@ -41,7 +41,9 @@ const Hueso = (() => {
     if (Number.isFinite(m.x)) st.x = Math.max(0, m.x);
     st.over = !!m.over; // si el invitado la cerró antes de tiempo, manda el anfitrión
   };
-  return { DUR, SAFE, BARRO, nuevo, ritmo, alargue, paso, robar, salio, tabla, copiar };
+  // segundos que faltan para poder usar el súper turbo: con barro encima no anda. carga: lo que le falta cargar; barro: lo que te queda
+  const sinTurbo = (carga, barro) => Math.max(0, carga, barro);
+  return { DUR, SAFE, BARRO, nuevo, ritmo, alargue, paso, robar, salio, tabla, copiar, sinTurbo };
 })();
 if (typeof module !== 'undefined') module.exports = Hueso; else window.Hueso = Hueso;
 })();

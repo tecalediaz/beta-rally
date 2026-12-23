@@ -420,7 +420,7 @@ dl.keys kbd{margin-right:2px}
             <div class="mproom hide" id="mpRoom"><div><small id="mpLbl">Código de la partida</small><b id="mpCode">----</b></div><button class="sec" id="bLeave">Salir</button></div>
             <p class="mpst" id="mpStatus" role="status">Creá una partida y pasale el código a tus amigos (hasta 7 jugadores), o escribí el código que te pasaron.</p>
           </div>
-          <p class="note hide" id="boneNote">Ronda de 2 minutos. Uno arranca con el hueso: chocalo para sacárselo. Se anda por todo el mapa, también fuera de la pista, hasta la valla del borde, y no se puede volver a la pista con un botón. Cada uno tiene 5 barros. Quien lo tiene va un poco más lento. Gana el que más segundos suma, y el que va atrás suma doble. Si se acaba el tiempo y lo tiene uno que va atrás, hay alargue: gana si pasa al primero, pierde si el primero se lo saca.</p>
+          <p class="note hide" id="boneNote">Ronda de 2 minutos. Uno arranca con el hueso: chocalo para sacárselo. Se anda por todo el mapa, también fuera de la pista, hasta la valla del borde, y no se puede volver a la pista con un botón. Cada uno tiene 5 barros, y al que embarran se queda sin súper turbo hasta que se le va. Quien lo tiene va un poco más lento. Gana el que más segundos suma, y el que va atrás suma doble. Si se acaba el tiempo y lo tiene uno que va atrás, hay alargue: gana si pasa al primero, pierde si el primero se lo saca.</p>
           <div class="hide" id="cupBox">
             <fieldset class="field"><legend>Copa</legend>
               <div class="cups" id="optCup"><button data-v="bosque" class="on" aria-pressed="true">Bosque</button><button data-v="desierto" aria-pressed="false">Desierto</button><button data-v="ciudad" aria-pressed="false">Ciudad</button><button data-v="nieve" aria-pressed="false">Nieve</button><button data-v="extremo" aria-pressed="false">Extremo</button><button data-v="armar" aria-pressed="false">Armar copa</button></div>
@@ -1402,8 +1402,9 @@ function powHud(pos,dt){
 }
 // súper turbo en el botón de derrape: toques que llevás, cuánto le queda andando o cuánto falta para que esté listo
 let supShown='';
-function supHud(){const t=performance.now()/1000,n=P.sup>0?8:P.taps.filter(x=>t-x<3.2).length,st=P.sup>0?'on':P.supCd>0?'cd':'ok',
-  f=P.sup>0?P.sup/(P.supMax||1):P.supCd>0?1-P.supCd/SUPCD:1,k=st+n+Math.round(f*40);if(k===supShown)return;
+const supFalta=()=>bone?Hueso.sinTurbo(P.supCd,P.slow):P.supCd;
+function supHud(){const t=performance.now()/1000,n=P.sup>0?8:P.taps.filter(x=>t-x<3.2).length,st=P.sup>0?'on':supFalta()>0?'cd':'ok',
+  f=P.sup>0?P.sup/(P.supMax||1):st==='cd'?1-Math.max(P.supCd/SUPCD,bone?P.slow/barro().dura:0):1,k=st+n+Math.round(f*40);if(k===supShown)return;
   const b=$('bDrift'),was=b.dataset.sup;supShown=k;b.dataset.sup=st;b.style.setProperty('--sf',f.toFixed(3));b.querySelectorAll('.supT i').forEach((d,i)=>d.classList.toggle('on',i<n));
   if(was!==st)b.setAttribute('aria-label','Derrapar. '+(st==='on'?'Súper turbo andando':st==='cd'?'Súper turbo cargando':'Súper turbo listo: tocalo 8 veces seguidas'))}
 function hud(dt){
@@ -1582,7 +1583,7 @@ function driftTap(){
   const t=performance.now()/1000;P.taps.push(t);if(P.taps.length>8)P.taps.shift();
   if(P.taps.length<8||t-P.taps[0]>3.2)return;
   P.taps=[];if(P.sup>0)return;
-  if(P.supCd>0){msg('Súper turbo cargando…',800);return}
+  if(supFalta()>0){msg(bone&&P.slow>0?'¡Con barro no hay súper turbo!':'Súper turbo cargando…',900);return}
   P.sup=P.supMax=Pilots.supT(P.d.st);P.supO=null;P.carril=null;msg('¡Súper turbo de '+P.d.name+'!',1400);beep(220,.35,.1,'sawtooth');beep(880,.3,.07);beep(1320,.4,.05);
 }
 function fireFX(o,fx,fz,y){for(let k=0;k<3;k++){const r=Math.random();emit(o.x-fx*(2.5+Math.random()*.8)+(Math.random()-.5)*.7,y+.7+Math.random()*.35,o.z-fz*(2.5+Math.random()*.8)+(Math.random()-.5)*.7,-fx*(9+Math.random()*7)+(Math.random()-.5)*2,.8+Math.random()*1.6,-fz*(9+Math.random()*7)+(Math.random()-.5)*2,.32+Math.random()*.3,.22+Math.random()*.16,r<.4?0xff3d12:r<.8?0xff9a1f:0xffe14a,1)}}
@@ -1940,7 +1941,7 @@ function onNet(m){
   else if(m.t==='gok'){if(isHost&&goWait){goWait.acks.add(m.f);goCheck()}}
   else if(m.t==='s'){const O=OPP.get(m.f);if(O)netState(O,m)}
   else if(m.t==='mud'){if(state!=='race'&&state!=='done')return;const from=OPP.get(m.f),nm=from?from.d.name:'Alguien';
-    if(m.to===myId){if(!P.done){P.slow=barro().dura;msg('¡'+nm+' te tiró barro!',1300);beep(120,.3,.1,'sawtooth')}}
+    if(m.to===myId){if(!P.done){P.slow=barro().dura;if(bone&&P.sup>0){P.sup=0;P.supCd=SUPCD;P.fin=SUPFIN}msg('¡'+nm+' te tiró barro!',1300);beep(120,.3,.1,'sawtooth')}}
     else{const O=OPP.get(m.to);if(O)O.slow=barro().dura}}
   else if(m.t==='left'){
     if(m.host){const hadCup=!!cup;leaveRoom();if(state!=='menu')toMenu();mpStatus('El anfitrión salió de la partida.'+(hadCup?' Se terminó el torneo.':''))}
