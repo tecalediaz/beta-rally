@@ -3,7 +3,7 @@
 const Pilots = (() => {
   // [velocidad, aceleración, agarre, turbo, peso]
   const STATS = {
-    beta:   [3, 4, 3, 5, 2],
+    beta:   [4, 5, 4, 5, 3],
     plomo:  [4, 3, 4, 3, 2],
     toby:   [4, 3, 3, 2, 3],
     michi:  [3, 4, 4, 3, 1],

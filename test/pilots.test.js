@@ -15,9 +15,14 @@ test('los 13 pilotos tienen cinco características del 1 al 5', () => {
 });
 
 test('Beta y Plomo tienen ventaja; el resto suma 14 o 15', () => {
-  assert.equal(sum(Pilots.STATS.beta), 17);
+  assert.equal(sum(Pilots.STATS.beta), 21);
   assert.equal(sum(Pilots.STATS.plomo), 16);
   for (const id of IDS.filter(i => i !== 'beta' && i !== 'plomo')) assert.ok([14, 15].includes(sum(Pilots.STATS[id])), id);
+});
+
+test('Beta es la mejor por poco: ninguno la supera en más de una característica', () => {
+  for (const id of IDS.filter(i => i !== 'beta'))
+    assert.ok(Pilots.STATS[id].filter((v, i) => v > Pilots.STATS.beta[i]).length <= 1, id);
 });
 
 test('todo en 3 maneja como hoy', () => {
