@@ -5,6 +5,7 @@
 (() => {
 const Hueso = (() => {
   const DUR = 120, SAFE = 2; // segundos de ronda y de protección después de cada robo
+  const BARRO = { n: 5, dura: 7, carga: 8 }; // cuántos barros, segundos que frenan y segundos de recarga
   const VENTAJA = 0.1; // con cuánto hay que ganar: online los segundos viajan redondeados
   const nuevo = (ids, h) => ({ h: ids.includes(h) ? h : ids[0], t: Object.fromEntries(ids.map(id => [id, 0])), left: DUR, safe: SAFE, x: 0, over: false }); // x: segundos de alargue
   // lo máximo que sumó otro que no es el que tiene el hueso
@@ -40,7 +41,7 @@ const Hueso = (() => {
     if (Number.isFinite(m.x)) st.x = Math.max(0, m.x);
     st.over = !!m.over; // si el invitado la cerró antes de tiempo, manda el anfitrión
   };
-  return { DUR, SAFE, nuevo, ritmo, alargue, paso, robar, salio, tabla, copiar };
+  return { DUR, SAFE, BARRO, nuevo, ritmo, alargue, paso, robar, salio, tabla, copiar };
 })();
 if (typeof module !== 'undefined') module.exports = Hueso; else window.Hueso = Hueso;
 })();

@@ -162,3 +162,10 @@ test('el que da vuelta la ronda gana por al menos una décima, para que todos ve
   assert.equal(Hueso.tabla(visto)[0].id, 1);
   assert.notEqual(st.t[0].toFixed(1), st.t[1].toFixed(1));
 });
+
+test('en El hueso hay 5 barros, duran más y se recargan antes que en las carreras (3, 4,5 s y 15 s)', () => {
+  assert.equal(Hueso.BARRO.n, 5);
+  assert.ok(Hueso.BARRO.dura > 4.5 && Hueso.BARRO.carga < 15);
+  // uno solo no puede tener embarrado sin parar al que lleva el hueso
+  assert.ok(Hueso.BARRO.carga > Hueso.BARRO.dura);
+});

@@ -420,7 +420,7 @@ dl.keys kbd{margin-right:2px}
             <div class="mproom hide" id="mpRoom"><div><small id="mpLbl">Código de la partida</small><b id="mpCode">----</b></div><button class="sec" id="bLeave">Salir</button></div>
             <p class="mpst" id="mpStatus" role="status">Creá una partida y pasale el código a tus amigos (hasta 7 jugadores), o escribí el código que te pasaron.</p>
           </div>
-          <p class="note hide" id="boneNote">Ronda de 2 minutos. Uno arranca con el hueso: chocalo para sacárselo. Se anda por todo el mapa, también fuera de la pista, hasta la valla del borde. Quien lo tiene va un poco más lento. Gana el que más segundos suma, y el que va atrás suma doble. Si se acaba el tiempo y lo tiene uno que va atrás, hay alargue: gana si pasa al primero, pierde si el primero se lo saca.</p>
+          <p class="note hide" id="boneNote">Ronda de 2 minutos. Uno arranca con el hueso: chocalo para sacárselo. Se anda por todo el mapa, también fuera de la pista, hasta la valla del borde, y no se puede volver a la pista con un botón. Cada uno tiene 5 barros. Quien lo tiene va un poco más lento. Gana el que más segundos suma, y el que va atrás suma doble. Si se acaba el tiempo y lo tiene uno que va atrás, hay alargue: gana si pasa al primero, pierde si el primero se lo saca.</p>
           <div class="hide" id="cupBox">
             <fieldset class="field"><legend>Copa</legend>
               <div class="cups" id="optCup"><button data-v="bosque" class="on" aria-pressed="true">Bosque</button><button data-v="desierto" aria-pressed="false">Desierto</button><button data-v="ciudad" aria-pressed="false">Ciudad</button><button data-v="nieve" aria-pressed="false">Nieve</button><button data-v="extremo" aria-pressed="false">Extremo</button><button data-v="armar" aria-pressed="false">Armar copa</button></div>
@@ -450,7 +450,7 @@ dl.keys kbd{margin-right:2px}
     <div class="box" role="dialog" aria-modal="true" aria-labelledby="pauseT">
       <h2 id="pauseT">Pausa</h2>
       <div class="acts"><button class="go" id="bResume">Seguir</button><button class="sec" id="bReset">Volver a la pista</button><button class="sec" id="bRestart">Reiniciar</button><button class="sec" id="bSet2">Ajustes</button><button class="sec hide" id="bFull2">Pantalla completa</button><button class="sec wide" id="bMenu1">Menú</button></div>
-      <p class="khint fine">Flechas o WASD para manejar · Espacio derrapa (soltalo para el turbo) · E tira barro al de adelante · C cambia la cámara · R vuelve a la pista · P pausa</p>
+      <p class="khint fine">Flechas o WASD para manejar · Espacio derrapa (soltalo para el turbo) · E tira barro al de adelante · C cambia la cámara<span id="hintR"> · R vuelve a la pista</span> · P pausa</p>
     </div>
   </div>
 
@@ -496,9 +496,9 @@ dl.keys kbd{margin-right:2px}
             <div><dt>Frenar</dt><dd><kbd>↓</kbd> o <kbd>S</kbd></dd></div>
             <div><dt>Derrapar</dt><dd><kbd>Espacio</kbd> y soltalo para el turbo</dd></div>
             <div><dt>Súper turbo</dt><dd><kbd>Espacio</kbd> 8 veces seguidas</dd></div>
-            <div><dt>Barro</dt><dd><kbd>E</kbd> le tira barro al de adelante (3 por carrera, con recarga)</dd></div>
+            <div><dt>Barro</dt><dd><kbd>E</kbd> le tira barro al de adelante (3 por carrera y 5 en El hueso, con recarga)</dd></div>
             <div><dt>Cámara</dt><dd><kbd>C</kbd></dd></div>
-            <div><dt>Volver a la pista</dt><dd><kbd>R</kbd></dd></div>
+            <div><dt>Volver a la pista</dt><dd><kbd>R</kbd> (en El hueso no se puede)</dd></div>
             <div><dt>Pausa</dt><dd><kbd>P</kbd></dd></div>
           </dl>
         </section>
@@ -1321,6 +1321,8 @@ for(let i=0;i<360;i++){const m=new THREE.Mesh(markG,markMat);m.visible=false;sce
 
 /* ---------- estado ---------- */
 const MUDT=4.5,MUDN=3,MUDCD=15,SUPCD=20,SUPFIN=.8; // SUPFIN: segundos en que sigue asistido mientras baja la velocidad
+// en las carreras, 3 barros; en El hueso hay más, duran más y se recargan antes
+const barro=()=>bone?Hueso.BARRO:{n:MUDN,dura:MUDT,carga:MUDCD};
 let powLeft=MUDN,powCh=0,fallT=0,powShown='';
 let diff=2,state='menu',track='raices',laps=3,mode='atras',muted=false,raceT=0,T=0,cd=0,cdShown=0,maxLap=1,wrongT=0,farT=0,shake=0,menuT=0,endT=0,boardT=0,camA=0,prevState='race';
 const camPos=new THREE.Vector3(),tmpV=new THREE.Vector3();
@@ -1388,12 +1390,12 @@ function usePow(){
   if(bone&&bone.h===myId){msg('¡El hueso lo tenés vos!',800);return}
   if(!bone&&k<1){msg('¡Vas primero!',800);return}
   const t=bone?OPP.get(bone.h):rk[k-1].c;if(!t)return;if(t.done){msg(t.d.name+' ya llegó',900);return}
-  powLeft--;powCh=0;t.slow=MUDT;
+  powLeft--;powCh=0;t.slow=barro().dura;
   if(mp&&t.id!=null)send({t:'mud',to:t.id});
   msg('¡Barro a '+t.d.name+'!',1100);beep(180,.25,.1,'sawtooth');beep(120,.3,.08,'square');
 }
 function powHud(pos,dt){
-  if(state==='race'&&!P.done&&powLeft)powCh=Math.min(1,powCh+dt/MUDCD);
+  if(state==='race'&&!P.done&&powLeft)powCh=Math.min(1,powCh+dt/barro().carga);
   const can=state==='race'&&!P.done&&powLeft>0&&powCh>=1&&pos>1,k=(can?'1':'0')+powLeft+Math.floor(powCh*40);
   if(k!==powShown){powShown=k;const b=$('bPow');b.disabled=!can;b.style.setProperty('--ch',powLeft?powCh:0);b.classList.toggle('chg',powLeft>0&&powCh<1);$('powN').textContent=powLeft;b.setAttribute('aria-label','Tirarle barro al de adelante: '+(powLeft===1?'queda 1':'quedan '+powLeft)+(powLeft&&powCh<1?', cargando':''))}
   $('mud').style.opacity=P.slow>0?Math.min(1,P.slow/1.2)*.95:0;
@@ -1516,7 +1518,9 @@ function stepPlayer(dt){
     if(al>W/2+2&&al<W/2+4.4)hit(-ox,-oz,al-(W/2+2));else if(al>=W/2+4.4&&al<W/2+6)hit(ox,oz,W/2+6-al)}}
   if(FENCES.length&&!lib){const c=Vueltas.circuito(P.prog,N,MID);for(const f of FENCES){if(f.c===c)continue;const dx=P.x-PX[f.i],dz=P.z-PZ[f.i],al=dx*TX[f.i]+dz*TZ[f.i],la=dx*-TZ[f.i]+dz*TX[f.i];
     if(Math.abs(al)<1.8&&Math.abs(la)<W/2+3&&Math.abs(P.y-H[f.i])<3){const sg=al>0?1:-1;hit(TX[f.i]*sg,TZ[f.i]*sg,1.8-Math.abs(al))}}}
-  for(const o of OBST){if(P.y-(o.y||0)>=1.4)continue;const dx=P.x-o.x,dz=P.z-o.z,dd=Math.hypot(dx,dz),r=o.r+1.4;if(dd<r&&dd>0){hit(dx/dd,dz/dd,r-dd);if(!sup){const k=1-.1*P.d.m.slow;P.vx*=k;P.vz*=k}}}
+  // en El hueso no se puede volver a la pista: si quedás encerrado entre piedras y árboles, a los 3 s pasás entre ellos
+  const zafa=lib&&Libre.trabado(traba,P.x,P.z,ctl&&(gas||K.down),dt);
+  for(const o of OBST){if(P.y-(o.y||0)>=1.4||zafa&&o.r<3)continue;const dx=P.x-o.x,dz=P.z-o.z,dd=Math.hypot(dx,dz),r=o.r+1.4;if(dd<r&&dd>0){hit(dx/dd,dz/dd,r-dd);if(!sup){const k=1-.1*P.d.m.slow;P.vx*=k;P.vz*=k}}}
   if(mp)for(const O of OPP.values()){if(!O.snap||!O.inRace)continue;const dx=P.x-O.x,dz=P.z-O.z,dd=Math.hypot(dx,dz);if(dd<2.9&&dd>0&&Math.abs(P.y-O.y)<1.3){hit(dx/dd,dz/dd,2.9-dd);boneHit(O.id)}}
   if(!mp)for(const c of AI){const dx=P.x-c.g.position.x,dz=P.z-c.g.position.z,dd=Math.hypot(dx,dz);if(dd<2.9&&dd>0&&Math.abs(P.y-c.y)<1.3){hit(dx/dd,dz/dd,2.9-dd);c.hit=.5;const fdot=(-dx/dd)*fx+(-dz/dd)*fz;if(fdot<-.3)P.vf*=1-.05*P.d.m.slow}}
   // al revés / lejos
@@ -1628,11 +1632,12 @@ function show(id,on){$(id).classList.toggle('hide',!on)}
 const rivalsVis=v=>AI.forEach(c=>c.g.visible=v);
 function toMenu(){closeSheets();boneStop();state='menu';rivalsVis(false);OPP.forEach(o=>o.g.visible=false);updateGo();show('menu',1);show('hud',0);show('pause',0);show('results',0);placeGrid();$('bGo').focus()}
 function startRace(){
-  audioInit();rivalsVis(!mp);OPP.forEach(o=>{o.inRace=true;o.g.visible=true;o.slow=0});AI.forEach(c=>{c.slow=0;c.pk=null;c.pb=0;c.pi=-1;c.po=0;c.grav=null});if(!mp)parSeed=Math.floor(Math.random()*2**32);if(cur.mapLie)drawMini();P.slow=0;powLeft=MUDN;powCh=0;powShown='';P.sup=0;P.supCd=0;P.supO=null;P.carril=null;P.fin=0;P.taps=[];fallT=0;$('mud').style.opacity=0;placeGrid();parView(true);raceT=0;T=0;maxLap=1;wrongT=0;farT=0;endT=0;boneStart();state='count';cd=3.6;cdShown=0;if(cup){cup.open=true;cup.closeT=null;cup.runT=0}
+  audioInit();rivalsVis(!mp);OPP.forEach(o=>{o.inRace=true;o.g.visible=true;o.slow=0});AI.forEach(c=>{c.slow=0;c.pk=null;c.pb=0;c.pi=-1;c.po=0;c.grav=null});if(!mp)parSeed=Math.floor(Math.random()*2**32);if(cur.mapLie)drawMini();P.slow=0;powCh=0;powShown='';P.sup=0;P.supCd=0;P.supO=null;P.carril=null;P.fin=0;P.taps=[];fallT=0;$('mud').style.opacity=0;placeGrid();parView(true);raceT=0;T=0;maxLap=1;wrongT=0;farT=0;endT=0;boneStart();powLeft=barro().n;state='count';cd=3.6;cdShown=0;if(cup){cup.open=true;cup.closeT=null;cup.runT=0}
   show('menu',0);show('pause',0);show('results',0);show('hud',1);$('warn').classList.add('hide');updateCam(0,true);
 }
 function pause(on){
   if(!on)closeSheets();
+  show('bReset',!bone);show('hintR',!bone);
   if(mp){if(state!=='menu'){show('pause',on);show('bRestart',0);if(on){for(const k in K)K[k]=false;$('bResume').focus()}}return}
   show('bRestart',1);
   if(on&&(state==='race'||state==='count')){prevState=state;state='pause';show('pause',1);$('bResume').focus()}
@@ -1705,7 +1710,7 @@ addEventListener('keydown',e=>{
   if(e.code==='KeyC')setCam({atras:'arriba',arriba:'abajo',abajo:'atras'}[mode]);
   if(e.code==='Digit1')setCam('atras');if(e.code==='Digit2')setCam('arriba');if(e.code==='Digit3')setCam('abajo');
   if(e.code==='KeyP'||e.code==='Escape')pause(state!=='pause');
-  if(e.code==='KeyR'&&state==='race'&&!P.done)respawn();
+  if(e.code==='KeyR'&&state==='race'&&!P.done&&!bone)respawn();
   if(e.code==='KeyE'||e.code==='KeyF')usePow();
   if(e.code==='KeyM')setMuted(!muted);
 });
@@ -1815,7 +1820,7 @@ SHEETS.forEach(id=>$(id).addEventListener('click',e=>{if(e.target===$(id))closeS
 }
 $('bPause').addEventListener('click',()=>pause(true));
 $('bResume').addEventListener('click',()=>pause(false));
-$('bReset').addEventListener('click',()=>{pause(false);if(state==='race')respawn()});
+$('bReset').addEventListener('click',()=>{pause(false);if(state==='race'&&!bone)respawn()});
 $('bRestart').addEventListener('click',startRace);
 $('bMenu1').addEventListener('click',toMenu);$('bMenu2').addEventListener('click',toMenu);
 function goBtn(){if(!mp)return startRace();if(cupMode&&isHost&&(!cup||cup.over))return cupStart(cupTracks(),$('chkInv').checked);if(cup)return cupNext();goMP()}
@@ -1935,8 +1940,8 @@ function onNet(m){
   else if(m.t==='gok'){if(isHost&&goWait){goWait.acks.add(m.f);goCheck()}}
   else if(m.t==='s'){const O=OPP.get(m.f);if(O)netState(O,m)}
   else if(m.t==='mud'){if(state!=='race'&&state!=='done')return;const from=OPP.get(m.f),nm=from?from.d.name:'Alguien';
-    if(m.to===myId){if(!P.done){P.slow=MUDT;msg('¡'+nm+' te tiró barro!',1300);beep(120,.3,.1,'sawtooth')}}
-    else{const O=OPP.get(m.to);if(O)O.slow=MUDT}}
+    if(m.to===myId){if(!P.done){P.slow=barro().dura;msg('¡'+nm+' te tiró barro!',1300);beep(120,.3,.1,'sawtooth')}}
+    else{const O=OPP.get(m.to);if(O)O.slow=barro().dura}}
   else if(m.t==='left'){
     if(m.host){const hadCup=!!cup;leaveRoom();if(state!=='menu')toMenu();mpStatus('El anfitrión salió de la partida.'+(hadCup?' Se terminó el torneo.':''))}
     else{
@@ -1972,13 +1977,13 @@ function netTick(dt){
   }
 }
 /* ---------- el hueso ---------- */
-let boneMode=false,bone=null,boneNext=null,boneSent=0,boneSeen=null,stealT=0,boneWait=0,boneDone=false,boneX=false,bordT=0;
+let boneMode=false,bone=null,boneNext=null,boneSent=0,boneSeen=null,stealT=0,boneWait=0,boneDone=false,boneX=false,bordT=0,traba=Libre.traba();
 const boneName=id=>id===myId?P.d.name:OPP.has(id)?OPP.get(id).d.name:'Nadie';
 const boneMesh=(()=>{const g=new THREE.Group(),m=new THREE.MeshLambertMaterial({color:0xf7f2e4,emissive:0x555044});
   const c=new THREE.Mesh(new THREE.CylinderGeometry(.28,.28,2,8),m);c.rotation.z=PI/2;g.add(c);
   for(const x of[-1,1])for(const z of[-1,1]){const b=new THREE.Mesh(new THREE.SphereGeometry(.42,8,6),m);b.position.set(x*1.05,0,z*.3);g.add(b)}
   g.visible=false;scene.add(g);return g})();
-function boneStart(){const h=boneNext;boneNext=null;bone=mp&&h!=null?Hueso.nuevo([myId,...OPP.keys()],h):null;boneSent=0;boneSeen=null;boneWait=0;boneDone=false;boneX=false;bordT=0;boneMesh.visible=false;PERG.visible=!!bone}
+function boneStart(){const h=boneNext;boneNext=null;bone=mp&&h!=null?Hueso.nuevo([myId,...OPP.keys()],h):null;boneSent=0;boneSeen=null;boneWait=0;boneDone=false;boneX=false;bordT=0;traba=Libre.traba();boneMesh.visible=false;PERG.visible=!!bone}
 function boneStop(){bone=null;boneNext=null;boneMesh.visible=false;PERG.visible=false}
 function boneSync(){if(isHost&&bone){boneSent=.5;send({t:'bone',h:bone.h,left:+bone.left.toFixed(2),x:+bone.x.toFixed(2),T:Object.fromEntries(Object.entries(bone.t).map(([k,v])=>[k,+v.toFixed(2)])),over:bone.over?1:0})}}
 function boneEnd(){if(boneDone)return;boneDone=true;msg('¡Terminó la ronda!',1800);beep(523,.15);setTimeout(()=>beep(784,.3),200);results()}

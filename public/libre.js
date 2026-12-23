@@ -25,7 +25,17 @@ const Libre = (() => {
     const a = pu < pv ? Math.sign(u) || 1 : 0, b = pu < pv ? 0 : Math.sign(v) || 1;
     return { nx: a * c + b * s, nz: b * c - a * s, pen: Math.min(pu, pv) };
   };
-  return { ESCALON, AUTO, tramo, borde, caja };
+  // Encerrado entre piedras y árboles: si apretás ESPERA segundos sin alejarte más de QUIETO metros, pasás entre ellos hasta
+  // quedar a ZAFA metros de ahí. true: en este paso no chocan
+  const ESPERA = 3, QUIETO = 5, ZAFA = 9;
+  const traba = () => ({ x: NaN, z: NaN, t: 0 });
+  const trabado = (st, x, z, aprieta, dt) => {
+    const pasa = st.t >= ESPERA;
+    if (!(Math.hypot(x - st.x, z - st.z) <= (pasa ? ZAFA : QUIETO))) { st.x = x; st.z = z; st.t = 0; }
+    else if (aprieta) st.t += dt;
+    return st.t >= ESPERA;
+  };
+  return { ESCALON, AUTO, ZAFA, tramo, borde, caja, traba, trabado };
 })();
 if (typeof module !== 'undefined') module.exports = Libre; else window.Libre = Libre;
 })();

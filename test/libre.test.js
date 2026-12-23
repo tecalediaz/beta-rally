@@ -42,3 +42,20 @@ test('los edificios frenan en toda su planta, también girados', () => {
   const q = Libre.caja(g, 11, 0);
   assert.ok(q && Math.abs(q.nx - 1) < 1e-9 && 11 + q.pen > 13);
 });
+
+test('trabado entre piedras: a los 3 s de acelerar sin moverte te deja pasar, y al salir vuelven a chocar', () => {
+  const st = Libre.traba(), dt = 1 / 120;
+  let t = 0;
+  while (!Libre.trabado(st, 10, 10, true, dt) && t < 10) t += dt;
+  assert.ok(Math.abs(t - 3) < .1, 'tardó ' + t);
+  assert.equal(Libre.trabado(st, 12, 10, true, dt), true); // todavía adentro
+  assert.equal(Libre.trabado(st, 10 + Libre.ZAFA + 1, 10, true, dt), false);
+});
+
+test('andando o parado sin acelerar nunca atraviesa nada', () => {
+  const a = Libre.traba(), b = Libre.traba(), dt = 1 / 120;
+  for (let i = 0; i < 1200; i++) {
+    assert.equal(Libre.trabado(a, i * .1, 0, true, dt), false);
+    assert.equal(Libre.trabado(b, 5, 5, false, dt), false);
+  }
+});
